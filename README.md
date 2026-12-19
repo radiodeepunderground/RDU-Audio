@@ -18,6 +18,8 @@ Built for web radio stations playing deep house and electronic music, RDU Audio 
 
 **Deep Diastema** gives you six main controls for warmth, clarity, width, depth, dynamics and output. Open **Expert** for individual settings, including bass centering, compression and peak limiting.
 
+In **Smart** or **Expert**, click a module in the **Chain** row to switch it off. Click again to restore its settings. Turn the module back on before leaving the editor if you want to keep those settings. Switching off **Limiter** removes peak protection.
+
 ## Installation
 
 **Private beta · Linux only.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
@@ -41,6 +43,8 @@ Already have the sources? Run `bash rdu.sh install` from the extracted folder. T
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh install
 ```
+
+The standalone installer includes the same Deep chain controls as the source tree. Running `install` again checks an existing installation without replacing it.
 
 ### First run
 

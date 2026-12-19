@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.4.1
+# RDU Audio · 0.1.0-beta.1-installer.6
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
@@ -43,6 +43,16 @@ Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reç
 **Sillon 89 and Deep Diastema in one AzuraCast station.** This source beta is for web radio operators testing a private copy of their station. The console lives under **Broadcasting → RDU audio processing** and supports English and French, keyboard controls, presets, metering and full screen.
 
 En français, ouvrir **Diffusion → Traitement audio RDU**. La première sortie est **Sans traitement**. Choisir une façade pour la consulter, puis **Activer** et confirmer pour changer le son. Les cadrans de Sillon 89 et de Deep Diastema sont directement utilisables dès que le moteur confirme le traitement en sortie. Dans Deep, **Verrouiller** protège les réglages et **Déverrouiller** permet de les reprendre. Mémoriser les réglages à conserver avant de changer de traitement. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+
+### Chaîne de Deep Diastema
+
+En **Smart** ou **Expert**, clique sur le nom d’un module pour le couper, puis à nouveau pour le rétablir. Un bouton doré indique un module actif. Au clavier, utilise Tab puis Espace ou Entrée. Les boutons sont indisponibles en consultation, en bypass global ou quand les commandes sont verrouillées.
+
+**INPUT** remet le gain d’entrée à 0 dB. **TONE**, **SPACE** et **DYNAMICS** reprennent les réglages neutres du VST3. Le gain de sortie reste inchangé. Modifier un cadran neutralisé réactive son groupe avec les valeurs précédentes et la nouvelle valeur du cadran. **LIMITER** et **RESTORE** utilisent les interrupteurs du mode Expert. Couper le limiteur retire la protection contre les crêtes.
+
+Les valeurs précédentes des quatre premiers groupes restent dans la page. Pour les retrouver, réactive les groupes avant de quitter la façade, de recharger la page ou de rappeler un preset. La mémorisation au démarrage enregistre les valeurs en cours, y compris les valeurs neutralisées.
+
+**Deep chain.** Click a module to switch it off and click again to restore it. You can also use Tab and Space. Input, Tone, Space and Dynamics recall their previous settings while the editor remains open. Adjusting a neutralized dial restores its group and applies the new value. Limiter and Restore share their Expert switches. Disabling Limiter removes peak protection. Re-enable the groups before leaving the editor or saving if you want to keep their previous settings.
 
 **Session AzuraCast.** Après une mise à jour, rouvrir la régie depuis le tableau de bord. Si la session expire, se reconnecter à AzuraCast et vérifier la sortie active avant de poursuivre. Une commande refusée ne sera pas rejouée automatiquement.
 
@@ -117,7 +127,7 @@ The single LADSPA module keeps both engines warm on the same stereo input. Sillo
 | Path | Controls | Behavior |
 | --- | --- | --- |
 | Sillon 89 | 12 continuous controls, 5 stage switches and temporary bypass | Live changes on the active path. Maximum ceiling setting of −2 dBTP. |
-| Deep Diastema | 35 controls including bypass | Live controls become available when the engine confirms Deep is active. Lock controls to prevent accidental edits. Expert mode exposes all groups. |
+| Deep Diastema | 35 controls including bypass, with six chain buttons | Live controls become available when the engine confirms Deep is active. Lock controls to prevent accidental edits. Expert mode exposes all groups. |
 | Dry | No processor | Delayed stereo input. No output limiting. |
 
 Selecting a panel only changes the editor. Switching the output requires a preview and confirmation. A successful switch saves the selected path. Activating Sillon also saves the chosen frame. Subsequent edits remain temporary until **Save for startup**. The personal bank and draft are separate. Temporary bypass cannot be saved. Some controls depend on their parent stage, for example loudness target requires auto gain and headroom. The player reads the configured same-origin MP3 mount. Metering it starts a stream connection. It may lag behind DSP readings.

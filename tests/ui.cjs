@@ -112,6 +112,10 @@ async function main(){
         const editable=deep.locator('[data-key="warmth_pct"] [role=slider]');
         await deep.locator('body[data-deep=disabled]').waitFor();
         assert.ok(await deep.locator('#liveBypass').isDisabled());
+        const modules=deep.locator('#modules button');
+        const moduleButton=name=>deep.locator('#modules').getByRole('button',{name,exact:true});
+        const lockedChain=async()=>assert.equal(await deep.locator('#modules button:disabled').count(),6);
+        await lockedChain();
         assert.equal(await editable.count(),0);
         await switchTo('deep');
         await rack.locator('#sound').filter({hasText:/dBFS/}).waitFor();
@@ -157,6 +161,66 @@ async function main(){
             assert.ok(await meter.isVisible());
         }
         const initialDeep=await ok('snapshot');
+        const stages={
+            INPUT:[2], TONE:[6,7,8,9,15,16,23], SPACE:[0,1,4,10],
+            DYNAMICS:[11,21,22,24,27,28,34], LIMITER:[12], RESTORE:[29]
+        };
+        assert.deepEqual(await modules.allTextContents(),Object.keys(stages));
+        const neutral=JSON.parse(read('factory.json')).Neutral;
+        const apply=async(action,expected)=>{
+            const response=page.waitForResponse(r=>r.url().endsWith('/adjust'));
+            await action();
+            const ack=await (await response).json();
+            assert.deepEqual(ack.values,expected);
+            await deep.locator('#feedback[data-tone=ok]').waitFor();
+            assert.deepEqual((await ok('snapshot')).values,expected);
+        };
+        const original=initialDeep.values;
+        const off=(values,ids)=>values.map((v,i)=>ids.includes(i)?neutral[i]:v);
+        for(const [name,ids] of Object.entries(stages)){
+            const button=moduleButton(name);
+            const enabled=name!=='RESTORE';
+            const expected=off(original,ids);
+            if(!enabled)expected[29]=1;
+            assert.equal(await button.getAttribute('aria-pressed'),String(enabled));
+            await apply(()=>button.click(),expected);
+            assert.equal(await button.getAttribute('aria-pressed'),String(!enabled));
+            await apply(()=>button.press('Space'),original);
+            assert.equal(await button.getAttribute('aria-pressed'),String(enabled));
+        }
+        const noTone=off(original,stages.TONE);
+        const noSpace=off(original,stages.SPACE);
+        await apply(()=>moduleButton('TONE').click(),noTone);
+        await apply(()=>moduleButton('SPACE').click(),off(noTone,stages.SPACE));
+        await deep.locator('#expert').click();
+        await ui('language').selectOption('en');
+        assert.equal(await moduleButton('TONE').getAttribute('title'),'Enable TONE');
+        await apply(()=>moduleButton('TONE').click(),noSpace);
+        await ui('language').selectOption('fr');
+        await deep.locator('#smart').click();
+        await apply(()=>deep.locator('#liveBypass').click(),noSpace.map((v,i)=>i===5?1:v));
+        await lockedChain();
+        await apply(()=>deep.locator('#liveBypass').click(),noSpace);
+        await apply(()=>moduleButton('SPACE').click(),original);
+        await apply(()=>moduleButton('TONE').click(),noTone);
+        await apply(()=>warmth.press('ArrowUp'),original.map((v,i)=>i===9?1:v));
+        assert.equal(await moduleButton('TONE').getAttribute('aria-pressed'),'true');
+        await apply(()=>moduleButton('TONE').click(),noTone);
+        await apply(()=>deep.locator('#restoreLive').click(),original);
+        assert.equal(await moduleButton('TONE').getAttribute('aria-pressed'),'true');
+        await apply(()=>moduleButton('SPACE').click(),noSpace);
+        await deep.locator('#arm').click();
+        await lockedChain();
+        await deep.locator('#arm').click();
+        assert.ok(await deep.locator('#restoreLive').isDisabled());
+        await apply(()=>moduleButton('SPACE').click(),original);
+        await apply(()=>deep.locator('#restoreLive').click(),noSpace);
+        assert.equal(await moduleButton('SPACE').getAttribute('aria-pressed'),'false');
+        await apply(()=>moduleButton('SPACE').click(),original);
+        await deep.locator('#arm').click();
+        await deep.locator('#arm').click();
+        if(process.env.RDU_CHAIN_PREVIEW)await deep.locator('#chain').screenshot({path:'build/deep-chain.png'});
+        console.log('PASS Deep chain 6/6, keyboard, independent recalls, Smart/Expert, FR/EN, bypass, dial and reset');
         for(const [dial,i] of [[warmth,9],[clarity,23]]){
             const response=page.waitForResponse(r=>r.url().endsWith('/adjust'));
             await dial.press(initialDeep.values[i]<100?'ArrowUp':'ArrowDown');
@@ -169,6 +233,7 @@ async function main(){
         const arm=deep.locator('#arm');
         await arm.click();
         await page.waitForResponse(r=>r.url().endsWith('/snapshot'));
+        await lockedChain();
         assert.equal(await editable.count(),0);
         assert.ok(await deep.locator('#liveBypass').isDisabled());
         await arm.click();
@@ -178,6 +243,7 @@ async function main(){
         other.values[9]+=other.values[9]<100?1:-1;
         await ok('adjust',other);
         await deep.locator('#feedback[data-tone=warning]').waitFor();
+        await lockedChain();
         await page.waitForResponse(r=>r.url().endsWith('/snapshot'));
         assert.equal(await editable.count(),0);
         assert.ok(await deep.locator('#liveBypass').isDisabled());
@@ -218,6 +284,13 @@ async function main(){
         await deep.locator('#feedback[data-tone=ok]').waitFor();
         await ui('language').selectOption('en');
         assert.equal(await deep.locator('html').getAttribute('lang'),'en');
+        for(const width of [390,768,1400]){
+            await page.setViewportSize({width,height:920});
+            assert.ok(await modules.evaluateAll(buttons=>buttons.length===6 && buttons.every(button=>{
+                const r=button.getBoundingClientRect();
+                return r.left>=0 && r.right<=innerWidth && r.height>0 && button.scrollWidth<=button.clientWidth;
+            })), 'Deep chain width '+width);
+        }
         await page.getByRole('button',{name:'Full screen',exact:true}).click();
         await page.getByRole('button',{name:'Exit full screen'}).click();
         assert.equal(await ui('selector').inputValue(),'deep');
