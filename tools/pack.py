@@ -8,7 +8,7 @@ captures = {
     'sillon-89.png': 'da53cb03208e8883070049dd2a35d0628d52b6957b3f136519c578e56b36446e',
 }
 logos = ('rdu-dark.svg', 'rdu-light.svg')
-name_base = 'RDU-Audio-0.1.0-beta.1-installer.6'
+name_base = 'RDU-Audio-0.1.0-beta.1-installer.7'
 
 
 root = Path(__file__).resolve().parents[1]
@@ -45,7 +45,7 @@ def package():
             raise ValueError(name)
         files[name] = data
     for name in (*captures, *logos, 'GUIDE.md','rdu.sh','tools/bootstrap.py','tests/installer.py',
-                 'README.md','VALIDATION.md','LICENSE-DEEP','plugin/events.php','plugins/ladspa/plugin.cpp','tests/ui.cjs','tools/install.py','tools/station.php'):
+                 'README.md','VALIDATION.md','LICENSE-DEEP','plugin/events.php','plugins/ladspa/plugin.cpp','tests/ui.cjs','tests/preset-files.cjs','tools/install.py','tools/station.php'):
         if name not in files: raise ValueError(name)
     for name in ('README.md','GUIDE.md','VALIDATION.md'):
         for link in re.findall(r'(?:\]\(|(?:src|srcset|href)=")([^)"#]+)',files[name].decode()):
