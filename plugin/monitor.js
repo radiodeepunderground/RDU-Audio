@@ -33,20 +33,17 @@ function meterTimeline(){
    const values=kind==='deep'?{compGr:d.compGr,gr:d.gr,m:d.m,s:d.s}:
      {readings:d.readings,gr:d.gr};
    engine.push({time:now,frame:d.frame,features:feature(d),values});
-   while(engine.length>180 || now-engine[0].time>20000)engine.shift();
+   while(engine.length>180 || now-engine[0].time>(kind==='sillon'?30000:20000))engine.shift();
  }
  // Pearson correlation across time, removing each band's mean separately.
  // Ignore low-contrast or periodic matches rather than chasing a beat.
- function fit(now){
-   if(heard.length<20 || engine.length<12)return;
-   const ref=engine.filter(p=>p.time>=now-18000 && p.time<=now-rangeMs && p.time>=heard[0].time);
-   if(ref.length<12 || ref.at(-1).time-ref[0].time<4000)return;
+ function compare(ref){
    const n=ref.length,bands=ref[0].features.length;
    const mean=new Float64Array(bands),sums=new Float64Array(bands);
    for(const p of ref)for(let k=0;k<bands;k++)mean[k]+=p.features[k]/n;
    let xx=0;
    for(const p of ref)for(let k=0;k<bands;k++)xx+=(p.features[k]-mean[k])**2;
-   if(xx<1.5*bands*n){candidate=null;agreements=0;return}
+   if(xx<1.5*bands*n)return null;
    // For Sillon, two different beats may have very similar envelopes.
    // Also require consistent peak differences, allowing a fixed codec bias.
    const differences=new Float64Array(n*bands);
@@ -80,13 +77,51 @@ function meterTimeline(){
    }
    let rival=-1;
    scores.forEach((v,i)=>{if(Math.abs(i*stepMs-lag)>240)rival=Math.max(rival,v)});
-   const margin=best-rival;
-   const strong=best>=(bands===2 ? .73 : .55) && margin>=.08;
+   return {lag,best,margin:best-rival,scores};
+ }
+ function fit(now){
+   if(heard.length<20 || engine.length<12)return;
+   const sillon=route==='sillon',span=sillon?28000:18000;
+   const ref=engine.filter(p=>p.time>=now-span && p.time<=now-rangeMs && p.time>=heard[0].time);
+   if(ref.length<(sillon?22:12) || ref.at(-1).time-ref[0].time<(sillon?8400:4000))return;
+   const reject=()=>{candidate=null;agreements=0};
+   const result=compare(ref);
+   if(!result)return reject();
+   let {lag,best,margin}=result;
+   let strong=best>=.55 && margin>=.08;
+   if(sillon){
+     // Consecutive rolling fits share most of their samples. For large
+     // changes require independent evidence on two disjoint stretches.
+     // Use the recent part to reacquire after a real player buffer change.
+     const recent=ref.filter(p=>p.time>=now-rangeMs-12800);
+     const split=Math.floor(recent.length/2);
+     if(split<10)return reject();
+     const first=compare(recent.slice(0,split)),second=compare(recent.slice(split));
+     if(!first || !second)return reject();
+     const anchor=estimate??seedMs;
+     const decisive=part=>part.best>=.73 && part.margin>=.08;
+     const jump=decisive(first) && decisive(second) && Math.abs(first.lag-second.lag)<=80
+       && Math.abs((first.lag+second.lag)/2-anchor)>240;
+     if(jump){
+       lag=(first.lag+second.lag)/2;
+       strong=Math.min(first.best,second.best)>=.86;
+       if(!strong && Math.min(first.margin,second.margin)<.12)return reject();
+     }else{
+       // A repeated beat is not enough to leave the last confirmed delay.
+       // The full history must distinguish the winning beat from its rivals.
+       if(Math.abs(lag-anchor)>240 || best<.56 || margin<.045)return reject();
+       const agrees=part=>{
+         const i=lag/stepMs;
+         const local=Math.max(...part.scores.slice(Math.max(0,i-2),i+3));
+         return local>=.38 && local>=part.best-.14;
+       };
+       if(!agrees(first) || !agrees(second))return reject();
+       strong=best>=.68 && margin>=.08;
+     }
+   }
    // A recurring accent can leave a close runner-up. Only accept that case
    // after four consecutive estimates agree and the match itself is strong.
-   if(!strong && !(best>=.85 && margin>=.04)){
-     candidate=null;agreements=0;return;
-   }
+   if(!sillon && !strong && !(best>=.85 && margin>=.04))return reject();
    if(candidate===null || Math.abs(candidate-lag)>120){
      candidate=lag;agreements=1;return;
    }
@@ -98,7 +133,7 @@ function meterTimeline(){
    if(now-engine.at(-1).time>1800){reset();return null}
    if(!heard.length || now-heard.at(-1).time>=23){
      heard.push({time:now,features:feature(kind==='deep'?d:{peaks:d.peaks})});
-     while(heard.length>900 || now-heard[0].time>20000)heard.shift();
+     while(heard.length>1300 || now-heard[0].time>(kind==='sillon'?30000:20000))heard.shift();
    }
    if(now>=nextFit){nextFit=now+1200;fit(now)}
    // Slew modest changes. Reacquire after a large buffer jump.
@@ -107,7 +142,8 @@ function meterTimeline(){
    let p=engine.at(-1);
    for(let i=engine.length-2;i>=0 && engine[i].time+p.time>=2*at;i--)p=engine[i];
    const aligned=at>=engine[0].time-30 && Math.abs(p.time-at)<600;
-   return {values:aligned?p.values:null,delay,matched:estimate!==null && now-lastFit<15000};
+   const matched=estimate!==null && now-lastFit<15000;
+   return {values:aligned?p.values:null,delay,matched,held:kind==='sillon' && estimate!==null && !matched};
  }
  return {report,read,reset};
 }
@@ -309,7 +345,7 @@ function privateMonitor(){
        if(document.hidden)return;
        const db=meter.level(),sync=meter.sync();
        const delay=sync?.values?' · GR '+(sync.matched?'≈':'~')+(sync.delay/1000).toFixed(2)+' s'+
-         (sync.matched?T(' mesuré',' measured'):T(' estimé',' estimated')):'';
+         (sync.matched?T(' mesuré',' measured'):sync.held?T(' conservé',' held'):T(' estimé',' estimated')):'';
        quiet=db < -80 ? quiet+1 : 0;
        report(()=>quiet>=4?T('Silence détecté','Silence detected'):(muted?T('VU seuls','Meters only'):Number(volume.value)?T('Lecture','Playing'):T('Volume nul','Volume at zero'))+' · '+Math.round(db)+' dBFS'+delay);
      },500);
