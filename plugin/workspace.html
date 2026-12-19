@@ -1,0 +1,206 @@
+<template id="rdu-workspace">
+    <section id="rdu-console" aria-label="Traitement audio RDU">
+        <style>
+            main[data-rdu-open] {padding:0!important}
+            main[data-rdu-open] > :not(#rdu-console),main[data-rdu-open] ~ #footer {display:none!important}
+            body:has(main[data-rdu-open]) #sidebar a[href="/station/1"].nav-link {color:var(--bs-body-color)}
+            #rdu-console {display:flex;flex-direction:column;background:#101214;color:#f5f6f7;
+                margin-top:var(--rdu-offset);height:calc(100dvh - var(--rdu-header));min-height:240px}
+            #rdu-console:fullscreen,#rdu-console.expanded {position:fixed;inset:0;z-index:1100;
+                height:100dvh;width:100%;margin:0}
+            #rdu-console iframe {display:block;width:100%;border:0;flex:1;min-height:0}
+            #rdu-console .rdu-bar {display:flex;align-items:center;gap:14px;padding:7px 2%;
+                background:#1b1e22;border-bottom:1px solid #393d42;font-size:13px}
+            #rdu-console .rdu-bar strong {font-size:15px;line-height:1.15}
+            #rdu-console .rdu-bar small {color:#e4c28a;font-size:12px}
+            #rdu-console a {color:#cbd2d9;text-decoration:none}
+            #rdu-console a:hover {color:#fff;text-decoration:underline}
+            #rdu-console button {margin-left:auto}
+            #rdu-console button {display:flex;align-items:center;gap:8px;white-space:nowrap;
+                padding:5px 11px;background:#282c31;color:#f4f6f8;border:1px solid #535962;border-radius:5px}
+            #rdu-console button:hover {border-color:#e4c28a}
+            #rdu-console :focus-visible {outline:2px solid #e4c28a;outline-offset:2px}
+            #rdu-console .rdu-error {padding:16px;margin:0;color:#ffcfb5}
+            @media(max-width:850px){#rdu-console .rdu-bar{gap:9px}#rdu-console .rdu-bar strong{display:none}}
+            @media(max-width:490px){#rdu-console .rdu-bar{flex-wrap:wrap;font-size:12px}#rdu-console button{padding:5px 7px}}
+        </style>
+        <div class="rdu-bar">
+            <strong>Traitement audio RDU</strong><small>Bêta 1</small>
+            <button type="button" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M1 6V1H6 M10 1H15V6 M15 10V15H10 M6 15H1V10"/>
+                </svg>
+                <span>Plein écran</span>
+            </button>
+        </div>
+        <p class="rdu-error" role="status" hidden>Régie indisponible dans cette page.
+            <a href="/deep-diastema/station/1/rack" target="_blank" rel="noopener">Ouvrir la régie séparément ↗</a>
+        </p>
+        <iframe title="Régie RDU" referrerpolicy="same-origin"></iframe>
+    </section>
+</template>
+<script type="module" id="rdu-broadcast-menu">
+const marker = '[data-rdu-rack]';
+const station = /^\/station\/1(?:\/|$)/;
+const stationView = '/station/1?rdu=rack';
+const direct = '/deep-diastema/station/1/rack';
+let workspace, language='fr';
+try {
+    if ((localStorage.getItem('rdu.language')) === 'en') language='en';
+} catch {}
+const T = (fr,en) => language === 'en' ? en : fr;
+const menuTitle = () => T('Traitement audio RDU','RDU audio processing');
+
+function openWorkspace(main, header, list) {
+    const pane = document.querySelector('#rdu-workspace').content.firstElementChild.cloneNode(true);
+    const frame = pane.querySelector('iframe');
+    const toggle = pane.querySelector('button');
+    const events = new AbortController();
+    const options = {signal:events.signal};
+    function measure() {
+        const height = header.getBoundingClientRect().height + 'px';
+        pane.style.setProperty('--rdu-header',height);
+        pane.style.setProperty('--rdu-offset',getComputedStyle(header).position === 'fixed' ? height : '0px');
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    measure();
+    window.addEventListener('resize',measure,options);
+    function updateFullscreen() {
+        const full = document.fullscreenElement === pane || pane.classList.contains('expanded');
+        toggle.querySelector('span').textContent = full ? T('Quitter le plein écran','Exit full screen') : T('Plein écran','Full screen');
+        toggle.setAttribute('aria-pressed',String(full));
+    }
+    function escape(event) {
+        if (event.key === 'Escape' && pane.classList.contains('expanded')) {
+            pane.classList.remove('expanded');
+            updateFullscreen();
+        }
+    }
+    document.addEventListener('fullscreenchange',updateFullscreen,options);
+    document.addEventListener('keydown',escape,options);
+    toggle.onclick = async () => {
+        if (document.fullscreenElement === pane) await document.exitFullscreen();
+        else if (!pane.classList.contains('expanded') && document.fullscreenEnabled && pane.requestFullscreen) {
+            try { await pane.requestFullscreen(); }
+            catch { pane.classList.add('expanded'); }
+        } else pane.classList.toggle('expanded');
+        updateFullscreen();
+    };
+    const error = pane.querySelector('.rdu-error');
+    function translate() {
+        pane.lang = language;
+        pane.setAttribute('aria-label',menuTitle());
+        pane.querySelector('strong').textContent = menuTitle();
+        pane.querySelector('small').textContent = T('Bêta 1','Beta 1');
+        frame.title = T('Régie RDU','RDU console');
+        error.firstChild.textContent = T('Régie indisponible dans cette page. ','Console unavailable on this page. ');
+        error.querySelector('a').textContent = T('Ouvrir la régie séparément ↗','Open the console separately ↗');
+        const label = document.querySelector(marker+' span');
+        if (label) {
+            label.lang = language;
+            label.textContent = menuTitle();
+        }
+        updateFullscreen();
+    }
+    translate();
+    frame.addEventListener('rdu-language', ({detail}) => {
+        if (detail !== 'fr' && detail !== 'en') return;
+        language = detail;
+        translate();
+    },options);
+    const timeout = setTimeout(() => { error.hidden = false; },15000);
+    frame.onload = () => {
+        clearTimeout(timeout);
+        const doc = frame.contentDocument;
+        error.hidden = !!doc?.getElementById('selector');
+        doc?.addEventListener('keydown',escape,options);
+    };
+    frame.src = direct;
+    main.dataset.rduOpen = '';
+    main.append(pane);
+    const group = list.closest('.collapse');
+    if (group && !group.classList.contains('show')) {
+        group.parentElement.querySelector('a[data-bs-toggle="collapse"]')?.click();
+    }
+    return {pane, close() {
+        clearTimeout(timeout);
+        events.abort();
+        observer.disconnect();
+        pane.remove();
+        delete main.dataset.rduOpen;
+    }};
+}
+const nativeLinks = 'a[href="/station/1/stereo_tool_config"],a[href="/station/1/ls_config"],a[href="/station/1/mounts"],a[href="/station/1/restart"]';
+
+function broadcasting() {
+    const menu = document.querySelector('#sidebar-submenu-broadcasting ul');
+    if (menu) return menu;
+    // Alternative if the category id changes. Require two native broadcasting links in one submenu.
+    for (const link of document.querySelectorAll(nativeLinks)) {
+        const list = link.closest('ul');
+        if (list && list.querySelectorAll(':scope > li > :is(' + nativeLinks + ')').length >= 2) return list;
+    }
+}
+
+function addLink(list) {
+    const item = document.createElement('li');
+    item.dataset.rduRack = '';
+    item.className = 'nav-item';
+    const link = document.createElement('a');
+    link.className = 'nav-link ps-4 py-2';
+    link.rel = 'noopener';
+    link.addEventListener('click', event => {
+        if (workspace && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            workspace.pane.querySelector('iframe').focus();
+        }
+    });
+    const label = document.createElement('span');
+    label.className = 'might-overflow';
+    label.lang = language;
+    label.textContent = menuTitle();
+    link.append(label);
+    item.append(link);
+    const stereo = list.querySelector('a[href="/station/1/stereo_tool_config"]')?.closest('li');
+    if (stereo) stereo.after(item);
+    else list.append(item);
+    return item;
+}
+
+function syncMenu() {
+    const list = station.test(location.pathname) && broadcasting();
+    const main = document.querySelector('#page-wrapper main, main#main');
+    const header = document.querySelector('header.navbar, #dashboard > header');
+    const ready = main && header && window === window.top;
+    const active = ready && location.pathname + location.search === stationView;
+    if (workspace && (!active || !main.contains(workspace.pane))) {
+        workspace.close();
+        workspace = null;
+    }
+    let current = document.querySelector(marker);
+    if (current && current.parentElement !== list) {
+        current.remove();
+        current = null;
+    }
+    if (!list) return;
+    const link = (current || addLink(list)).querySelector('a');
+    const href = ready ? stationView : direct;
+    if (link.getAttribute('href') !== href) link.href = href;
+    link.classList.toggle('active',!!active);
+    if (active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    if (active && !workspace) workspace = openWorkspace(main,header,list);
+}
+
+// Vue recreates the drawer on navigation. Ignore text-only meter and clock updates.
+const watcher = new MutationObserver(records => {
+    if (records.some(r => r.type === 'attributes' ||
+        [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1))) syncMenu();
+});
+watcher.observe(document.body, {subtree:true, childList:true, attributeFilter:['href']});
+window.addEventListener('pageshow', syncMenu);
+window.addEventListener('popstate', syncMenu);
+window.navigation?.addEventListener('currententrychange',syncMenu);
+syncMenu();
+</script>

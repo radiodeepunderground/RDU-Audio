@@ -1,0 +1,37 @@
+<dialog id="library" aria-labelledby="libraryTitle">
+  <div class="dialogHead">
+    <div><h2 id="libraryTitle" data-fr="Mes presets" data-en="My presets"></h2>
+      <span class="libMuted" id="libStation"></span></div>
+    <button id="leaveBank" data-fr="Fermer" data-en="Close"></button>
+  </div>
+  <div class="libBody">
+    <div class="libActions">
+      <button id="newPreset" data-fr="Enregistrer le réglage actif" data-en="Save current settings"></button>
+      <button id="importPreset" data-fr="Importer JSON" data-en="Import JSON"></button>
+      <input id="presetFile" type="file" accept=".json,application/json" hidden>
+      <button id="reloadBank" data-fr="Actualiser" data-en="Refresh"></button>
+    </div>
+    <div class="libGrid">
+      <div id="presetList" aria-label="Presets"></div>
+      <section id="preview">
+        <span class="label" id="category"></span>
+        <h3 id="presetTitle"></h3>
+        <dl id="summary"></dl>
+        <p id="presetHint" class="libMuted"></p>
+        <button id="applyPreset" class="active" data-fr="Appliquer au direct" data-en="Apply live"></button>
+        <div class="libActions">
+          <button id="exportPreset" data-fr="Exporter JSON" data-en="Export JSON"></button>
+          <button id="renamePreset" data-fr="Renommer" data-en="Rename"></button>
+          <button id="archivePreset"></button>
+        </div>
+      </section>
+    </div>
+    <div id="editRow" hidden>
+      <label for="presetName" id="editTitle"></label>
+      <input id="presetName" type="text" autocomplete="off" maxlength="50">
+      <button id="editConfirm" class="active" data-fr="Enregistrer" data-en="Save"></button>
+      <button id="editCancel" data-fr="Annuler" data-en="Cancel"></button>
+    </div>
+    <p id="bankMessage" role="status"></p>
+  </div>
+</dialog>

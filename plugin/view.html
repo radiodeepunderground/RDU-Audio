@@ -1,0 +1,1193 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="deep-csrf" content="%%CSRF%%"><title>DEEP ΔΙΑΣΤΗΜΑ · AzuraCast</title><style>
+:root{color-scheme:dark;--bg:#111315;--panel:#191c1e;--panel2:#151719;--line:#303233;--gold:#d4b680;--muted:#94999c;--text:#e4e2de;--green:#83aa91}
+*{box-sizing:border-box}body{margin:0;background:#0d0f10;color:var(--text);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button{border:1px solid var(--line);border-radius:6px;background:#232628;color:var(--text);padding:8px 12px;white-space:nowrap}button:hover{border-color:#7b6c51}button.active{border-color:#8f7951;background:#3b3428;color:#f0d4a4}button[aria-pressed=true]{color:var(--gold);border-color:#8f7951}button:disabled{opacity:.5;cursor:not-allowed}select{color:var(--text);border:1px solid var(--line);background:#202325;border-radius:6px;padding:8px 30px 8px 10px;min-width:135px}h2,h3,p{margin:0}.shell{max-width:1280px;margin:22px auto;padding:0 18px}.plugin{border:1px solid #353738;border-radius:13px;background:var(--bg);box-shadow:0 22px 75px #0009;overflow:hidden}.head{display:flex;align-items:center;gap:18px;padding:19px 22px;border-bottom:1px solid var(--line);background:linear-gradient(105deg,#202224,#151719)}.brand{display:flex;align-items:center;gap:14px;margin-right:auto;min-width:260px}.brand canvas{width:72px;height:45px}.brand strong{font-size:22px;letter-spacing:2.6px;color:var(--gold);font-weight:600;white-space:nowrap}.brand small{display:block;color:#a49b8d;letter-spacing:3.5px;font-size:9px;margin-top:2px;text-transform:uppercase}.group{display:flex;align-items:center;gap:5px}.group button{min-width:37px}.toolbar{display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line);background:#181b1d;flex-wrap:wrap}.toolbar .spacer{flex:1}.label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.workspace{padding:16px 22px 20px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr) 118px;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0}.panel-title{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.25px}.panel-title small{font-size:10px;color:var(--muted);font-weight:400}.visual canvas{width:100%;height:202px;display:block;background:#131517}.scope canvas{width:100%;height:202px;display:block;background:#131517}.correlation{margin:10px 14px 13px;display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}.correlation i{display:block;height:4px;background:linear-gradient(90deg,#925a53,#877458,#7e9c84);flex:1;border-radius:4px;position:relative}.correlation i:after{content:"";position:absolute;left:72%;width:2px;height:10px;top:-3px;background:#efebdf}.visual-footer{padding:10px 14px 13px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.meters{grid-row:span 2;display:flex;flex-direction:column;align-items:stretch}.meter-inner{display:flex;flex:1;min-height:235px;padding:14px 10px 0;gap:8px;align-items:stretch;justify-content:center}.dbscale{font-size:9px;color:var(--muted);display:flex;flex-direction:column;justify-content:space-between;text-align:right;padding:0 0 20px}.pair{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}.bar{width:12px;flex:1;background:repeating-linear-gradient(to top,#242728 0,#242728 5px,#17191b 5px,#17191b 7px);position:relative;border-radius:2px;overflow:hidden;min-height:150px}.fill{position:absolute;bottom:0;left:0;right:0;background:repeating-linear-gradient(to top,transparent 0,transparent 5px,#17191b 5px,#17191b 7px),linear-gradient(to top,#648b77 0,#91a784 70%,#d4b680 100%);height:68%;transition:height .3s}.pair b{font-size:10px;font-weight:400;color:var(--muted)}.measure{border-top:1px solid var(--line);margin-top:12px;padding:12px 10px;text-align:center}.measure strong{font-size:19px;color:var(--gold);font-weight:500;display:block}.measure span{font-size:9px;letter-spacing:.8px;color:var(--muted)}.controls{grid-column:1 / 3}.section{padding:13px 14px 15px}.controls-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.control{padding:9px 3px;text-align:center;min-width:0}.control-name{color:#c4c5c3;font-size:11px;min-height:17px;white-space:nowrap}.dial{--angle:0deg;--progress:50%;margin:10px auto 7px;width:67px;height:67px;position:relative;border-radius:50%;background:conic-gradient(from 225deg,var(--gold) 0deg,var(--gold) var(--sweep, 135deg),#343738 var(--sweep, 135deg),#343738 270deg,transparent 270deg);display:grid;place-items:center}.dial:before{content:"";position:absolute;inset:5px;background:linear-gradient(145deg,#45484a,#232628 65%);border:1px solid #555757;border-radius:50%;box-shadow:0 4px 8px #0007}.dial:after{content:"";position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b3d3e,#262829);border:1px solid #393b3c}.needle{position:absolute;inset:10px;z-index:1;transform:rotate(var(--angle));pointer-events:none}.needle:after{content:"";position:absolute;width:2px;height:12px;top:0;left:calc(50% - 1px);background:var(--gold);border-radius:2px}.dial:hover{filter:brightness(1.13)}.dial input{appearance:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2;margin:0}.dial:focus-within{outline:2px solid var(--gold);outline-offset:4px}.value{color:var(--gold);font-size:14px;font-weight:500}.detail{font-size:10px;color:var(--muted);margin-top:2px;min-height:14px}.chain{grid-column:1/-1;padding:11px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.chain button{font-size:11px;padding:7px 9px}.chain .arrow{color:#727674}.chain .spacer{flex:1}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{font-size:11px;padding:6px 9px}.expert-info{color:var(--muted);font-size:11px;margin:0 0 8px}.foot{display:flex;padding:11px 22px;align-items:center;gap:14px;justify-content:space-between;border-top:1px solid var(--line);background:#17191a;font-size:11px;color:var(--muted)}.foot strong{color:#b4b9b5;font-weight:500}.status{display:inline-flex;align-items:center;gap:7px}.dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}.bypassed .workspace{opacity:.56}.bypassed .status .dot{background:#999}.bypassed .workspace button,.bypassed .workspace input{pointer-events:none}.hidden{display:none!important}.save-dialog{border:1px solid var(--line);border-radius:10px;padding:20px;background:#202325;color:var(--text);width:330px}.save-dialog::backdrop{background:#0009}.save-dialog input{background:#151719;border:1px solid #4c4d4d;border-radius:5px;color:var(--text);padding:10px;width:100%;margin:12px 0}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.note{max-width:1280px;margin:12px auto 0;color:#818889;font-size:11px}.note b{color:#b8bab8}@media(max-width:1000px){.head{flex-wrap:wrap}.workspace{grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr) 100px}.controls-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){.shell{margin:8px auto;padding:0 7px}.head,.toolbar,.workspace,.foot{padding:12px}.workspace{grid-template-columns:1fr 1fr}.visual{grid-column:1/-1}.scope{grid-column:1}.meters{grid-row:auto;grid-column:2}.controls{grid-column:1/-1}.brand strong{font-size:19px}.chain{gap:6px}.chain .arrow{display:none}.foot{flex-wrap:wrap}.controls-grid{grid-template-columns:repeat(3,1fr)}}
+.head,.foot,.controls .panel-title{flex-wrap:wrap;gap:10px}
+.dial input{touch-action:none;cursor:ns-resize}.control{user-select:none}.control-name{font-size:12px}
+#badge{font-size:10px;color:var(--gold);letter-spacing:1.3px}.toolbar select{max-width:210px}
+#tabs{justify-content:center}.note{text-align:center}.chain button{padding:9px 13px}
+@media(max-width:720px){.brand{width:100%;min-width:0}.brand strong{font-size:16px}.brand canvas{width:56px;height:auto}.toolbar .group{flex-wrap:wrap}.toolbar .spacer,.chain .spacer{display:none}.toolbar select{min-width:0}.controls{grid-row:2}.section{padding:8px}.controls-grid{gap:4px}.control-name{white-space:normal}.panel-title{flex-wrap:wrap}.visual canvas{height:125px}.meter-inner{min-height:145px}.head,.toolbar{gap:6px}button{padding:8px}.scope canvas{height:230px}}
+@media(max-width:385px){.controls-grid{grid-template-columns:repeat(2,1fr)}}
+
+.correlation i:after{left:var(--pos,-10%)}.correlation i{overflow:hidden;height:6px}
+.measure{margin:0;padding:7px;display:flex;align-items:center;justify-content:space-between}
+.measure strong{font-size:15px}.pair b{white-space:nowrap;font-size:9px}
+.meter-inner{padding:10px 6px;gap:3px;min-height:180px}#duration{text-align:center;color:var(--muted);padding:4px}
+.visual-footer{position:relative;height:34px;margin:0;padding:0}
+.visual-footer span{position:absolute;top:8px;transform:translateX(-50%)}
+.visual-footer span:first-child{left:4px;transform:none}.visual-footer span:nth-child(2){left:23.3%}
+.visual-footer span:nth-child(3){left:56.63%}.visual-footer span:nth-child(4){left:89.97%}
+.visual-footer span:last-child{right:4px;transform:none}
+@media(max-width:850px){.visual-footer span:nth-child(4){display:none}}
+@media(max-width:720px){.scope canvas{height:310px}.measure{padding:4px}}
+#manager{width:min(700px,94vw);max-height:80vh}#bankInfo{color:var(--gold);margin:12px 0}
+.bankLine{padding:10px 0;border-top:1px solid #444;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bankLine div{flex:1;min-width:165px;overflow-wrap:anywhere}.bankLine small{display:block;color:#a5abad}
+.bankLine button{padding:6px 9px}#manage{color:var(--gold)}
+.peakLamp{--led:#82898d;display:flex;align-items:center;justify-content:center;gap:7px;background:#101315;border:1px solid var(--line);border-radius:6px;padding:5px;margin:6px 6px 0;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--led)}
+.peakLamp::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--led)}
+.peakLamp[data-state="ok"]{--led:#70dca4}
+.peakLamp[data-state="clip"]{--led:#ff6965;background:#34191b;border-color:#87393b}
+.peakLamp[data-state="clip"]::before{box-shadow:0 0 9px #ff423a}
+.peakLamp{white-space:nowrap;letter-spacing:0;font-size:10px;gap:4px;padding:4px 1px}
+/* Keep V1's visual components intact inside a local AzuraCast navigation bar. */
+:root{--muted:#a3a9ac;--mint:#83d9a8}
+[hidden]{display:none!important}
+body{background:#0e1012;min-height:100vh}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.az{background:#153e68;color:#e3efff;border-bottom:1px solid #33608a}
+.az nav{max-width:1280px;padding:12px 18px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wordmark{font-size:23px;line-height:1;letter-spacing:-.8px;color:white;border-right:1px solid #ffffff42;padding-right:20px;margin-right:5px}
+.home:hover{text-decoration:underline}
+.crumb{color:#93b3d2;font-size:19px}
+.station{font-weight:550;color:white}
+.readonly,.sim,.engine,.item,#modules,#inspect{display:flex;align-items:center;gap:9px}
+.readonly{margin-left:auto;font-size:12px;gap:6px}
+.sim{border-left:1px solid #ffffff42;padding-left:15px;font-size:12px}
+.sim select{min-width:0;background:#102e4c;border-color:#587ea1;color:#fff;padding:6px 9px;font-weight:500}
+.shell{margin:clamp(12px,2.4vh,32px) auto}
+.head{padding:16px 22px}
+.engine{font-size:11px;letter-spacing:1px;color:var(--mint);text-transform:uppercase;margin-right:10px;font-weight:600}
+.engine .dot{background:currentColor;width:7px;height:7px;box-shadow:0 0 8px #80f5b73d}
+.toolbar{gap:16px 24px;padding:11px 22px;border-bottom-color:#736347}
+.item strong{font-weight:550}
+.boot{border-left:1px solid #424549;padding-left:24px}
+#boot,#inspect{color:var(--gold)}
+#inspect{margin-left:auto;font-size:12px}
+#tabs{justify-content:center}
+#tabs button{padding:6px 12px}
+.dial:hover{filter:none}
+.control.changed .value::after{content:" •";color:#ffb567}
+.value,.measure strong{font-weight:550}
+.control-name{white-space:normal}
+.measure{gap:3px}
+.visual{container-type:inline-size}
+@container (max-width:540px){.visual-footer span:nth-child(4){display:none}}
+#controls{grid-template-columns:repeat(var(--count,6),minmax(0,1fr))}
+#modules{flex-wrap:wrap}
+.module{font-size:11px;letter-spacing:.3px;border-radius:6px;padding:7px 12px;border:1px solid #887449;color:var(--gold);background:#383227}
+.module.inactive{background:#222526;color:#a6acad;border-color:#393c3e}
+#bypass{font-size:12px;color:#c5c6c4}
+.foot{font-size:12px}
+#stamp{color:#c6c8c6}
+[data-state=offline] .engine,[data-state=offline] #stamp,[data-state=offline] #boot{color:#ffac98}
+[data-state=offline] .engine .dot{box-shadow:none}
+[data-state=offline] :is(.visual,.scope,.meters){opacity:.64}
+[data-state=offline] .fill{transition:none}
+[data-state=offline] .peakLamp{--led:#a6acad}
+dialog{background:var(--panel);color:var(--text);border-radius:12px;border:1px solid #494b4e;padding:0;width:min(600px,95vw);max-height:88dvh}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#050608bc}
+.dialogHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px}
+#comparison{display:block;color:var(--muted);margin-top:5px}
+.scroll{overflow:auto;overscroll-behavior:contain}
+table{width:100%;border-spacing:0;text-align:right}
+th,td{border-bottom:1px solid var(--line);padding:10px 18px}
+th{font-size:12px;font-weight:550;background:#101315;color:#c9cdce;position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+td small{display:block;color:var(--muted);font:11px ui-monospace,monospace;overflow-wrap:anywhere}
+td:nth-child(2){color:var(--gold);font-weight:600}
+tr.changed{background:#3b3024;box-shadow:inset 3px 0 var(--gold)}
+#dashboard{max-width:900px;margin:6vh auto}
+#dashboard h1{font-size:24px;font-weight:500}
+.summary{background:#1b2229;border:1px solid #36434e;border-radius:10px;overflow:hidden}
+.identity,.notice,dl{display:flex;align-items:center;gap:20px;padding:24px;flex-wrap:wrap}
+.identity b{background:#24435e;padding:18px 12px;border-radius:50%;letter-spacing:1px}
+.identity span,#dashboard p,dt{color:#adbcc9}
+.notice{background:#172f46;color:#d4eaff;border-block:1px solid #28547b;justify-content:space-between}
+.notice h3{margin-bottom:4px}
+#open{padding:10px 15px;border-radius:6px;color:#fff;background:#1262aa;font-weight:600}
+#open:hover{background:#1671c3}
+dl{margin:0;gap:16px 48px}
+dd{font-weight:550;margin:4px 0 0}
+#dashboard p{margin-top:18px}
+@media(min-width:1001px) and (max-height:880px){
+ .shell{margin:12px auto}.head{padding-block:10px}.toolbar{padding-block:8px}
+ .workspace{padding-block:12px;gap:10px}.panel-title{padding-block:9px}
+ .visual canvas,.scope canvas{height:clamp(135px,calc(100vh - 632px),202px)}
+ .section{padding-block:9px}.control{padding-block:4px}
+ .meter-inner{min-height:130px}.bar{min-height:90px}.measure{padding:5px 7px}
+ .chain,.foot{padding-block:8px}
+}
+@media(max-width:1000px){
+ .az nav{gap:10px}.wordmark{padding-right:10px;margin:0}
+ .sim{padding-left:10px}.boot{padding-left:12px}
+ #controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .toolbar{gap:10px 12px}.foot{font-size:11px}
+ .controls .panel-title{justify-content:center}.module{padding:6px 8px}
+}
+@media(max-width:850px){
+ .az nav{display:grid;grid-template-columns:auto 1fr auto;gap:12px}
+ .station{grid-row:2;grid-column:1/3}.crumb{display:none}
+ .sim{grid-row:2;grid-column:3;justify-self:end;padding:0;border:0}
+ .boot{border:none;padding:0;order:3;flex-basis:100%}
+ #modules{gap:6px}.chain{gap:8px}
+ .measure strong{font-size:13px}.measure span{letter-spacing:.25px}
+}
+@media(max-width:720px){
+ .az nav{padding:11px 14px;font-size:12px}.shell{margin:8px auto}
+ .brand{gap:9px}.engine{font-size:10px;margin-right:auto}
+ .head,.toolbar,.foot{padding:12px;gap:10px}.head button{font-size:12px;padding:7px 9px}
+ .workspace{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) 118px}
+ .visual canvas{height:150px}.scope canvas{height:310px}
+ .scope{display:flex;flex-direction:column}.scope canvas{flex:1;min-height:230px}
+ .scope .panel-title{padding:10px;gap:5px}
+ .controls .panel-title{padding:10px;justify-content:space-between}
+ #modeTag{margin-left:auto}#tabs{order:3;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+ #tabs button{padding:7px 2px}
+ .control-name{display:flex;align-items:center;justify-content:center;min-height:32px}
+ .control{padding:2px 0 9px}.dial{margin-top:3px}
+ .foot span:last-child{display:none}#modules{display:grid;grid-template-columns:repeat(3,1fr);width:100%;order:3}
+ .module{text-align:center}.chain .spacer{display:block}
+ #inspect{padding:6px 8px}#inspect svg{display:none}
+ th,td{padding:9px 10px}.dialogHead{padding:14px}
+}
+@media(max-width:520px){
+ .sim{width:100%;justify-content:space-between;grid-column:1/-1;grid-row:3}
+ .station{grid-column:1/-1}.home{font-size:11px}.wordmark{font-size:19px}
+ .item{gap:6px;font-size:12px}.label{font-size:9px}
+ .toolbar{display:grid;grid-template-columns:1fr auto}
+ .item:not(.boot){display:block}.item strong{display:block}
+ .boot{grid-column:1/-1}.engine{width:100%;order:3}
+ .head .group{margin-right:auto}.dial{width:60px;height:60px}
+ .control-name{font-size:11px}.module{font-size:10px;padding:7px 3px}
+ .panel-title{padding:10px}.workspace{grid-template-columns:minmax(0,1fr) 106px}
+ .meter-inner{min-height:150px}.bar{min-height:110px}
+ .readonly{font-size:11px;gap:4px}.az nav{gap:10px 7px}
+}
+@media(max-width:360px){
+ .brand strong{font-size:14px}.brand canvas{width:44px}
+ #controls{grid-template-columns:repeat(2,minmax(0,1fr))}.readonly svg{display:none}
+}
+.measure:has(#val_gr),.measure:has(#val_compGr){position:relative}
+.measure:has(#val_gr)::after,.measure:has(#val_compGr)::after{
+ content:"";position:absolute;inset:auto 0 0;height:2px;background:#d4b680;
+ transform-origin:left;transform:scaleX(var(--reduction,0));transition:transform .24s ease-out
+}
+.meters.decoded .fill{transition:none}
+.meters.decoded .measure::after{transition:transform .07s ease-out}
+@media(prefers-reduced-motion:reduce){.fill,.measure::after{transition:none!important}}
+[data-state=offline] .measure::after{transform:none;display:none}
+.lab{border-left:1px solid #ffffff42;padding-left:16px;letter-spacing:1px;color:#c5daef;font-size:11px}
+#liveBar{gap:9px 14px;padding-block:9px;background:#151819;border-color:var(--line)}
+.feedback{display:grid;gap:2px;max-width:420px}
+#feedback{font-size:12px;color:var(--gold);font-weight:550}
+#feedback[data-tone=ok]{color:var(--mint)}
+#feedback[data-tone=warning],#liveBypass.active{color:#ffac98}
+#hint{color:#b4babd;font-size:11px}
+#arm{min-width:140px;border-color:#967c51;color:#e3c18b}
+body[data-armed=yes] .readonly svg{display:none}
+body[data-armed=yes] .dial{cursor:ns-resize;touch-action:none;user-select:none}
+body[data-armed=yes] .dial[role=switch]{cursor:pointer}
+body[data-armed=yes] .dial:hover{filter:brightness(1.17)}
+.dial:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.control.pending .value{color:#fde6bf;text-decoration:underline dotted;text-underline-offset:4px}
+.control.pending .value:after{content:''}
+@media(max-width:850px){#liveBar .feedback{order:4;flex-basis:100%}#liveBar{gap:10px}}
+@media(max-width:520px){#liveBar{display:flex}#liveBar button{font-size:11px;padding:8px 6px;min-width:0}#liveBar .spacer{display:none}#arm{flex:1}}
+#boot{max-width:390px}
+#boot:empty::before{content:"…"}
+#inspect:disabled{color:var(--muted)}
+#controls .waiting{grid-column:1/-1;text-align:center;padding:56px 10px;color:var(--muted)}
+@media(max-width:850px){.lab{grid-row:2;grid-column:3;text-align:right;border:none;padding-left:0}}
+@media(max-width:520px){.station{grid-column:1/3}}
+#libraryBtn,#pin{color:var(--gold);font-size:12px}
+.blockName{font-size:11px;font-weight:450;color:#b9c0c6;white-space:nowrap;letter-spacing:0}
+#libraryBtn{margin-left:auto}
+#libraryBtn~#inspect,#pin~#inspect{margin-left:0}
+#preset{max-width:235px;overflow-wrap:anywhere}
+#library{width:min(810px,96vw)}
+#library .dialogHead{border-bottom:1px solid var(--line);background:linear-gradient(105deg,#202224,#151719)}
+#libraryTitle{color:var(--gold);font-size:18px;margin-bottom:3px}
+.libMuted{color:#afb6b9;font-size:12px}
+.libBody{padding:16px 20px;overflow:auto}
+.libActions,#editRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.libActions button,#editRow button{font-size:12px}
+#reloadBank{margin-left:auto}
+.libGrid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);gap:14px;margin:14px 0}
+#preview,#presetList{background:#121517;border:1px solid var(--line);border-radius:8px;min-width:0}
+#presetList{padding:7px;overflow-y:auto;max-height:392px}
+#presetList button{width:100%;display:block;text-align:left;background:none;border-color:transparent;white-space:normal;overflow-wrap:anywhere}
+#presetList button:hover{background:#232628}
+#presetList button.active{border-color:#8f7951;background:#3b3428;color:var(--gold)}
+#presetList .label{display:block;padding:9px 10px 6px}
+#preview{padding:17px}
+#presetTitle{font-size:18px;color:var(--gold);overflow-wrap:anywhere;margin-top:3px}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:13px 0}
+#summary div{border-top:1px solid #2e3234;padding:7px 0 0}
+#summary dt{font-size:11px;color:var(--muted)}
+#summary dd{font-size:14px;color:var(--gold)}
+#applyPreset{margin:12px 0;width:100%}
+#editRow{border-top:1px solid var(--line);padding-top:12px}
+#editRow label{width:100%;margin-bottom:3px}
+#presetName{flex:1;min-width:115px;padding:9px;border-radius:6px;background:#111416;border:1px solid #5d6366}
+#bankMessage{color:var(--gold);min-height:18px;margin-top:10px}
+#bankMessage.error{color:#ffac98}
+@media(max-width:1050px){#deep>.toolbar:not(#liveBar){gap:9px 12px}.boot{order:3;flex-basis:100%;padding-left:0;border-left:none}}
+@media(max-width:650px){.libGrid{grid-template-columns:1fr}.libBody{padding:10px}#presetList{max-height:155px}#preview{padding:11px}#reloadBank{margin-left:0}#library .libActions button{font-size:11px;padding:7px 8px}#summary{gap:4px;padding-block:6px}#summary dd{font-size:12px}}
+@media(max-width:520px){#deep>.toolbar:not(#liveBar){display:flex}#pin{order:4;flex:1}#inspect{order:4}#libraryBtn{padding:6px}#preset{max-width:185px}}
+</style></head><body data-state="offline"><header class="az">
+  <nav aria-label="AzuraCast">
+    <a class="wordmark" href="/dashboard">azura<strong>cast</strong></a>
+    <a class="home" href="/dashboard" data-fr="Tableau de bord" data-en="Dashboard"></a>
+    <span class="crumb" aria-hidden="true">›</span>
+    <strong class="station">%%STATION%%</strong>
+    <span class="readonly">
+      <svg width="15" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="7.5" width="11" height="9" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2M8 11v2"/></svg>
+      <span data-fr="Lecture seule" data-en="Read only"></span>
+    </span>
+    <span class="lab">Beta 1 · DSP 1</span></nav></header><main class="shell"><article class="plugin" id="deep" aria-label="DEEP DIASTEMA">
+    <header class="head"><div class="brand"><canvas id="logo" width="144" height="90" aria-label="Deux ondes entrelacées"></canvas><div><strong>DEEP ΔΙΑΣΤΗΜΑ</strong><small>Sonic Architecture</small></div></div>
+
+      <span class="engine"><i class="dot"></i><span id="engine"></span></span>
+      <div class="group"><button id="smart" aria-pressed="true">Smart</button><button id="expert" aria-pressed="false">Expert</button></div>
+      <button id="lang">FR / EN</button>
+    </header>
+    <div class="toolbar">
+      <div class="item"><span class="label" id="presetLabel">Preset</span><strong id="preset"></strong></div>
+      <div class="item boot"><span class="label" id="bootLabel"></span><strong id="boot" role="status"></strong></div>
+      %%TOOLS%%<button id="inspect" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" width="15" height="15" stroke="currentColor" stroke-width="1.4" fill="none" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14M5 1v4M11 6v4M6 11v4"/></svg>
+        <span data-fr="35 paramètres" data-en="35 parameters"></span>
+      </button>
+    </div>
+    <section class="toolbar" id="liveBar" hidden>
+  <button id="arm" aria-pressed="false"></button>
+  <div class="feedback">
+    <strong id="feedback" role="status"></strong>
+    <small id="hint"></small>
+  </div>
+  <span class="spacer"></span>
+  <button id="restoreLive" disabled data-fr="Revenir au départ" data-en="Restore initial values"></button>
+  <button id="liveBypass" disabled aria-pressed="false">⏻ Bypass</button>
+</section>
+<div class="workspace">
+      <section class="panel visual"><div class="panel-title"><span data-i="spectrum">Spectre audio</span><small id="metricState">En attente</small></div><canvas id="spectrum" aria-label="Spectre audio"></canvas><div class="visual-footer"><span>20 Hz</span><span>100</span><span>1k</span><span>10k</span><span>20k Hz</span></div></section>
+<section class="panel scope"><div class="panel-title"><span data-i="space">Image stéréo</span><small><span id="corr">ρ —</span></small></div><canvas id="scope" aria-label="Vectorscope"></canvas><div class="correlation"><span>−1</span><i></i><span>+1</span></div></section>
+<section class="panel meters"><div class="panel-title"><span data-i="out">Sortie DSP</span></div><div class="peakLamp" id="clipLamp" role="status" data-state="idle">PCM —</div><div class="peakLamp" id="tpLamp" role="status" data-state="idle">TP —</div><div class="meter-inner"><div class="dbscale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="pair"><div class="bar"><div class="fill" style="height:0%"></div></div><b>L</b></div><div class="pair"><div class="bar"><div class="fill" style="height:0%"></div></div><b>R</b></div></div><div class="measure"><span>LUFS-M</span><strong id="val_m">—</strong></div><div class="measure"><span>LUFS-S</span><strong id="val_s">—</strong></div><div class="measure"><span>LUFS-I</span><strong id="val_i">—</strong></div><div class="measure"><span title="DSP · avant encodage / before encoding">MAX dBTP</span><strong id="val_tp">—</strong></div><div class="measure" title="Compression · réduction maximale des trois bandes après mélange"><span>GR Comp dB</span><strong id="val_compGr">—</strong></div><div class="measure" title="Limiteur · réduction de gain"><span>GR Lim dB</span><strong id="val_gr">—</strong></div><small id="duration">—</small></section>
+
+      <section class="panel controls">
+        <div class="panel-title"><span id="sectionTitle"></span><div class="tabs" id="tabs"></div><small id="modeTag"></small></div>
+        <div class="section"><div id="controls" class="controls-grid"></div></div>
+      </section>
+      <section class="chain panel" id="chain">
+        <span class="label" data-fr="Chaîne" data-en="Chain"></span>
+        <div id="modules"></div>
+        <span class="spacer"></span><span id="bypass"></span>
+      </section>
+    </div>
+    <footer class="foot">
+      <span id="stamp"></span>
+      <span data-fr="Mesures LADSPA avant encodage" data-en="Pre-encoding LADSPA readings"></span>
+      <span>LADSPA · V1</span>
+    </footer>
+  </article>
+</main><dialog id="details" aria-labelledby="dialogTitle">
+  <div class="dialogHead">
+    <div><h2 id="dialogTitle" data-fr="Les 35 paramètres" data-en="All 35 parameters"></h2><span id="comparison"></span></div>
+    <button id="close" autofocus data-fr="Fermer" data-en="Close"></button>
+  </div>
+  <div class="scroll" tabindex="0">
+    <table><thead><tr><th data-fr="Paramètre" data-en="Parameter"></th><th id="currentTitle"></th><th data-fr="Référence V1" data-en="V1 reference"></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</dialog>
+%%LIBRARY%%%%ACTIVATION%%<script>"use strict";
+const model = {"ports": [["width_pct", 0.0, 150.0], ["bass_mono_hz", 0.0, 160.0], ["input_gain_db", -12.0, 6.0], ["output_gain_db", -12.0, 6.0], ["phase_guard", 0.0, 1.0], ["bypass", 0.0, 1.0], ["bass_db", -6.0, 6.0], ["mid_db", -6.0, 6.0], ["treble_db", -6.0, 6.0], ["warmth_pct", 0.0, 100.0], ["depth_pct", 0.0, 100.0], ["multiband_pct", 0.0, 100.0], ["limiter", 0.0, 1.0], ["ceiling_dbtp", -6.0, 0.0], ["lookahead_ms", 0.0, 10.0], ["air_db", -3.0, 3.0], ["drive_pct", 0.0, 100.0], ["threshold_db", -36.0, 0.0], ["ratio", 1.0, 4.0], ["attack_ms", 5.0, 60.0], ["release_ms", 50.0, 500.0], ["low_band_pct", 0.0, 100.0], ["high_band_pct", 0.0, 100.0], ["clarity_pct", 0.0, 100.0], ["auto_gain", 0.0, 1.0], ["max_gain_db", 0.0, 6.0], ["target_lufs", -20.0, -10.0], ["punch_pct", 0.0, 100.0], ["body_pct", 0.0, 100.0], ["restore", 0.0, 1.0], ["detection_dbfs", -12.0, 0.0], ["sensitivity_pct", 0.0, 100.0], ["declip_pct", 0.0, 100.0], ["restore_mix_pct", 0.0, 100.0], ["lazer_pct", 0.0, 100.0]], "labels": [["Width", "Bass mono", "Input", "Output", "Phase guard", "Bypass", "Low", "Mid", "High", "Warmth", "Depth", "Dynamics", "Limiter", "Ceiling", "Lookahead", "Air", "Drive", "Threshold", "Ratio", "Attack", "Release", "Low band", "High band", "Clarity", "Auto Gain", "Max Gain", "Target", "Punch", "Body", "Restore", "Detection", "Sensitivity", "De-Clip", "Mix", "Lazer FM"], ["Largeur", "Bass mono", "Entrée", "Sortie", "Garde de phase", "Bypass", "Graves", "Médiums", "Aigus", "Chaleur", "Profondeur", "Dynamique", "Limiteur", "Plafond", "Anticipation", "Air", "Saturation", "Seuil", "Ratio", "Attaque", "Relâchement", "Bande grave", "Bande aiguë", "Clarté", "Auto Gain", "Gain max.", "Cible", "Punch", "Corps", "Restore", "Détection", "Sensibilité", "De-Clip", "Mix", "Lazer FM"]], "preset": "RDU Signature Deep Punch", "saved": [116, 105, 2, -6.1, 1, 0, 0.4, 0.3, 0.7, 45, 60, 38, 1, -2.7, 3, 0.7, 0, -18, 1.5, 32, 160, 0, 0, 48, 0, 6, -14, 32, 62, 0, -1.5, 40, 50, 50, 0], "fallback": [116.0, 105, 2.0, -6.1, 1, 0, 0.4, 0.3, 0.7, 45.0, 60.0, 38.0, 1, -2.7, 3.0, 0.7, 0.0, -18.0, 1.5, 32.0, 160.0, 0.0, 0.0, 48.0, 0, 6.0, -14.0, 32.0, 62.0, 0, -1.5, 40.0, 50.0, 50.0, 0.0], "factory": {"RDU Signature Deep Punch": [116, 105, 2, -6.1, 1, 0, 0.4, 0.3, 0.7, 45, 60, 38, 1, -2.7, 3, 0.7, 0, -18, 1.5, 32, 160, 0, 0, 48, 0, 6, -14, 32, 62, 0, -1.5, 40, 50, 50, 0], "Organic Warm": [117.0, 100.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 38.0, 28.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Crystal Clear": [112.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 8.0, 17.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Deep Immersion": [132.0, 100.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 34.0, 72.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Spatial Wide": [145.0, 120.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 48.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Broadcast Premium": [112.0, 100.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 25.0, 22.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Studio Master": [105.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 16.0, 12.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "RDU Signature": [129.9, 100.0, 2.21, -0.07, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Neutral": [100.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "RDU Marge": [129.9, 100.0, 2.21, -1.57, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "RDU Presence": [129.9, 100.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.5, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 1.0, 6.0, -14.0, 18.0, 12.0, 0.0, -1.5, 40.0, 50.0, 50.0, 0.0], "Lazer FM": [100.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -2.0, 3.0, 0.0, 0.0, -18.0, 1.5, 25.0, 200.0, 0.0, 0.0, 0.0, 0.0, 6.0, -14.0, 0.0, 0.0, 0.0, -1.5, 40.0, 50.0, 50.0, 65.0]}};
+function canvas(id){
+ const el=$(id),r=el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ if(!r.width||!r.height)return null;
+ const w=Math.round(r.width*d),h=Math.round(r.height*d);
+ if(el.width!==w || el.height!==h){el.width=w;el.height=h}
+ const c=el.getContext('2d');
+ c.setTransform(d,0,0,d,0,0);c.lineWidth=1;
+ return [c,r.width,r.height];
+}
+function drawLogo(){let el=$('#logo'),c=el.getContext('2d');c.clearRect(0,0,144,90);for(let p of [1,-1]){c.beginPath();c.strokeStyle=p===1?'#d4b680':'#947c52';c.lineWidth=3.3;c.lineCap='round';for(let x=8;x<=136;x++){let t=(x-8)/128,y=45+Math.sin(t*Math.PI*4)*24*Math.sin(Math.PI*t)*p;if(x===8)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke()}}
+
+
+let clipUntil=0;
+function updateClip(d,now){
+ const valid=Number.isFinite(d?.left)&&Number.isFinite(d?.right);
+ if(!valid)clipUntil=0;
+ else if(Math.max(d.left,d.right)>=0)clipUntil=now+3000;
+ // Older engines only report decaying samples and a lifetime TP maximum.
+ const pcm=!valid?null:typeof d.sampleOver==='boolean'?d.sampleOver:now<clipUntil;
+ const tp=valid&&typeof d.trueOver==='boolean'?d.trueOver:null;
+ for(const [id,key,over,tip] of [
+  ['#clipLamp','PCM',pcm,T('Échantillons G/D ≥ 0 dBFS','L/R samples ≥ 0 dBFS')],
+  ['#tpLamp','TP',tp,T('Crête réelle estimée à 4× ≥ 0 dBTP','Estimated 4× true peak ≥ 0 dBTP')]
+ ]){
+  const lamp=$(id);
+  const state=over===null?'idle':over?'clip':'ok';
+  lamp.title=tip+' · '+(over===null?T('mesure indisponible','unavailable'):T('3 s avant encodage','3 s before encoding'));
+  if(lamp.dataset.state!==state){
+   lamp.dataset.state=state;
+   lamp.textContent=key+' '+(over===null?'—':over?'CLIP':'OK');
+  }
+ }
+}
+let meterFrame=null,previous=0,lastSeen=0;
+const fmt=(x,n=1)=>Number.isFinite(x)&&x>-120?x.toFixed(n):'—';
+const fraction=x=>Math.min(1,Math.max(0,x));
+const scopeColors=Array.from({length:16},(_,i)=>'rgba(232,201,146,'+(.18+.82*i/15)+')');
+function drawPlots(d,local=false){
+ const plot=canvas('#spectrum');
+ if(plot){
+  const [c,w,h]=plot;
+  c.fillStyle='#111416';c.fillRect(0,0,w,h);
+  c.font='10px -apple-system, sans-serif';c.fillStyle='#858b8e';c.strokeStyle='#282d30';
+  for(let db=0;db<=72;db+=12){
+   const y=h*db/84;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();
+   c.fillText(db?'−'+db:'0 dB',5,y+11);
+  }
+  for(const f of [50,100,200,500,1000,2000,5000,10000]){
+   const x=w*Math.log10(f/20)/3;
+   c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();
+  }
+  if(d){
+   c.beginPath();
+   d.fft.forEach((v,i)=>{
+    const x=(i+.5)*w/96,y=h*fraction(-v/84);
+    if(i)c.lineTo(x,y);else c.moveTo(x,y);
+   });
+   c.strokeStyle='#e2c48e';c.lineWidth=1.6;c.stroke();
+   c.lineTo(w,h);c.lineTo(0,h);c.closePath();
+   const grad=c.createLinearGradient(0,0,0,h);
+   grad.addColorStop(0,'#d4b68099');grad.addColorStop(1,'#d4b68005');
+   c.fillStyle=grad;c.fill();
+  }
+ }
+ const scope=canvas('#scope');
+ if(scope){
+  const [c,w,h]=scope,x=w/2,y=h/2,r=Math.min(w,h)*.42;
+  c.fillStyle='#111416';c.fillRect(0,0,w,h);c.strokeStyle='#303638';
+  for(const f of [.33,.66,1]){c.beginPath();c.arc(x,y,r*f,0,2*Math.PI);c.stroke()}
+  for(let j=0;j<4;j++){
+   const a=j*Math.PI/4,dx=r*Math.cos(a),dy=r*Math.sin(a);
+   c.beginPath();c.moveTo(x-dx,y-dy);c.lineTo(x+dx,y+dy);c.stroke();
+  }
+  c.fillStyle='#959a9c';c.font='10px sans-serif';c.fillText('M',x-4,y-r-4);c.fillText('S',x+r+4,y+3);
+  if(d && !d.silent && (local || d.corr!==null)){
+   const step=r/20;
+   for(let j=0;j<1681;j++){
+    const v=Math.round(d.scope[j]);if(!v)continue;
+    c.fillStyle=scopeColors[v];
+    c.fillRect(x+(j%41-20.5)*step,y+(Math.floor(j/41)-20.5)*step,step+.2,step+.2);
+   }
+  }
+ }
+ const label=d?(local?'MP3':'DSP')+' · '+(d.rate/1000)+' kHz · '+
+   (d.silent?'Silence':'FFT '+(d.fftSize||4096)):T('En attente','Waiting');
+ const state=$('#metricState'),corr=$('#corr'),rho='ρ '+fmt(d?.corr,2);
+ if(state.textContent!==label)state.textContent=label;
+ if(corr.textContent!==rho)corr.textContent=rho;
+ $('.correlation i').style.setProperty('--pos',d?.corr==null?'-10%':(50+50*d.corr)+'%');
+}
+
+// When the player is stopped, ease only the plots between real DSP frames.
+// Numeric readings, clip warnings and peak hold always use the latest packet.
+let monitorFrame=null,plotTarget=null,plotAnimation=0;
+function cancelPlot(){
+ cancelAnimationFrame(plotAnimation);
+ plotAnimation=0;
+}
+function enginePlots(d){
+ const old=plotTarget;
+ if(d===old && plotAnimation)return;
+ cancelPlot();
+ plotTarget=d;
+ if(!d || !old || d===old || old.rate!==d.rate || !online || lowMotion.matches ||
+    d.corr===null || old.corr===null || document.hidden){
+   drawPlots(d);return;
+ }
+ const blend={rate:d.rate,corr:d.corr,fft:new Float32Array(96),scope:new Float32Array(1681)};
+ const begin=performance.now();
+ function step(now){
+   const t=lowMotion.matches?1:fraction((now-begin)/280);
+   const k=1-(1-t)**3;
+   for(let i=0;i<96;i++)blend.fft[i]=old.fft[i]+k*(d.fft[i]-old.fft[i]);
+   for(let i=0;i<1681;i++)blend.scope[i]=old.scope[i]+k*(d.scope[i]-old.scope[i]);
+   blend.corr=old.corr+k*(d.corr-old.corr);
+   drawPlots(blend);
+   plotAnimation=t<1?requestAnimationFrame(step):0;
+ }
+ plotAnimation=requestAnimationFrame(step);
+}
+document.addEventListener('rdu-monitor',event=>{
+ if(document.hidden || !online || blocked || deactivated)return;
+ const frame=event.detail;
+ if(frame && (frame.fft?.length!==96 || frame.scope?.length!==1681 || !Number.isFinite(frame.rate)))return;
+ cancelPlot();
+ plotTarget=null;
+ monitorFrame=frame;
+ if(frame){
+   drawPlots(frame,true);
+   if(frame.peaks)outputMeters(frame);
+ }else{
+   enginePlots(meterFrame);
+   outputMeters(null);
+ }
+});
+function outputMeters(frame){
+ const local=!!frame?.peaks;
+ const meterPanel=$('.meters');
+ meterPanel.classList.toggle('decoded',local);
+ const label=local?T('Sortie MP3','MP3 output'):T('Sortie DSP','DSP output');
+ const heading=$('[data-i="out"]');
+ if(heading.textContent!==label)heading.textContent=label;
+ const levels=local?frame.peaks.map(x=>20*Math.log10(Math.max(1e-6,x))):[meterFrame?.left,meterFrame?.right];
+ $$('.fill').forEach((el,i)=>el.style.height=(100*fraction(1+(levels[i]??-120)/48))+'%');
+ $$('.pair b').forEach((el,i)=>{
+   const text=(i?'R ':'L ')+fmt(levels[i],0);
+   if(el.textContent!==text)el.textContent=text;
+ });
+ // Use the nearest actual pre-encoder reading, never recompute gain reduction
+ // from decoded amplitudes. Show a dash until the corresponding block arrives.
+ const aligned=local?frame.sync?.values:meterFrame;
+ for(const k of ['m','s','compGr','gr']){
+   const node=$('#val_'+k),text=fmt(aligned?.[k]);
+   if(node.textContent!==text)node.textContent=text;
+   if(k==='gr' || k==='compGr')node.parentElement.style.setProperty('--reduction',fraction((aligned?.[k]||0)/12));
+ }
+}
+function draw(){
+ const d=meterFrame;
+ updateClip(d,lastSeen);
+ if(!online || document.hidden){monitorFrame=null;plotTarget=null;cancelPlot()}
+ if(!monitorFrame)enginePlots(d);
+ outputMeters(monitorFrame);
+ // Keep safety lamps and the cumulative maximum live, even when monitoring.
+ for(const k of ['i','tp'])$('#val_'+k).textContent=fmt(d?.[k]);
+ $('#val_tp').style.color=Number.isFinite(d?.tp)&&d.tp>=0?'#f78676':'';
+ $('#duration').textContent=d?Math.floor(d.seconds/60)+'m '+d.seconds%60+'s':'—';
+}
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const {ports, labels, saved, fallback, preset} = model;
+const groups = [
+  ['Spatial', 'Spatial', [0,1,4,10,2,3]],
+  ['Tonalité', 'Tone', [6,7,8,15,16,9]],
+  ['Dynamique', 'Dynamics', [17,18,19,20,21,22]],
+  ['Limiteur', 'Limiter', [11,34,12,13,14,3]],
+  ['Présence', 'Presence', [24,25,26,27,28,23]],
+  ['Restore', 'Restore', [29,30,31,32,33,3]]
+];
+const smart = [9,23,0,10,11,3];
+
+const T = (fr, en) => lang ? en : fr;
+
+const nameOf = i => labels[1-lang][i];
+const time = () => new Date(lastSeen).toLocaleTimeString('fr-FR');
+function display(i, x) { x = Number(x.toFixed(3));
+  if (ports[i][2] === 1 || (i === 1 && x === 0)) return x ? 'ON' : 'OFF';
+  if (i === 18) return String(x).replace('.',T(',','.')) + ' : 1';
+  const unit = {hz:'Hz', db:'dB', pct:'%', ms:'ms', dbtp:'dBTP', dbfs:'dBFS', lufs:'LUFS'};
+  return String(x).replace('.',T(',','.')).replace('-','−') + ' ' + unit[ports[i][0].split('_').pop()];
+}
+function el(tag, text, css) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (css) node.className = css;
+  return node;
+}
+function press(button, on) {
+  button.classList.toggle('active', on);
+  button.setAttribute('aria-pressed', String(on));
+}
+function dial(i) {
+  const [key,low,high] = ports[i], x = values()[i];
+  const pct = i === 1 ? (x ? (x-79)/81 : 0) : (x-low)/(high-low);
+  const control = el('div', '', 'control');
+  control.dataset.key = key;
+  control.classList.toggle('changed', changed(i));
+  control.title = key + (changed(i) ? T(' · Référence V1 ',' · V1 reference ') + display(i,saved[i]) : '');
+  const knob = el('div', '', 'dial');
+  knob.setAttribute('aria-hidden','true');
+  knob.style.setProperty('--angle', (pct*270-135)+'deg');
+  knob.style.setProperty('--sweep', pct*270+'deg');
+  knob.append(el('div', '', 'needle'));
+  control.append(el('div', nameOf(i), 'control-name'), knob, el('div', display(i,x), 'value'));
+  return control;
+}
+function renderControls() {
+  press($('#smart'), !expert);
+  press($('#expert'), expert);
+  $('#sectionTitle').textContent = expert ? T('Mode expert','Expert mode') : T('Caractère sonore','Sound character');
+  $('#modeTag').textContent = expert ? 'EXPERT' : 'SMART';
+  $('#tabs').hidden = !expert;
+  $$('#tabs button').forEach((tab,i) => {
+    tab.textContent = groups[i][lang];
+    press(tab, group === i);
+  });
+  const indices = expert ? groups[group][2] : smart;
+  const panel = $('#controls');
+  panel.style.setProperty('--count', indices.length);
+  panel.replaceChildren(...indices.map(dial));
+}
+
+// The session and revision live in current (last acknowledgement). Local intent
+// is never persisted. Keep the latest full frame while one request is in flight.
+const csrf = $('meta[name=deep-csrf]').content;
+let armed = false, initial = null, draft = null, notice = '', drag = null;
+// Only a fresh, validated Deep snapshot may enable editing. A manual lock or
+// a conflict survives subsequent polls while this output stays selected.
+let enableOnSnapshot = true, refreshAfterPoll = false;
+let generation = 0, sending = false, nextSend = 0, lastConfirmed = false;
+const same = (a,b) => a.every((v,i)=>Math.abs(v-b[i]) <= Math.max(1e-6,Math.abs(v)*1e-6));
+const ready = () => csrf && armed && online && current && !blocked && !document.hidden && !storing;
+const pos = (i,v) => i===1 && v ? v-79 : v;
+const maxPos = i => i===1 ? 81 : ports[i][2];
+function step(i){
+  return i===14 ? .5 : ports[i][2]===1 || i===1 || ports[i][0].endsWith('_pct') || i===19 || i===20 ? 1 : .1;
+}
+function resetDirect(reason=''){
+  generation++;
+  drag = initial = draft = null;
+  armed = lastConfirmed = false;
+  notice = reason;
+}
+function enableDirect(){
+  armed=true;
+  notice='';
+  initial=[...current.values];
+}
+function statusLine(){
+  libraryStatus();
+
+  $('#liveBar').hidden = !csrf || blocked;
+  document.body.dataset.armed = armed ? 'yes' : 'no';
+  $('.readonly span').textContent = armed ? T('Réglage direct','Live controls') :
+    csrf ? T('Commandes verrouillées','Controls locked') : T('Lecture seule','Read only');
+  if (!csrf) return;
+  press($('#arm'),armed);
+  $('#arm').textContent = armed ? T('Verrouiller','Lock controls') : T('Déverrouiller','Unlock controls');
+  $('#arm').disabled = !online || blocked || storing || (!armed && sending);
+  $('#restoreLive').disabled = !ready() || sending || !!draft || same(initial,current.values);
+  $('#liveBypass').disabled = !ready();
+  press($('#liveBypass'),!!(draft || current?.values)?.[5]);
+  const warn = {
+    conflict:T('Autre réglage détecté · direct verrouillé','External change · controls locked'),
+    interrupted:T('Envoi non confirmé · vérifier les valeurs','Unconfirmed change · check readings'),
+    offline:T('Connexion interrompue · direct verrouillé','Connection lost · controls locked'),
+    refused:T('Réglage refusé · direct verrouillé','Change rejected · controls locked'),
+  }[notice];
+  const pending = draft || sending;
+  const feedback = $('#feedback');
+  feedback.dataset.tone = warn ? 'warning' : pending ? 'pending' : lastConfirmed ? 'ok' : '';
+  feedback.textContent = deactivated ? T('DEEP désactivé','DEEP disabled') : warn || (pending ? T('Confirmation en attente…','Awaiting confirmation…')
+    : !online ? T('En attente du moteur','Waiting for engine')
+    : lastConfirmed ? T('Confirmé par le moteur · rév. ','Engine confirmed · rev. ')+current.revision
+    : armed ? T('Direct actif · réglages temporaires','Live · temporary settings')
+    : T('Réglages temporaires','Temporary settings'));
+  $('#hint').textContent = deactivated && current ? T('Mémoire de démarrage · consultation uniquement','Startup memory · view only') :
+    deactivated ? T('Sélectionnez Activer dans le rack.','Choose Activate in the rack.') : armed
+    ? T('Glisser ou utiliser les flèches · Double-clic pour rétablir la valeur de départ','Drag or use arrows · Double-click to restore the initial value')
+    : T('Déverrouillez les commandes pour régler les cadrans.','Unlock controls to adjust the dials.');
+}
+function requestChange(frame){
+  if (!ready()) return;
+  if (Date.now()-lastSeen > 2200 && !sending) {
+    resetDirect('offline'); render(); poll(); return;
+  }
+  draft = !sending && same(frame,current.values) ? null : frame;
+  if(draft) lastConfirmed=false;
+  refreshDials();
+  statusLine();
+  if (!polling && draft) scheduleNext();
+}
+function edit(i,raw){
+  if(!ready()) return;
+  const frame = [...(draft || current.values)];
+  const p = Math.min(maxPos(i),Math.max(ports[i][1], Math.round(raw/step(i))*step(i)));
+  frame[i] = i===1 && p ? p+79 : Number(p.toFixed(3));
+  if (draft && frame[i]===draft[i]) return;
+  requestChange(frame);
+}
+function refreshDials(){
+  if(!current) return;
+  for(const control of $$('#controls .control')){
+    const i = ports.findIndex(p=>p[0]===control.dataset.key);
+    const [,lo,hi] = ports[i], v = (draft || current.values)[i];
+    const knob = control.querySelector('.dial');
+    const sweep = 270*(pos(i,v)-lo)/(maxPos(i)-lo);
+    knob.style.setProperty('--sweep',sweep+'deg');
+    knob.style.setProperty('--angle',(sweep-135)+'deg');
+    control.querySelector('.value').textContent = display(i,v);
+    control.classList.toggle('changed',changed(i));
+    control.classList.toggle('pending',Math.abs(v-current.values[i])>1e-6);
+    control.title = ports[i][0]+T(' · Référence V1 ',' · V1 reference ')+display(i,saved[i]);
+    if (!ready()) continue;
+    if (hi===1) knob.setAttribute('aria-checked',String(!!v));
+    else {
+      knob.setAttribute('aria-valuenow',String(v));
+      knob.setAttribute('aria-valuetext',display(i,v));
+    }
+  }
+}
+function controls(){
+  drag=null;
+  renderControls();
+  if(!ready()) return;
+  for(const control of $$('#controls .control')){
+    const i = ports.findIndex(p=>p[0]===control.dataset.key);
+    const knob=control.querySelector('.dial'), [,lo,hi]=ports[i];
+    const position=()=>pos(i,(draft || current.values)[i]);
+    const toggle=hi===1;
+    knob.removeAttribute('aria-hidden');
+    knob.setAttribute('role',toggle?'switch':'slider');
+    knob.setAttribute('aria-label',nameOf(i));
+    knob.tabIndex=0;
+    if(!toggle){
+      knob.setAttribute('aria-valuemin',String(lo));
+      knob.setAttribute('aria-valuemax',String(hi));
+    }
+    knob.onkeydown=e=>{
+      if(!ready()) return;
+      const delta={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+      if(delta) edit(i,position()+delta*step(i));
+      else if(toggle && (e.key===' ' || e.key==='Enter')) edit(i,1-position());
+      else if(e.key==='Home') edit(i,lo);
+      else if(e.key==='End') edit(i,maxPos(i));
+      else return;
+      e.preventDefault();
+    };
+    if(toggle){
+      knob.onclick=()=>{if(ready()) edit(i,1-position())};
+      continue;
+    }
+    knob.ondblclick=()=>{if(ready()) edit(i,pos(i,initial[i]))};
+    knob.addEventListener('wheel',e=>{
+      if(!ready() || e.ctrlKey || !e.deltaY) return;
+      e.preventDefault();
+      edit(i,position()-Math.sign(e.deltaY)*step(i));
+    },{passive:false});
+    knob.onpointerdown=e=>{
+      if(!ready() || e.button!==0 || !e.isPrimary) return;
+      knob.focus({preventScroll:true});
+      knob.setPointerCapture(e.pointerId);
+      drag={knob,id:e.pointerId,x:e.clientX,y:e.clientY,start:position()};
+    };
+    knob.onpointermove=e=>{
+      if(drag?.knob!==knob || drag.id!==e.pointerId) return;
+      const delta=(e.clientX-drag.x+drag.y-e.clientY)*(maxPos(i)-lo)/(e.shiftKey?1600:160);
+      edit(i,drag.start+delta);
+    };
+    knob.onlostpointercapture=()=>{if(drag?.knob===knob)drag=null};
+  }
+  refreshDials();
+}
+$('#arm').onclick=()=>{
+  if (!csrf || blocked || !online) return;
+  if (armed) resetDirect(sending?'interrupted':'');
+  else {
+    if(sending) return;
+    enableDirect();
+  }
+  render();
+};
+$('#restoreLive').onclick=()=>{if(ready() && !draft && !sending) requestChange([...initial])};
+$('#liveBypass').onclick=()=>{if(ready()) edit(5,1-(draft || current.values)[5])};
+
+// The portable V1 file, the station bank, the live frame and startup are separate.
+const library = $('#library'), pinButton = $('#pin');
+const factoryRows = Object.entries(model.factory).map(([name,values])=>({name,values,factory:true}));
+let bank = null, selected = null, presetEdit = null, storing = false, bankEpoch = 0;
+const matches = row => current && same(row.values,current.values);
+const sourceId = () => ({session:current.session,revision:current.revision});
+function deepCaption(node,name){
+  node.textContent=name;
+  if($('a.lab[href$="/rack"]'))node.append(el('small',' · Deep Diastema','blockName'));
+}
+const idleFrame = () => current && online && !blocked && !draft && !sending && !storing;
+function showProfile(){
+  const match = [...(bank?.items || []).filter(r=>!r.archived),...factoryRows].find(matches);
+  if(match)deepCaption($('#preset'),match.name);
+  else $('#preset').textContent = !current ? '—' : T('Personnalisé','Custom');
+}
+function forgetLibrary(){
+  bankEpoch++;
+  bank = selected = presetEdit = null;
+  if(!library) return;
+  library.close();
+  $('#presetList').replaceChildren();
+  $('#presetName').value = $('#presetFile').value = '';
+  $('#presetTitle').textContent = $('#bankMessage').textContent = '';
+  bankMessage=()=>'';
+  $('#summary').replaceChildren();
+  $('#editRow').hidden = true;
+}
+function libraryStatus(){
+  if(pinButton){
+    pinButton.hidden = blocked;
+    pinButton.disabled = !idleFrame() || !!current.values[5] || current.startup==='saved';
+    pinButton.title = current?.values[5] ? T('Désactiver le bypass','Disable bypass') :
+      current?.startup==='saved' ? T('Déjà mémorisé','Already saved') :
+      T('Mémoriser les 35 valeurs confirmées','Store all 35 confirmed values');
+  }
+  if(!library) return;
+  $('#libraryBtn').hidden=blocked;
+  $('#libraryBtn').disabled=storing || sending || !!draft;
+  if(!library.open) return;
+  const frozen = storing || !bank;
+  $('#newPreset').disabled = frozen || !idleFrame() || !!current.values[5];
+  $('#importPreset').disabled = frozen;
+  $('#reloadBank').disabled = $('#leaveBank').disabled = storing;
+  $('#editConfirm').disabled = frozen || (presetEdit?.action==='save' && (!idleFrame() || !!current.values[5]));
+  $('#applyPreset').disabled = frozen || !idleFrame() || !ready() || !selected || selected.archived || matches(selected) || !!presetEdit;
+  $('#renamePreset').hidden = $('#archivePreset').hidden = !selected || selected.factory;
+  $('#exportPreset').disabled = frozen || !selected;
+  $('#renamePreset').disabled = $('#archivePreset').disabled = frozen;
+  $('#presetHint').textContent = !selected ? '' : selected.archived ? T('Restaurez ce preset avant de l’appliquer.','Restore this preset before applying.') :
+    !armed ? T('Fermez et déverrouillez les commandes pour appliquer un preset.','Close and unlock controls to apply a preset.') :
+    matches(selected) ? T('Ces valeurs sont déjà actives.','These settings are already active.') :
+    T('Application temporaire. Le démarrage reste inchangé.','Temporary change. Startup stays unchanged.');
+}
+let bankMessage=()=>'';
+function message(text,error=false){
+  bankMessage=text;
+  $('#bankMessage').textContent=text();
+  $('#bankMessage').classList.toggle('error',error);
+}
+function cancelEdit(){
+  presetEdit=null;
+  $('#editRow').hidden=true;
+  $('#presetName').value='';
+  libraryStatus();
+}
+function choose(row){
+  selected=row;
+  cancelEdit();
+  preview(row);
+}
+function preview(row){
+  $$('#presetList button').forEach(button=>press(button,button.dataset.name===row.name));
+  $('#category').textContent = row.factory ? T('Usine · V1','Factory · V1') :
+    row.archived ? T('Archives','Archived') : T('Station','Station');
+  deepCaption($('#presetTitle'),row.name);
+  $('#summary').replaceChildren(...[0,1,9,23,12,13,34,3].map(i=>{
+    const pair=el('div','');
+    pair.append(el('dt',nameOf(i)),el('dd',display(i,row.values[i])));
+    return pair;
+  }));
+  $('#archivePreset').textContent = row.archived ? T('Restaurer','Restore') : T('Archiver','Archive');
+}
+function bankHeading(group,count){
+  const labels={factory:T('Usine · V1','Factory · V1'),station:'Station',archives:T('Archives','Archived')};
+  return labels[group]+' · '+count;
+}
+function listBank(focusName){
+  const list=$('#presetList');
+  list.replaceChildren();
+  const active=bank.items.filter(r=>!r.archived);
+  for (const [group,rows] of [['station',active],['factory',factoryRows],['archives',bank.items.filter(r=>r.archived)]]){
+    if (!rows.length) continue;
+    const heading=el('span',bankHeading(group,rows.length),'label');
+    heading.dataset.group=group;
+    heading.dataset.count=rows.length;
+    list.append(heading);
+    for (const row of rows){
+      const button=el('button',row.name);
+      button.dataset.name=row.name;
+      deepCaption(button,row.name);
+      button.onclick=()=>{if(!storing){choose(row);message(()=>'')}};
+      list.append(button);
+    }
+  }
+  const options=[...bank.items,...factoryRows];
+  choose(options.find(r=>r.name===focusName) || [...active,...factoryRows].find(matches) || factoryRows[0]);
+  list.querySelector('.active')?.scrollIntoView({block:'nearest'});
+  showProfile();
+}
+async function libraryRequest(action,body){
+  const config=body ? {method:'POST',headers:{'X-Deep-CSRF':csrf,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}
+    : {headers:{'X-Deep-View':'1',Accept:'application/json'}};
+  const r=await fetch(location.pathname+'/'+action,{...config,mode:'same-origin',credentials:'same-origin',
+    cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(4900)});
+  if([0,401,403,404].includes(r.status)){
+    blocked=true;
+    clearReadings();
+    throw Error('auth');
+  }
+  const result=await r.json();
+  if (!r.ok) throw Error(result.status);
+  return result;
+}
+async function syncBank(op=null){
+  if(storing || blocked) return;
+  const epoch=++bankEpoch;
+  storing=true;
+  statusLine();
+  message(()=>T('Lecture de la banque…','Reading bank…'));
+  try{
+    const result=await libraryRequest('bank',op ? {...op,version:bank.version} : null);
+    if(epoch!==bankEpoch) return;
+    if(!Array.isArray(result.items) || !result.version) throw Error();
+    bank=result;
+    listBank(op?.newName || op?.name);
+    message(()=>op ? T('Banque enregistrée · aucun changement du direct ni du démarrage.','Bank saved · live and startup settings unchanged.') :
+      T('Sélectionnez un preset pour voir ses valeurs.','Select a preset to preview its values.'));
+  }catch(e){
+    if(epoch!==bankEpoch) return;
+    const reason=()=>({
+      duplicate:T('Nom déjà utilisé ou réservé. Choisissez un autre nom.','Name in use or reserved. Choose another name.'),
+      invalid:T('Nom ou valeurs invalides. Vérifiez le format V1 et le bypass.','Invalid name or settings. Check the V1 format and bypass.'),
+      stale:T('Le réglage actif a changé. Recommencez depuis la nouvelle valeur.','Live settings changed. Start again with the new readings.'),
+      bank_conflict:T('Banque modifiée ailleurs. Actualisez avant de continuer.','Bank changed elsewhere. Refresh before continuing.')
+    }[e.message]);
+    if(!reason() || e.message==='bank_conflict') bank=null;
+    message(()=>reason() || T('Résultat incertain. Actualisez la banque avant tout nouvel essai.','Unconfirmed result. Refresh the bank before trying again.'),true);
+  }finally{
+    storing=false;
+    statusLine();
+    scheduleNext();
+  }
+}
+function translateLibrary(){
+  if(!library?.open)return;
+  for(const node of $$('#presetList [data-group]')){
+    node.textContent=bankHeading(node.dataset.group,node.dataset.count);
+  }
+  if(selected)preview(selected);
+  if(presetEdit)editTitle(presetEdit.action);
+  $('#bankMessage').textContent=bankMessage();
+}
+function editTitle(action){
+  $('#editTitle').textContent = action==='save' ? T('Nouveau preset · réglage actif','New preset · active settings') :
+    action==='import' ? T('Importer dans la banque · nom du preset','Import into bank · preset name') : T('Nouveau nom','New name');
+}
+function begin(action,file=null){
+  if(!bank || storing) return;
+  const name=action==='save' ? '' : action==='import' ? file.preset_name : selected.name;
+  presetEdit=action==='save' ? {action,...sourceId()} : action==='import' ? {action,preset:file} : {action,name};
+  editTitle(action);
+  $('#editRow').hidden=false;
+  $('#presetName').value=name;
+  $('#presetName').focus();
+  $('#presetName').select();
+  message(()=>T('Nom unique, 50 caractères maximum.','Unique name, up to 50 characters.'));
+  libraryStatus();
+}
+function exportSelected(){
+  const params={};
+  ports.forEach(([key],i)=>{if(i!==5) params[key]=i===4 ? !!selected.values[i] : selected.values[i]});
+  const data={schema_version:7,dsp_version:'0.10.0',preset_name:selected.name,metadata:{},modules:{space:true},params};
+  const a=el('a','');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='DEEP_'+selected.name.replace(/[^\w-]/g,'_')+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+if(library){
+  library.oncancel=e=>{if(storing)e.preventDefault()};
+  $('#libraryBtn').onclick=()=>{
+    $('#libStation').textContent=$('.station').textContent;
+    library.showModal();
+    cancelEdit();
+    syncBank();
+  };
+  $('#leaveBank').onclick=()=>library.close();
+  $('#reloadBank').onclick=()=>syncBank();
+  $('#newPreset').onclick=()=>begin('save');
+  $('#renamePreset').onclick=()=>begin('rename');
+  $('#archivePreset').onclick=()=>syncBank({action:selected.archived?'restore':'archive',name:selected.name});
+  $('#editCancel').onclick=cancelEdit;
+  $('#editConfirm').onclick=()=>{
+    if(!presetEdit || !bank || storing) return;
+    const name=$('#presetName').value.trim().normalize('NFC');
+    if(!name) return message(()=>T('Donnez un nom au preset.','Enter a name.'),true);
+    syncBank(presetEdit.action==='rename' ? {...presetEdit,newName:name} : {...presetEdit,name});
+  };
+  $('#presetName').onkeydown=e=>{if(e.key==='Enter' && !e.isComposing)$('#editConfirm').click()};
+  $('#exportPreset').onclick=exportSelected;
+  $('#importPreset').onclick=()=>$('#presetFile').click();
+  $('#presetFile').onchange=async e=>{
+    const file=e.target.files[0], epoch=bankEpoch;
+    e.target.value='';
+    if(!file) return;
+    try{
+      if(file.size>30000) throw Error();
+      const item=JSON.parse(await file.text());
+      if(typeof item?.preset_name!=='string' || !item.params) throw Error();
+      if(epoch===bankEpoch) begin('import',item);
+    }catch{message(()=>T('Fichier JSON V1 invalide ou trop volumineux.','Invalid or oversized V1 JSON file.'),true)}
+  };
+  $('#applyPreset').onclick=()=>{
+    if(!ready() || !idleFrame() || !selected || selected.archived || !bank) return;
+    if(!selected.values[12] && !confirm(T('Ce preset désactive le limiteur. Appliquer au direct ?','This preset disables the limiter. Apply live?'))) return;
+    library.close();
+    requestChange([...selected.values]);
+  };
+}
+if(pinButton) pinButton.onclick=async()=>{
+  if(!idleFrame() || current.values[5] || current.startup==='saved') return;
+  const ref=sourceId(), frame=[...current.values];
+  if(!confirm(T('Mémoriser les 35 réglages actifs pour le prochain démarrage de cette station ?','Store all 35 active values for the next startup of this station?'))) return;
+  const epoch=++generation;
+  storing=true;
+  statusLine();
+  try{
+    const ack=await libraryRequest('pin',ref);
+    if(epoch!==generation) return;
+    if(ack.session!==ref.session || ack.revision!==ref.revision || ack.startup!=='saved' || !same(ack.values,frame)) throw Error();
+    current=ack;
+    lastSeen=Date.now();
+    notice='';
+    render();
+  }catch(e){
+    if(epoch!==generation) return;
+    resetDirect(e.message==='stale'?'conflict':'interrupted');
+    online=false;
+    render();
+    alert(T('Mémorisation non confirmée. Relisez le démarrage avant de réessayer.','Startup not confirmed. Check the new readings before retrying.'));
+  }finally{
+    storing=false;
+    render();
+    scheduleNext();
+  }
+};
+
+let deactivated=false;
+let lang = 0, expert = false, group = 0, current = null, online = false;
+let lastMeter = 0, polling = false, timer, blocked = false;
+const values = () => current.values;
+const changed = i => Math.abs(values()[i]-saved[i]) > 1e-5;
+const lowMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function table() {
+  $('#currentTitle').textContent = online ? T('Actif','Active') : T('Dernier relevé','Last seen');
+  $('#comparison').textContent = T('Comparaison avec le profil ','Reference profile · ') + preset;
+  $('#rows').replaceChildren(...ports.map(([key], i) => {
+    const row = el('tr','',changed(i) ? 'changed' : '');
+    const title = el('td',nameOf(i));
+    title.append(el('small',key));
+    row.append(title,el('td',display(i,values()[i])),el('td',display(i,saved[i])));
+    return row;
+  }));
+}
+function paint() {
+  draw();
+  if (!online) {
+    updateClip(null,0);
+    $('#metricState').textContent = current ? T('Relevé figé','Frozen reading') : '—';
+  }
+  $('#stamp').textContent = current ? T('Dernier relevé · ','Last reading · ')+time() : T('Aucun relevé','No readings');
+}
+function render(keepDials=false) {
+  statusLine();
+  document.body.dataset.deep=deactivated?'disabled':online?'active':'unavailable';
+  document.body.dataset.state = online ? current.startup : 'offline';
+  $('#engine').textContent = online ? T('Moteur connecté','Engine connected') : T('Moteur hors ligne','Engine offline');
+  if(deactivated) $('#engine').textContent=T('DEEP désactivé','DEEP disabled');
+  $('#bootLabel').textContent = online ? T('Démarrage','Startup') : T('Connexion','Connection');
+  $('#boot').textContent = online ? {
+    saved:T('Réglages mémorisés','Settings saved'),
+    different:T('Réglages temporaires','Temporary settings'),
+    fallback:T('Secours · bloc Liquidsoap','Fallback · Liquidsoap block')
+  }[current.startup] : blocked ? T('Accès interrompu · retour au tableau de bord','Access ended · return to dashboard')
+    : current ? T('Valeurs figées','Frozen values') : T('Moteur indisponible','Engine unavailable');
+  $('#presetLabel').textContent = online ? T('Profil','Profile') : T('Dernier profil','Last profile');
+  if(deactivated && current)$('#presetLabel').textContent=T('Mémoire','Memory');
+  if(deactivated){
+    $('#bootLabel').textContent='AutoDJ';
+    $('#boot').textContent=T('Sans traitement DEEP','Without DEEP processing');
+  }
+  showProfile();
+  $('#inspect').disabled = !current;
+  $('#modules').replaceChildren();
+  $('#bypass').textContent = 'Bypass · ' + (current ? display(5,values()[5]) : '—');
+  for(const id of ['smart','expert']) $('#'+id).disabled = !current;
+  if (current) {
+    if (keepDials) refreshDials(); else controls();
+    table();
+    for(const [i,title] of ['INPUT','TONE','SPACE','DYNAMICS','LIMITER','RESTORE'].entries()){
+      if(i && i!==5) $('#modules').append(el('span','›','arrow'));
+      const active = !values()[5] && (i===4 ? values()[12] : i===5 ? values()[29] : true);
+      $('#modules').append(el('span',title,'module'+(active?'':' inactive')));
+    }
+  } else {
+    $('#details').close();
+    $('#rows').replaceChildren();
+    $('#tabs').hidden = true;
+    $('#sectionTitle').textContent = T('Réglages','Settings');
+    $('#modeTag').textContent = '';
+    $('#controls').replaceChildren(el('div',T('Aucune valeur reçue du moteur','No engine data received'),'waiting'));
+  }
+  paint();
+}
+function translate(){
+  document.documentElement.lang = lang ? 'en' : 'fr';
+  $$('[data-fr]').forEach(node => node.textContent = lang ? node.dataset.en : node.dataset.fr);
+  const title = {spectrum:T('Spectre audio','Audio spectrum'),space:T('Image stéréo','Stereo image'),out:T('Sortie DSP','DSP output')};
+  $$('[data-i]').forEach(node => node.textContent = title[node.dataset.i]);
+  $('#lang').textContent = T('FR / EN','EN / FR');
+  $('#lang').setAttribute('aria-label',T('Passer en anglais','Switch to French'));
+  $('#logo').setAttribute('aria-label',T('Deux ondes entrelacées','Two interwoven waves'));
+  $('#spectrum').setAttribute('aria-label',title.spectrum);
+  translateLibrary();
+  render();
+}
+function clearReadings(){
+  deactivated=false;
+
+  forgetLibrary();
+  if(armed) enableOnSnapshot=!blocked && !draft && !sending;
+  resetDirect();
+  current = meterFrame = null;
+  online = false;
+  lastMeter = lastSeen = previous = 0;
+  render();
+}
+function takeMeters(data){
+  if (data.meters && data.meters.frame !== previous) {
+    previous = data.meters.frame;
+    lastMeter = lastSeen;
+    window.frameElement?.dispatchEvent(new CustomEvent('rdu-reduction',{
+      bubbles:true,detail:{session:data.session,frame:data.meters}
+    }));
+    meterFrame = {...data.meters,silent:data.meters.corr===null,scope:Uint8Array.from(data.meters.scope,v=>parseInt(v,16))};
+  }
+  if (lastSeen-lastMeter > 1500) meterFrame = null;
+}
+function scheduleNext(){
+  clearTimeout(timer);
+  if(document.hidden || blocked || polling || storing) return;
+  const delay = draft && ready() ? Math.max(0,nextSend-performance.now()) :
+    online ? (lowMotion.matches?1000:350) : 1800;
+  timer = setTimeout(poll,delay);
+}
+async function poll(){
+  clearTimeout(timer);
+  if (polling || document.hidden || blocked || storing) return;
+  polling = true;
+  const epoch=generation;
+  const change = ready() && draft ? {session:current.session, revision:current.revision, values:draft} : null;
+  const config = change
+    ? {method:'POST',headers:{'X-Deep-CSRF':csrf,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(change)}
+    : {headers:{'X-Deep-View':'1',Accept:'application/json'}};
+  sending = !!change;
+  if (sending) {
+    nextSend=performance.now()+120;
+    statusLine();
+  }
+  try {
+    const url = change ? location.pathname+'/adjust' : location.pathname+'/snapshot';
+    const response = await fetch(url, {
+      credentials:'same-origin',cache:'no-store',mode:'same-origin',redirect:'manual',
+      ...config,signal:AbortSignal.timeout(2100)
+    });
+    if (epoch!==generation || document.hidden) return;
+    if ([0,401,403,404].includes(response.status) || (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))) {
+      blocked = true;
+      clearReadings();
+      return;
+    }
+    if (!change && response.status === 429 && current && Date.now()-lastSeen < 1500) return;
+    if (change && !response.ok) {
+      resetDirect(response.status===409?'conflict': [422,429].includes(response.status)?'refused':'interrupted');
+      online=false;
+      render();
+      return;
+    }
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (epoch!==generation || document.hidden || blocked) return;
+    if(!change && data.status==='disabled'){
+      resetDirect();
+      enableOnSnapshot=true;
+      current=data.stored?.length===35 && data.stored.every(Number.isFinite) ? {values:data.stored} : null;
+      meterFrame=null;
+      online=false;
+      deactivated=true;
+      render();
+      return;
+    }
+    deactivated=false;
+    if (data.values?.length !== 35 || !data.values.every(Number.isFinite) ||
+        !/^\d+$/.test(data.session) || !/^\d+$/.test(data.revision) ||
+        !['saved','different','fallback'].includes(data.startup)) throw Error();
+    if (change) {
+      if (data.session!==change.session || Number(data.revision)!==Number(change.revision)+1 ||
+          !same(data.values,change.values)) throw Error();
+      current=data;
+      lastSeen=Date.now();
+      takeMeters(data);
+      if (same(draft,data.values)) draft=null;
+      lastConfirmed=true;
+      sending=false;
+      render(true);
+      return;
+    }
+    const newSession = current?.session !== data.session;
+    const keepDials = armed;
+    if (armed && (newSession || current.revision !== data.revision)) resetDirect('conflict');
+    const update = !online || newSession || current.revision !== data.revision || current.startup !== data.startup;
+    if (newSession) {
+      cancelPlot();
+      plotTarget=monitorFrame=null;
+      meterFrame = null;
+      lastMeter = previous = 0;
+    }
+    current = data;
+    online = true;
+    if(enableOnSnapshot && csrf) enableDirect();
+    enableOnSnapshot=false;
+    lastSeen = Date.now();
+    takeMeters(data);
+    if (update) render(armed && keepDials); else paint();
+  } catch {
+    if (epoch!==generation) return;
+    deactivated=false;
+    if (armed) resetDirect(change?'interrupted':'offline');
+    online = false;
+    render();
+  } finally {
+    polling = false;
+    sending = false;
+    statusLine();
+    if (refreshAfterPoll) {
+      refreshAfterPoll=false;
+      poll();
+    } else if (change && !armed && !document.hidden && !blocked) timer=setTimeout(poll,80);
+    else scheduleNext();
+  }
+}
+groups.forEach((_,i)=>{
+  const tab = el('button','');
+  tab.onclick = () => {group=i;controls();paint()};
+  $('#tabs').append(tab);
+});
+$('#smart').onclick = () => {expert=false;controls();paint()};
+$('#expert').onclick = () => {expert=true;controls();paint()};
+// The surrounding rack owns the preference. Standalone DEEP stays storage-free.
+document.addEventListener('rdu-output-changed',()=>{
+  if(blocked) return;
+  // Invalidate any snapshot requested before the switch. Never send a frame
+  // or wait for the slow polling interval of an inactive editor.
+  clearReadings();
+  enableOnSnapshot=true;
+  if(polling) refreshAfterPoll=true;
+  else poll();
+});
+document.addEventListener('rdu-language',({detail})=>{
+  if(!['en','fr'].includes(detail) || detail===document.documentElement.lang)return;
+  lang=Number(detail==='en');
+  translate();
+});
+$('#lang').onclick = () => {
+  lang=1-lang;
+  translate();
+  window.frameElement?.dispatchEvent(new CustomEvent('rdu-language',{detail:document.documentElement.lang}));
+};
+$('#inspect').onclick = () => {$('#details').showModal();$('.scroll').scrollTop=0};
+$('#close').onclick = () => $('#details').close();
+window.addEventListener('resize',paint);
+window.addEventListener('pagehide',()=>{clearTimeout(timer);clearReadings()});
+window.addEventListener('pageshow',poll);
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) { clearTimeout(timer); clearReadings() }
+  else poll();
+});
+drawLogo();
+translate();
+</script></body></html>
