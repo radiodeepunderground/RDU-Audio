@@ -44,7 +44,7 @@ Already have the sources? Run `bash rdu.sh install` from the extracted folder. T
 sha256sum -c rdu.sh.sha256 && bash rdu.sh install
 ```
 
-The standalone installer includes the same Deep chain controls as the source tree. Running `install` again checks an existing installation without replacing it.
+The standalone installer includes the same .rdu preset tools, Deep chain controls and session fix as the source tree. Running `install` again checks an existing installation without replacing it.
 
 ### First run
 
@@ -69,6 +69,12 @@ Open **Broadcasting → RDU audio processing**. In French, choose **Diffusion �
 **Sillon 89** follows the layout of an FM rack. Work down the panel from tone and stereo width to multiband dynamics and output level. With playback or **Meters only** active, the output meters follow the decoded MP3. The four gain reduction meters use the processor’s own readings, aligned with the player. **Held** means Sillon is keeping the last reliable delay while the readings continue to update.
 
 Both screenshots use the local test console with synthetic signals. The MP3 monitor can lag behind the pre-encoder meters. See the [operator guide](GUIDE.md) for signal flow, manual installation, recovery and development.
+
+## Share presets
+
+Use **Export .rdu** in Sillon 89 or open **My presets** in Deep Diastema and export a saved preset. Each file contains settings for one processor. You can include an author and description.
+
+Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the destination bank and confirm the name. Importing adds a preset without changing the live signal, draft or startup settings. Read the [preset guide](GUIDE.md#preset-files) before sharing files or reverting to an older version.
 
 ## Project status
 
