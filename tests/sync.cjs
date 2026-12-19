@@ -72,3 +72,36 @@ for(const kind of ['deep','sillon']){
     }
 }
 console.log('PASS ambiguous periodic input stays estimated');
+
+// A short, misleading match must not be enough to jump by several beats.
+// Exercise the real read/report path, including the 400 ms reporting cadence.
+function sillonTrial(source,decoded,until){
+    sync.reset();
+    const observations=[];
+    for(let now=0;now<until;now+=20){
+        if(now%400===0){
+            const readings=Array(10).fill(0).concat(source(now));
+            sync.report('sillon',{frame:now,readings,gr:[now/1000,0,0,0]},'s',now);
+        }
+        const m=sync.read('sillon',{peaks:decoded(now)},now);
+        if(now%400===0)observations.push({now,...m});
+    }
+    return observations;
+}
+const levels=t=>features(t).peaks;
+const falseStart=sillonTrial(levels,t=>levels(t-(t<7400?840:2880)),40000);
+assert.ok(falseStart.every(m=>Math.abs(m.delay-2880)<=120),'accepted a short false match');
+assert.ok(falseStart.at(-1).matched);
+// A real low-latency player must still be able to acquire the same offset.
+const fast=sillonTrial(levels,t=>levels(t-840),30000);
+assert.ok(fast.at(-1).matched && Math.abs(fast.at(-1).delay-840)<=80);
+const repeating=t=>t<22000?levels(t):[.18,.13].map(x=>x*(1+.7*Math.sin(t*Math.PI/250)));
+const hold=sillonTrial(repeating,t=>repeating(t-3320),65000);
+const locked=hold.find(m=>m.now===22000);
+assert.ok(locked.matched && Math.abs(locked.delay-3320)<=80);
+assert.ok(hold.filter(m=>m.now>=22000).every(m=>Math.abs(m.delay-3320)<=80));
+assert.ok(hold.at(-1).held && !hold.at(-1).matched);
+assert.equal(hold.at(-1).values.gr[0],Math.round((hold.at(-1).now-hold.at(-1).delay)/400)*.4);
+sync.reset();
+assert.equal(sync.read('sillon',{peaks:[1,1]},66000),null);
+console.log('PASS false short match rejected, genuine low latency acquired, periodic hold and reset');
