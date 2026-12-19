@@ -22,7 +22,7 @@ In **Smart** or **Expert**, click a module in the **Chain** row to switch it off
 
 ## Installation
 
-**Private beta · Linux only.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
+**Lite · Public beta for Linux test stations.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
 
 You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
 
@@ -36,17 +36,17 @@ You need an existing single-service AzuraCast Docker Compose project, private st
 | **Git clone over SSH** | Run the root script in the checkout. | Passed |
 | **Standalone download** | Verify the two files from `dist/` in an empty directory, then run the script. | Passed |
 
-**With Git**, use an SSH key with read access to this private repository on the Linux Docker host. Start in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
+**With Git**, open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
 ```bash
-git clone --depth 1 git@github.com:radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
 
-For HTTPS, configure GitHub authentication first and use `https://github.com/radiodeepunderground/RDU-Audio.git` as the clone URL. To run the checks alone, use `bash rdu.sh check`.
+To run the checks alone, use `bash rdu.sh check`.
 
-**Without Git on the server**, sign in to GitHub and download [rdu.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh) and [rdu.sh.sha256](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh.sha256) using **Download raw file**. Transfer both files to the same empty directory on the test host and run the following command there.
+**Without Git on the server**, download [rdu.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh) and [rdu.sh.sha256](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh.sha256) using **Download raw file**. Transfer both files to the same empty directory on the test host and run the following command there.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh install
@@ -86,4 +86,10 @@ Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the de
 
 ## Project status
 
-Independent extension for AzuraCast. In all three tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart. Distribution terms for the combined project are under review. See [licensing and status](GUIDE.md#licensing-and-status).
+**Four-hour test on an isolated station.** Both MP3 streams decoded for four hours, with two hours on each processor. All 242 checks passed. Liquidsoap logged 355 clock catch-ups, with a maximum delay of 1.44 seconds. Their cause remains open. The test used synthetic noise and cannot rule out audible dropouts. See the [measurements and limitations](VALIDATION.md).
+
+Independent extension for AzuraCast. In all three tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart.
+
+## License
+
+All RDU Audio Lite code, including Deep Diastema, Sillon 89, the console and the installer, is licensed under the [GNU General Public License, version 3 only](LICENSE-DEEP) (`GPL-3.0-only`). See the [operator guide](GUIDE.md#licensing-and-status) for scope and dependencies.

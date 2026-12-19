@@ -4,7 +4,7 @@
 
 ## Installation guidée
 
-Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Le compte GitHub doit avoir accès au dépôt privé. Ne jamais inclure de jeton dans la commande ou dans l’URL.
+Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
 **Les trois méthodes ont réussi** le 19 décembre 2026, chacune sur une instance vierge d’AzuraCast 0.24.1 sous Linux x86-64. Choisir une seule méthode. Le [rapport de validation](VALIDATION.md) détaille les essais de Lite installer.7 et leurs limites.
 
@@ -14,19 +14,19 @@ Dans GitHub, choisir **Code → Download ZIP**. Extraire toute l’archive, ouvr
 
 ### Clone Git
 
-Sur la machine Linux, utiliser une clé SSH autorisée à lire le dépôt privé. Depuis le répertoire où créer la copie du projet, lancer le bloc suivant.
+Sur la machine Linux, ouvrir le répertoire où créer la copie du projet et lancer les commandes suivantes. Le clone HTTPS du dépôt public ne demande ni compte ni clé SSH.
 
 ```bash
-git clone --depth 1 git@github.com:radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
 
-Le test a réussi en SSH. Pour utiliser HTTPS, configurer au préalable l’authentification GitHub et remplacer l’adresse SSH par `https://github.com/radiodeepunderground/RDU-Audio.git`. Sans authentification, le clone du dépôt privé échoue avant l’installation.
+Pour vérifier la configuration sans installer le plugin, exécuter `bash rdu.sh check` à la racine du dépôt.
 
 ### Script autonome
 
-Depuis une session GitHub autorisée, ouvrir [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist). Télécharger **rdu.sh** et **rdu.sh.sha256** avec **Download raw file**. Transférer ces deux fichiers dans un même dossier vide de la machine Linux. Ce lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
+Sur GitHub, ouvrir [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist). Télécharger **rdu.sh** et **rdu.sh.sha256** avec **Download raw file**. Transférer ces deux fichiers dans un même dossier vide de la machine Linux. Ce lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh install
@@ -205,4 +205,6 @@ The engine-only command is `bash tools/verify.sh --engine-only`. Packaging uses 
 
 ## Licensing and status
 
-Deep Diastema sources bearing the GPL-3.0-only identifier retain their [GPL version 3 license](LICENSE-DEEP). This is a private review candidate. Confirm the distribution terms for Sillon 89, the console and the combined work before publishing. No additional license grant is made here. AzuraCast, Liquidsoap, the LADSPA SDK and the Steinberg SDK are not bundled.
+Tout le code de RDU Audio Lite est distribué sous [licence GNU GPL version 3 uniquement](LICENSE-DEEP) (`GPL-3.0-only`). Cette licence couvre les deux processeurs, la console, le module LADSPA, les outils d’installation et les tests. La bêta est destinée aux stations de test isolées.
+
+The [GNU General Public License, version 3 only](LICENSE-DEEP) (`GPL-3.0-only`) applies to all RDU Audio Lite code, including both processors, the console, the LADSPA module, the installer and the tests. The license text retains its original file name. External dependencies retain their own licenses. AzuraCast, Liquidsoap, the LADSPA SDK and the Steinberg SDK are not bundled.

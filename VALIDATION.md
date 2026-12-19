@@ -1,6 +1,25 @@
-# RDU Audio 0.1.0-beta.1 · validation du 19 décembre 2026
+# RDU Audio 0.1.0-beta.1 · validation des 19 et 20 décembre 2026
 
-**Candidat privé pour tests.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
+**Bêta publique pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
+
+## Lite · quatre heures sur une station isolée
+
+Les **242 relevés sur 242** sont conformes aux critères de la sonde. Du 19 au 20 décembre 2026, la [révision 833ff40](https://github.com/radiodeepunderground/RDU-Audio/commit/833ff409f6048d6cf80df726bbc10c065ff7ea00) a traité du bruit rose stéréo à 44,1 kHz sur AzuraCast 0.24.1 avec Liquidsoap 2.4.6. Chaque phase comprend un relevé par minute et les deux bornes. Les décodeurs des deux sondes se sont chevauchés au changement de processeur. Le décompte exclut ce chevauchement.
+
+| Mesure | Sillon 89 | Deep Diastema |
+| --- | ---: | ---: |
+| Durée du traitement | 7 200,02 s | 7 200,14 s |
+| Relevés conformes | 121/121 | 121/121 |
+| Durée décodée sur chacun des deux flux MP3 | 7 200 s | 7 200 s |
+| Intervalle maximal entre blocs décodés de 1 s à 256 puis 128 kbit/s | 1,98 s et 2,07 s | 2,42 s et 2,74 s |
+| CPU moyen du conteneur, sondes comprises, en proportion d’un cœur | 19,91 % | 19,87 % |
+| Mémoire maximale relevée dans le conteneur | 971,4 Mio | 968,9 Mio |
+| Rattrapages d’horloge Liquidsoap | 179 | 176 |
+| Retard maximal signalé | 1,27 s | 1,44 s |
+
+Les deux sorties ont fourni chacune 14 400 secondes de décodage. Aucun décodeur ne s’est arrêté pendant sa période de mesure. Aucun canal entièrement nul sur une seconde, blocage du compteur DSP ou redémarrage des services surveillés n’a été observé. Les 5 062 requêtes Icecast ont reçu une réponse HTTP 200. La sortie est revenue à **Sans traitement**. Les empreintes des deux banques et des deux fichiers de démarrage sont restées identiques.
+
+**Point de vigilance.** Liquidsoap a signalé 355 rattrapages dans les quatre premières secondes de 197 minutes. Le retard médian était de 0,22 s et 15 retards ont atteint au moins une seconde. Des pics de charge de l’hôte coïncident avec certains retards. Pour en isoler la cause, répéter la mesure à charge comparable sur le chemin direct et avec chaque processeur. Les intervalles entre blocs incluent la mise en mémoire tampon et le travail de la sonde. Cette mesure ne suffit pas à exclure des microcoupures audibles. Aucune écoute musicale ni qualification de 24 h n’a été réalisée dans cet essai.
 
 ## Lite · trois installations depuis GitHub
 
@@ -12,9 +31,9 @@
 | Clone Git depuis l’hôte | Clone SSH de `main`, lanceur à la racine | Réussite · arbre Git propre, même révision que le ZIP |
 | Téléchargement autonome | Uniquement `dist/rdu.sh` et `dist/rdu.sh.sha256` dans un dossier vide | Réussite · empreinte vérifiée et 96 fichiers embarqués conformes |
 
-Le premier clone HTTPS a échoué avant téléchargement faute d’authentification GitHub sur l’hôte. Le clone SSH a utilisé une clé temporaire en lecture seule, révoquée après le transfert.
+Le dépôt était privé lors des essais. Le premier clone HTTPS a échoué avant téléchargement faute d’authentification GitHub sur l’hôte. Le clone SSH a utilisé une clé temporaire en lecture seule, révoquée après le transfert.
 
-**Reproduire l’essai.** Suivre le [guide](GUIDE.md#installation-guidée) avec la révision liée ci-dessus. L’empreinte SHA-256 du lanceur autonome testé est `3c945edad9bf327cee10ba80fde16c1caea6a72be05fbb3882251bc63d7f576e`. La documentation embarquée dans cette archive précède ce compte rendu. Le lanceur est resté inchangé.
+**Reproduire l’essai.** Suivre le [guide](GUIDE.md#installation-guidée) avec la révision liée ci-dessus. L’empreinte SHA-256 du lanceur autonome testé est `3c945edad9bf327cee10ba80fde16c1caea6a72be05fbb3882251bc63d7f576e`. Cette empreinte identifie la révision testée. Pour vérifier le téléchargement courant, utiliser le fichier `rdu.sh.sha256` de la même révision que le script.
 
 ### Contrôles sur chaque station
 
@@ -41,6 +60,14 @@ Les premiers fichiers Sillon 89 et Deep Diastema provenaient du rack complet. La
 Sur chaque banc, les quatre réponses HTTP 400 provenaient de la route Icecast `/admin/listclients`. À deux démarrages, les requêtes ont précédé la connexion des deux sources. Les interrogations suivantes ont renvoyé HTTP 200 en 11 à 15 secondes. Ces réponses concernaient la liste des auditeurs. Les imports valides ont tous renvoyé HTTP 200. Les journaux examinés ne signalent aucune erreur RDU ni erreur fatale PHP.
 
 Les deux sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo décodées en deux secondes. Ces essais sur signal synthétique ne valident ni la qualité à l’écoute, ni l’endurance, ni une migration ou une restauration, ni une diffusion publique.
+
+## Lite · restauration et retour arrière
+
+Le 19 décembre 2026, le lanceur autonome de la [révision 833ff40](https://github.com/radiodeepunderground/RDU-Audio/commit/833ff409f6048d6cf80df726bbc10c065ff7ea00) a été testé sur une station isolée. Son empreinte SHA-256 est `4355804de995d3fa8ecc8248d5f9a8dc7239ccec19dfa102a55f2c4b12973380`.
+
+- Sur dix volumes distincts, les 326 entrées de la sauvegarde à froid correspondaient aux données restaurées. Le graphe Liquidsoap initial a été retrouvé sans insertion RDU.
+- Le retour guidé a refusé de démarrer la station d’origine quand la copie Lite était arrêtée. Après redémarrage de la seule copie Lite, le retour guidé a réussi et les deux banques sont restées intactes.
+- Après chaque restauration, les sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo en deux secondes. Le signal de test était synthétique.
 
 ## Première ouverture de la régie
 
@@ -138,10 +165,10 @@ Pour chaque cycle, les identifiants des processus AutoDJ et Icecast sont restés
 
 Sur une exécution Linux ARM64 de la boucle synthétique, les facteurs de vitesse étaient de 33,21 à 44,1 kHz, 29,53 à 48 kHz, 14,56 à 96 kHz et 7,44 à 192 kHz. Le maximum observé sur ce scénario était de 0,95 en amplitude d’échantillon. Ces mesures décrivent un banc précis avec les deux moteurs actifs. Elles ne garantissent pas la charge d’un hébergeur, les crêtes après encodage, le temps maximal d’un rappel ou la qualité d’écoute.
 
-## Avant diffusion publique
+## Avant toute utilisation à l’antenne
 
-- Confirmer les conditions de publication de l’ensemble et le statut de l’identifiant LADSPA.
-- Tester le retrait et la restauration d’urgence avec installer.7, mener un essai continu de 24 h et vérifier le workflow sur l’infrastructure GitHub.
+- Vérifier le statut de l’identifiant LADSPA local `5391458` et l’absence de conflit sur chaque hôte.
+- Prévoir une qualification continue de 24 h avant tout usage à l’antenne et tester la restauration de la station cible sur des volumes distincts.
 - Écouter à niveau égal des titres autorisés, tester le mono et mesurer les crêtes après les codecs utilisés. La source silencieuse valide le routage et les réponses du moteur. Les tests de signal sont réalisés séparément.
 - Vérifier le retour MP3 choisi et l’intégration graphique sur la version de destination. Tester de nouveau après toute mise à jour des routes ou du menu.
 
