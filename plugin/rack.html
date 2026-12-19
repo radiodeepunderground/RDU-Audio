@@ -38,6 +38,9 @@
 <section id="library" hidden>
 <label>Preset <select id="presets" aria-label="Preset"></select></label>
 <button id="save" data-en="Save as…">Enregistrer sous…</button>
+<button id="rduImport" data-en="Import .rdu">Importer .rdu</button>
+<button id="rduExport" data-en="Export .rdu">Exporter .rdu</button>
+<input id="rduFile" type="file" accept=".rdu" hidden>
 <button id="stage">Conserver les réglages</button>
 <button id="remember" hidden data-en="Save for startup">Mémoriser au démarrage</button>
 <small id="mode"></small>
@@ -48,6 +51,19 @@
 </div>
 <footer><div><strong id="notice" role="status">Lecture de la station…</strong><p id="help"></p></div><button id="reload" data-en="Refresh">Relire</button></footer>
 </main>
+<dialog id="rduWindow" aria-labelledby="rduTitle">
+ <form id="rduForm" autocomplete="off">
+  <small id="rduBlock"></small>
+  <h2 id="rduTitle"></h2>
+  <label id="rduSource"><span data-en="Settings to export">Réglages à exporter</span><select id="rduChoice"></select></label>
+  <label><span data-en="Preset name">Nom du preset</span><input id="rduName" required spellcheck="false"></label>
+  <label><span data-en="Author (optional)">Auteur (facultatif)</span><input id="rduAuthor" maxlength="64"></label>
+  <label><span data-en="Description (optional)">Description (facultative)</span><input id="rduDescription" maxlength="200"></label>
+  <p id="rduHint"></p>
+  <div id="rduError" role="alert"></div>
+  <div class="line"><button type="button" id="rduCancel" data-en="Cancel">Annuler</button><button type="submit" id="rduConfirm"></button></div>
+ </form>
+</dialog>
 <dialog id="saveWindow" aria-labelledby="saveTitle">
  <form id="saveForm" novalidate autocomplete="off">
   <small id="saveBlock"></small>

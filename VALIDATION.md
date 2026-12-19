@@ -24,7 +24,11 @@ Le [test de calage](tests/sync.cjs) simule deux retards successifs de 1,56 et 4,
 
 Le retard est estimé sur une plage de 0 à 8 s, par pas de 40 ms. La précision des GR reste limitée par la cadence des rapports moteur, environ un toutes les 350 ms plus le temps de requête sur Deep, 400 ms sur Sillon. Sur une horloge synthétique à 400 ms, erreur maximale de 200 ms après calage. L’affichage ne mesure pas le délai acoustique des périphériques.
 
-## Distribution GitHub · installer.6
+## Distribution GitHub · installer.7
+
+Les échanges de fichiers .rdu pour Sillon 89 et Deep Diastema complètent installer.6. Le [test navigateur](tests/preset-files.cjs) contrôle le téléchargement, la réimportation, la relecture des valeurs et des métadonnées, les refus de fichiers incompatibles et le maintien de la sortie et du brouillon. Les données proviennent de banques de test locales. Le format exclut le bypass.
+
+La version précédente installer.6 a passé une installation sur AzuraCast 0.24.1 Linux x86-64, une réexécution, un retrait et une réinstallation autonome. Les deux moteurs ont également échangé des presets .rdu dans une régie privée existante. Une installation vierge de la distribution installer.7 reste à vérifier.
 
 La version privée réunit la console UI 4 avec les six boutons de Deep, le lanceur guidé et les deux moteurs. Le script à la racine utilise les sources du dépôt. Le script autonome de `dist/` vérifie puis extrait temporairement ces mêmes sources. Les fichiers de distribution sont exclus de la reconstruction du ZIP.
 

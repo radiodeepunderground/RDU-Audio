@@ -7,8 +7,8 @@
   <div class="libBody">
     <div class="libActions">
       <button id="newPreset" data-fr="Enregistrer le réglage actif" data-en="Save current settings"></button>
-      <button id="importPreset" data-fr="Importer JSON" data-en="Import JSON"></button>
-      <input id="presetFile" type="file" accept=".json,application/json" hidden>
+      <button id="importPreset" data-fr="Importer .rdu / JSON" data-en="Import .rdu / JSON"></button>
+      <input id="presetFile" type="file" accept=".rdu,.json,application/json" hidden>
       <button id="reloadBank" data-fr="Actualiser" data-en="Refresh"></button>
     </div>
     <div class="libGrid">
@@ -17,9 +17,15 @@
         <span class="label" id="category"></span>
         <h3 id="presetTitle"></h3>
         <dl id="summary"></dl>
+        <details id="fileInfo">
+          <summary class="libMuted" data-fr="Auteur et description du fichier" data-en="File author and description"></summary>
+          <label><span data-fr="Auteur" data-en="Author"></span><input id="fileAuthor" maxlength="64" autocomplete="off"></label>
+          <label>Description<input id="fileDescription" maxlength="200" autocomplete="off"></label>
+        </details>
         <p id="presetHint" class="libMuted"></p>
         <button id="applyPreset" class="active" data-fr="Appliquer au direct" data-en="Apply live"></button>
         <div class="libActions">
+          <button id="exportRdu" data-fr="Exporter .rdu" data-en="Export .rdu"></button>
           <button id="exportPreset" data-fr="Exporter JSON" data-en="Export JSON"></button>
           <button id="renamePreset" data-fr="Renommer" data-en="Rename"></button>
           <button id="archivePreset"></button>

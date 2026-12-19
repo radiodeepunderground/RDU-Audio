@@ -41,8 +41,8 @@ function notice(text,warning=false){
  $('notice').textContent=noticeText();
  $('notice').className=warning?'warn':'';
 }
-async function request(op,levels=false){
- const response=await fetch(url,{method:op?'POST':'GET',credentials:'same-origin',mode:'same-origin',cache:'no-store',
+async function request(op,levels=false,endpoint='slot'){
+ const response=await fetch(endpoint==='bank'?url.replace(/slot$/,'bank'):url,{method:op?'POST':'GET',credentials:'same-origin',mode:'same-origin',cache:'no-store',
    redirect:'manual',signal:AbortSignal.timeout(levels || op?.action==='tune'?3500:85000),headers:op?{'Content-Type':'application/json','X-Deep-CSRF':csrf,Accept:'application/json'}:
     {'X-Deep-View':'1',Accept:'application/json',...(levels?{'X-RDU-Levels':'1'}:{})},body:op?JSON.stringify(op):undefined});
  if([0,401,403,404].includes(response.status)){
@@ -59,6 +59,9 @@ function status(){
  $('stage').hidden=!csrf || !bank();
  $('stage').textContent=T('Conserver le brouillon','Keep draft');
  $('stage').disabled=!allowed || !changed;
+ $('rduImport').hidden=$('rduExport').hidden=!csrf || !bank();
+ $('rduImport').disabled=!allowed;
+ $('rduExport').disabled=!allowed || !bank()?.available;
  $('save').disabled=!allowed || !bank()?.available;
  $('remember').hidden=!data?.canPin || !live() || !bank();
  $('remember').disabled=!allowed || data?.bypass || equal(data?.values,data?.startup) || !equal(data?.values,values);
@@ -89,6 +92,7 @@ function showDeep(){
  if($('deepFrame'))return;
  const frame=document.createElement('iframe');
  frame.id='deepFrame';frame.title=T('Deep Diastema · Régie V1','Deep Diastema · V1 console');
+ frame.addEventListener('rdu-import',e=>readRdu(e.detail));
  frame.addEventListener('rdu-language',e=>setLanguage(e.detail));
  frame.src=location.pathname.replace(/\/rack$/,'');
  frame.onload=()=>{
@@ -296,6 +300,124 @@ $('stage').onclick=()=>run(async()=>{
 });
 // Keep the name outside the panel rebuilt by polling. Freeze only the values
 // being saved, so a change from another console cannot rename a different sound.
+// Transfers are independent of preset recall. Never dispatch a change on the live selector.
+const rduVersions={deep:'0.10.0',sillon:'0.1.0'};
+const rduWindow=$('rduWindow'),rduChoice=$('rduChoice');
+let transfer=null;
+function fillRdu(row){
+ $('rduName').value=row.name;
+ $('rduAuthor').value=row.metadata?.author || '';
+ $('rduDescription').value=row.metadata?.description || '';
+}
+function openRdu(target,file=null,source=null){
+ const importing=!!file;
+ const b=source || data.banks[target];
+ transfer={target,file,version:b.version,rows:[]};
+ $('rduBlock').textContent=names[target]+' · DSP '+rduVersions[target];
+ $('rduTitle').textContent=importing?T('Importer un preset','Import a preset'):T('Exporter un preset','Export a preset');
+ $('rduConfirm').textContent=importing?T('Importer','Import'):T('Télécharger .rdu','Download .rdu');
+ $('rduError').textContent='';
+ $('rduSource').hidden=importing;
+ rduChoice.replaceChildren();
+ if(importing){
+   const used=new Set([...b.items.map(r=>r.name),...Object.keys(data.programs[target]||{})].map(s=>s.toLowerCase()));
+   let name=file.preset_name.trim().normalize();
+   const taken=used.has(name.toLowerCase());
+   for(let i=2;used.has(name.toLowerCase());i++){
+     const suffix=' ('+i+')';
+     name=[...file.preset_name].slice(0,(target==='deep'?50:48)-suffix.length).join('').trim()+suffix;
+   }
+   fillRdu({name,metadata:file.metadata});
+   $('rduHint').textContent=(taken?T('Nom déjà pris. Un autre nom est proposé. ','Name taken. A new name is suggested. '):'')+
+     T('Ajout à la banque uniquement. Direct, brouillon et démarrage inchangés.','Add to bank only. Live output, draft and startup stay unchanged.');
+ }else{
+   const add=(row,label,key)=>{
+     const i=transfer.rows.push(row)-1;
+     rduChoice.add(new Option(label,String(i)));
+     if(key===$('presets').value)rduChoice.value=String(i);
+   };
+   add({name:names[id],values:values.slice()},T('Réglages affichés','Displayed settings'),'custom');
+   add({name:names[id],values:b.draft},T('Brouillon','Draft'),'draft');
+   Object.entries(data.programs[id]).forEach(([name,values],i)=>add({name,values},programName(name),i?'program-'+i:'factory'));
+   b.items.forEach((row,i)=>add(row,row.name,String(i)));
+   fillRdu(transfer.rows[rduChoice.selectedIndex]);
+   $('rduHint').textContent=T('Choisir un preset ici ne change pas le direct. Le bypass est exclu du fichier.','Choosing a preset here leaves live output unchanged. Bypass is excluded.');
+ }
+ rduWindow.showModal();
+ $('rduName').select();
+}
+rduChoice.onchange=()=>fillRdu(transfer.rows[rduChoice.selectedIndex]);
+$('rduExport').onclick=()=>openRdu(id);
+$('rduImport').onclick=()=>$('rduFile').click();
+$('rduFile').onchange=e=>{
+ const file=e.target.files[0];
+ e.target.value='';
+ if(file)readRdu(file);
+};
+async function readRdu(file){
+ if(!csrf || !data || pending || tuning() || needsSync || rduWindow.open)return;
+ try{
+   if(!/\.rdu$/i.test(file.name) || file.size>30000)throw Error();
+   const item=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+   if(item?.format!=='RDU' || item.format_version!==1 || typeof item.processor!=='string' ||
+      typeof item.preset_name!=='string' || typeof item.metadata?.author!=='string' ||
+      typeof item.metadata.description!=='string' || !item.params)throw Error();
+   const target=item.processor;
+   if(!Object.hasOwn(rduVersions,target) || (target!=='deep' && !data?.banks[target]?.available))
+     return notice(()=>T('Processeur absent ou indisponible dans cette édition.','Processor missing or unavailable in this edition.'),true);
+   if(item.dsp_version!==rduVersions[target] || item.schema_version!==(target==='deep'?7:1))
+     return notice(()=>T('Version de preset incompatible.','Incompatible preset version.'),true);
+   const source=target==='deep'?await request(null,false,'bank'):data.banks[target];
+   if(data && !pending && !tuning() && !needsSync && !rduWindow.open)openRdu(target,item,source);
+ }catch(e){
+   notice(()=>e.message==='auth'?T('Session interrompue.','Session ended.'):T('Lecture impossible. Vérifiez le fichier .rdu et la connexion.','Cannot read preset. Check the .rdu file and connection.'),true);
+ }
+}
+rduWindow.oncancel=e=>{if(pending)e.preventDefault()};
+rduWindow.onclose=()=>{transfer=null;rduChoice.replaceChildren();$('rduForm').reset()};
+$('rduCancel').onclick=()=>{if(!pending)rduWindow.close()};
+$('rduForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!transfer || !data || pending || tuning() || needsSync)return;
+ const {target,file,version,rows}=transfer;
+ const name=$('rduName').value.trim().normalize();
+ const metadata={author:$('rduAuthor').value.trim(),description:$('rduDescription').value.trim()};
+ const error=text=>{$('rduError').textContent=text};
+ if(!name || [...name].length>(target==='deep'?50:48) || [name,...Object.values(metadata)].some(s=>/[\p{C}\p{Zl}\p{Zp}]/u.test(s)) ||
+    [...metadata.author].length>64 || [...metadata.description].length>200)
+    return error(T('Vérifiez le nom et les longueurs des champs.','Check the name and field lengths.'));
+ if(!file){
+   const row=rows[rduChoice.selectedIndex];
+   const params=Object.fromEntries(data.specs[target].map(([key],i)=>[key,row.values[i]]));
+   const preset={format:'RDU',format_version:1,processor:target,dsp_version:rduVersions[target],schema_version:1,preset_name:name,metadata,params};
+   const a=document.createElement('a');
+   a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.rdu';
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(preset,null,2)],{type:'application/json'}));
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+   rduWindow.close();
+   return;
+ }
+ ++epoch;pending=true;status();$('rduForm').inert=true;
+ try{
+   const op={action:'import',version,name,preset:{...file,metadata}};
+   const saved=target==='deep'?await request(op,false,'bank'):await request({...op,target});
+   if(target!=='deep'){
+     data.banks[target]=saved;
+     if(id===target)display(false,true);
+   }
+   rduWindow.close();
+   notice(()=>name+' · '+names[target]+T(' · importé, sortie inchangée',' · imported, output unchanged'));
+ }catch(e){
+   if(e.message==='auth')rduWindow.close();
+   const messages={duplicate:T('Nom réservé ou déjà utilisé. Choisissez un autre nom.','Name reserved or in use. Choose another name.'),
+     invalid:T('Fichier incompatible ou réglages invalides.','Incompatible file or invalid settings.'),
+     stale:T('Banque modifiée ailleurs. Relisez la station.','Bank changed elsewhere. Refresh the station.'),
+     busy:T('Banque occupée. Réessayez.','Bank busy. Try again.')};
+   error(messages[e.message==='bank_conflict'?'stale':e.message] || T('Import non confirmé. Relisez la banque.','Import unconfirmed. Refresh the bank.'));
+ }finally{pending=false;$('rduForm').inert=false;status()}
+};
+
 const saveWindow=$('saveWindow'),presetName=$('presetName');
 let capture=null;
 $('save').onclick=()=>{

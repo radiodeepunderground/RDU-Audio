@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.6
+# RDU Audio · 0.1.0-beta.1-installer.7
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
@@ -43,6 +43,21 @@ Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reç
 **Sillon 89 and Deep Diastema in one AzuraCast station.** This source beta is for web radio operators testing a private copy of their station. The console lives under **Broadcasting → RDU audio processing** and supports English and French, keyboard controls, presets, metering and full screen.
 
 En français, ouvrir **Diffusion → Traitement audio RDU**. La première sortie est **Sans traitement**. Choisir une façade pour la consulter, puis **Activer** et confirmer pour changer le son. Les cadrans de Sillon 89 et de Deep Diastema sont directement utilisables dès que le moteur confirme le traitement en sortie. Dans Deep, **Verrouiller** protège les réglages et **Déverrouiller** permet de les reprendre. Mémoriser les réglages à conserver avant de changer de traitement. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+
+## Preset files
+
+Cette édition accepte les fichiers **Sillon 89** et **Deep Diastema**. La station de destination doit disposer du plugin compatible et des droits de gestion des presets.
+
+- **Sillon 89** · Cliquer sur **Exporter .rdu** et choisir les réglages affichés, le brouillon ou un preset dans la fenêtre. Cette liste permet de parcourir les presets sans les rappeler sur le direct. Donner un nom et cliquer sur **Télécharger .rdu**.
+- **Deep Diastema** · Ouvrir **Mes presets**, sélectionner un preset et cliquer sur **Exporter .rdu**. Enregistrer au préalable un réglage temporaire à conserver. Les boutons JSON historiques restent disponibles.
+- **Import** · Choisir **Importer .rdu** ou **Importer .rdu / JSON**. Vérifier la banque indiquée et le nom proposé puis confirmer. Les presets existants sont conservés. Le direct, le brouillon et le démarrage restent inchangés. Pour entendre le résultat, rappeler ensuite le preset sur le processeur actif. Sur Sillon, la sélection dans la liste principale agit immédiatement en direct.
+- **Confidentialité** · Le nom, l’auteur et la description sont lisibles dans le fichier. Les deux derniers champs sont facultatifs. Ne pas y inscrire de données sensibles.
+
+Le format RDU 1 transporte des paramètres nommés, sans bypass. Il accepte Sillon 89 0.1.0 (17 valeurs) et Deep Diastema 0.10.0 (34 valeurs, schéma 7). Les moteurs absents, les versions incompatibles et les valeurs hors limites sont refusés. Les anciennes banques restent lisibles. Un preset importé avec auteur ou description ajoute un champ facultatif à sa ligne de banque. Avant tout retour à une ancienne version, sauvegarder la banque et vérifier la prise en charge de ce champ.
+
+**English** · In Sillon 89, open **Export .rdu** and choose the displayed settings, draft or a stored preset in the export dialog. Selecting a preset in Sillon’s main list changes the sound when Sillon is live. In Deep Diastema, save temporary settings first, then open **My presets**, select the preset and use **Export .rdu**. Legacy JSON remains available for Deep.
+
+Use **Import .rdu** or **Import .rdu / JSON**, check the destination processor and confirm a unique name. Importing leaves the live signal, draft and startup unchanged. Recall the preset separately when ready. Each version 1 file stores 17 Sillon values or 34 Deep values without bypass. The optional author and description are readable by anyone with the file. Back up your banks before downgrading. Older releases may reject entries with metadata.
 
 ### Chaîne de Deep Diastema
 

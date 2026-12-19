@@ -56,6 +56,7 @@ async function main(){
         assert.deepEqual(await rack.locator('#selector option').allTextContents(),['Sillon 89','Deep Diastema','Sans traitement']);
         assert.equal(audioRequests,0);
         if((await ok('slot')).selected!=='empty')throw Error('Use a fresh test root');
+        await require('./preset-files.cjs')(page,rack,ok);
         await ui('review').click();await ui('cancel').click();await assertSlot('empty');
         const switchTo=async target=>{
             await ui('review').click();

@@ -61,7 +61,7 @@ final class Console
         $op=strlen($body)<=4096?json_decode($body,true,5):null;
         $verb=$op['action']??null;
         if (!is_array($op) || !is_string($verb)) throw new BadFrame();
-        if (in_array($verb,['draft','save'],true)) return Rack::edit($op);
+        if (in_array($verb,['draft','save','import'],true)) return Rack::edit($op);
         $id=$op['target']??null;
         $ref=$s['session'].' '.$s['revision'];
         if (in_array($verb,['tune','toggle','remember'],true)) {
