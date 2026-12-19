@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.4
+# RDU Audio · 0.1.0-beta.1-installer.4.1
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
@@ -43,6 +43,8 @@ Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reç
 **Sillon 89 and Deep Diastema in one AzuraCast station.** This source beta is for web radio operators testing a private copy of their station. The console lives under **Broadcasting → RDU audio processing** and supports English and French, keyboard controls, presets, metering and full screen.
 
 En français, ouvrir **Diffusion → Traitement audio RDU**. La première sortie est **Sans traitement**. Choisir une façade pour la consulter, puis **Activer** et confirmer pour changer le son. Les cadrans de Sillon 89 et de Deep Diastema sont directement utilisables dès que le moteur confirme le traitement en sortie. Dans Deep, **Verrouiller** protège les réglages et **Déverrouiller** permet de les reprendre. Mémoriser les réglages à conserver avant de changer de traitement. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+
+**Session AzuraCast.** Après une mise à jour, rouvrir la régie depuis le tableau de bord. Si la session expire, se reconnecter à AzuraCast et vérifier la sortie active avant de poursuivre. Une commande refusée ne sera pas rejouée automatiquement.
 
 ## Affichage en direct · UI 4
 
