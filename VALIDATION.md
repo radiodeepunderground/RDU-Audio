@@ -2,6 +2,46 @@
 
 **Candidat privé pour tests.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
+## Lite · trois installations depuis GitHub
+
+**3 installations réussies sur 3** avec [0.1.0-beta.1-installer.7 · c302521](https://github.com/radiodeepunderground/RDU-Audio/commit/c30252116b3c6fb206b300cddec102f8b888b4a6). Le 19 décembre 2026, chaque méthode a été testée sur une instance AzuraCast 0.24.1 vierge, avec ses propres volumes, sur le même hôte Linux x86-64. Chaque station a accepté quatre imports `.rdu` et conservé ses banques après redémarrage.
+
+| Méthode | Fichiers utilisés pour la première installation | Résultat |
+| --- | --- | --- |
+| ZIP GitHub | Archive complète extraite, lanceur à la racine | Réussite · 98 fichiers vérifiés |
+| Clone Git depuis l’hôte | Clone SSH de `main`, lanceur à la racine | Réussite · arbre Git propre, même révision que le ZIP |
+| Téléchargement autonome | Uniquement `dist/rdu.sh` et `dist/rdu.sh.sha256` dans un dossier vide | Réussite · empreinte vérifiée et 96 fichiers embarqués conformes |
+
+Le premier clone HTTPS a échoué avant téléchargement faute d’authentification GitHub sur l’hôte. Le clone SSH a utilisé une clé temporaire en lecture seule, révoquée après le transfert.
+
+**Reproduire l’essai.** Suivre le [guide](GUIDE.md#installation-guidée) avec la révision liée ci-dessus. L’empreinte SHA-256 du lanceur autonome testé est `3c945edad9bf327cee10ba80fde16c1caea6a72be05fbb3882251bc63d7f576e`. La documentation embarquée dans cette archive précède ce compte rendu. Le lanceur est resté inchangé.
+
+### Contrôles sur chaque station
+
+- Docker Compose 2.4.1, Liquidsoap 2.4.6 et Icecast. Station privée sur bruit rose stéréo à 44,1 kHz, sans plugin ni banque RDU au départ, aucun port publié.
+- Contrôle préalable, installation guidée, compilation hors réseau et vérification de la sauvegarde à froid. Les 18 fichiers du plugin correspondaient aux sources et les trois manifestes du kit étaient identiques. Une seule insertion LADSPA dans le graphe.
+- Une seconde exécution de `install` a reconnu l’installation sans redémarrer AutoDJ ni Icecast. La [sonde d’intégration](tests/azuracast/probe.py) a vérifié les droits, les sessions parallèles, le refus d’un jeton CSRF invalide et les 53 commandes AutoDJ, bypass compris.
+
+### Import, export et rappel des presets .rdu
+
+Les premiers fichiers Sillon 89 et Deep Diastema provenaient du rack complet. La station du ZIP les a importés, puis ses exports ont alimenté la station du clone. Les exports du clone ont ensuite servi à la station autonome. Au premier import Deep, le nom d’usine réservé `Neutral` a été remplacé par `Échange · Deep`. Seul ce nom a changé.
+
+| Contrôle répété sur chaque station | Résultat |
+| --- | --- |
+| Import dans les deux banques vides | Deux réponses HTTP 200. Sortie, révision audio, brouillon et démarrage inchangés. |
+| Réimport des deux fichiers téléchargés dans une nouvelle session | Deux réponses HTTP 200. Le suffixe `(2)` a permis de conserver les originaux. |
+| Réexport des deux presets et des deux copies | Chacun des quatre fichiers était identique octet par octet à son équivalent sur les deux autres stations. Nom, auteur, description, versions et valeurs conservés. Bypass exclu du format. |
+| Redémarrage du conteneur Lite puis reconnexion | Empreintes SHA-256 des banques et des réglages de démarrage inchangées. Les deux copies réexportées étaient identiques aux fichiers d’avant redémarrage. |
+| Rappel sur AutoDJ après modification volontaire de Corps puis de Chaleur | Sillon **17/17** et Deep **34/34** rétablis. Le bypass de Deep a été lu séparément à zéro. Retour à **Sans traitement** avec les banques intactes. |
+
+**Fichiers refusés.** L’interface Lite a rejeté les presets VZ et Quadran. Sur chaque station, les 14 essais de refus côté serveur ont préservé les banques et les révisions. Les doublons imposés et les révisions périmées ont renvoyé HTTP 409. Une version de format ou de DSP incompatible, un autre processeur, un bypass ajouté au fichier ou un plafond de sortie invalide ont renvoyé HTTP 422.
+
+### Démarrage, flux et limites
+
+Sur chaque banc, les quatre réponses HTTP 400 provenaient de la route Icecast `/admin/listclients`. À deux démarrages, les requêtes ont précédé la connexion des deux sources. Les interrogations suivantes ont renvoyé HTTP 200 en 11 à 15 secondes. Ces réponses concernaient la liste des auditeurs. Les imports valides ont tous renvoyé HTTP 200. Les journaux examinés ne signalent aucune erreur RDU ni erreur fatale PHP.
+
+Les deux sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo décodées en deux secondes. Ces essais sur signal synthétique ne valident ni la qualité à l’écoute, ni l’endurance, ni une migration ou une restauration, ni une diffusion publique.
+
 ## Première ouverture de la régie
 
 La protection CSRF de RDU est initialisée dans la session de l’administrateur autorisé dès le chargement du tableau de bord AzuraCast. La régie et l’éditeur réutilisent cette valeur. Le serveur vérifie toujours la session, les droits, l’origine et le jeton à chaque commande. Aucune commande refusée n’est renvoyée automatiquement.
@@ -24,27 +64,23 @@ Le [test de calage](tests/sync.cjs) simule deux retards successifs de 1,56 et 4,
 
 Le retard est estimé sur une plage de 0 à 8 s, par pas de 40 ms. La précision des GR reste limitée par la cadence des rapports moteur, environ un toutes les 350 ms plus le temps de requête sur Deep, 400 ms sur Sillon. Sur une horloge synthétique à 400 ms, erreur maximale de 200 ms après calage. L’affichage ne mesure pas le délai acoustique des périphériques.
 
-## Distribution GitHub · installer.7
+## Essais complémentaires et versions antérieures
 
-Les échanges de fichiers .rdu pour Sillon 89 et Deep Diastema complètent installer.6. Le [test navigateur](tests/preset-files.cjs) contrôle le téléchargement, la réimportation, la relecture des valeurs et des métadonnées, les refus de fichiers incompatibles et le maintien de la sortie et du brouillon. Les données proviennent de banques de test locales. Le format exclut le bypass.
+Le [test navigateur local](tests/preset-files.cjs) couvre les téléchargements, les réimports, les métadonnées et les refus. Les huit tests de l’assistant simulent Docker. Les résultats Linux en tête de ce rapport proviennent de trois installations réelles et isolées.
 
-La version précédente installer.6 a passé une installation sur AzuraCast 0.24.1 Linux x86-64, une réexécution, un retrait et une réinstallation autonome. Les deux moteurs ont également échangé des presets .rdu dans une régie privée existante. Une installation vierge de la distribution installer.7 reste à vérifier.
-
-La version privée réunit la console UI 4 avec les six boutons de Deep, le lanceur guidé et les deux moteurs. Le script à la racine utilise les sources du dépôt. Le script autonome de `dist/` vérifie puis extrait temporairement ces mêmes sources. Les fichiers de distribution sont exclus de la reconstruction du ZIP.
-
-Les huit tests de l’assistant simulent Docker. Les 53 commandes sont testées sur le banc local avec signaux synthétiques. Le cycle complet sur une copie Linux avec cette distribution reste à confirmer. Aucune installation sur une station publique n’est prévue.
+La version installer.6 avait aussi passé un retrait et une réinstallation autonome sur AzuraCast 0.24.1 sous Linux x86-64. Ces deux opérations restent à vérifier avec installer.7.
 
 ## Lanceur guidé · installer.2
 
 Le [test de l’assistant](tests/installer.py) couvre la détection et le choix de la cible, les ports publics, les hôtes invalides, le refus des confirmations automatiques, l’annulation, l’installation, la réexécution et le retour. Les opérations Docker et la station sont simulées. Les captures des deux panneaux utilisent Chrome sur le banc PHP et C++ local, avec un retour MP3 de bruit synthétique indépendant du signal de test du moteur.
 
-Une version antérieure de l’installateur (installer.1) a passé un cycle installation, réexécution, retrait et réinstallation sur une copie privée AzuraCast 0.24.1 sous Linux x86-64. Le nouveau fichier autonome et son dialogue restent à tester de bout en bout sur une copie Linux dédiée avant diffusion.
+Une version antérieure de l’installateur (installer.1) a passé un cycle installation, réexécution, retrait et réinstallation sur une copie privée AzuraCast 0.24.1 sous Linux x86-64. Le test du lanceur autonome décrit en tête de ce rapport concerne installer.7.
 
 ## Révision privée UI 2 · identité RDU
 
 Le bandeau affiche le monogramme RDU. Sur les écrans de plus de 1 040 pixels, il porte aussi le nom RESONANCE DYNAMICS UNIT. Le nom complet reste accessible dans le titre du bandeau et apparaît sur la façade de Sillon 89. Le module LADSPA conserve son identifiant et son libellé `rdubeta`. Seul le champ fabricant change dans le descripteur.
 
-Contrôles locaux sur Mac avec Chrome et le banc PHP. Le [test de chargement](tests/abi.cpp) vérifie le fabricant et l’identifiant. Le [test navigateur](tests/ui.cjs) vérifie le logo sur cinq largeurs, les 17 commandes et le bypass de Sillon, les 35 commandes de Deep et le retour sans traitement. La version UI 2 reste à vérifier sur AzuraCast sous Linux.
+Contrôles locaux sur Mac avec Chrome et le banc PHP. Le [test de chargement](tests/abi.cpp) vérifie le fabricant et l’identifiant. Le [test navigateur](tests/ui.cjs) vérifie le logo sur cinq largeurs, les 17 commandes et le bypass de Sillon, les 35 commandes de Deep et le retour sans traitement. Ces essais de la révision UI 2 se limitaient au banc local.
 
 ## Révision privée UI 1 · affichage
 
@@ -105,7 +141,7 @@ Sur une exécution Linux ARM64 de la boucle synthétique, les facteurs de vitess
 ## Avant diffusion publique
 
 - Confirmer les conditions de publication de l’ensemble et le statut de l’identifiant LADSPA.
-- Valider Linux x86-64, un essai d’endurance continu de 24 h et le workflow sur l’infrastructure GitHub.
+- Tester le retrait et la restauration d’urgence avec installer.7, mener un essai continu de 24 h et vérifier le workflow sur l’infrastructure GitHub.
 - Écouter à niveau égal des titres autorisés, tester le mono et mesurer les crêtes après les codecs utilisés. La source silencieuse valide le routage et les réponses du moteur. Les tests de signal sont réalisés séparément.
 - Vérifier le retour MP3 choisi et l’intégration graphique sur la version de destination. Tester de nouveau après toute mise à jour des routes ou du menu.
 

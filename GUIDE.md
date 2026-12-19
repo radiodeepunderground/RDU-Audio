@@ -6,21 +6,37 @@
 
 Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Le compte GitHub doit avoir accès au dépôt privé. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
-**Avec Git**, depuis le répertoire où créer une nouvelle copie du projet, lancer le bloc suivant.
+**Les trois méthodes ont réussi** le 19 décembre 2026, chacune sur une instance vierge d’AzuraCast 0.24.1 sous Linux x86-64. Choisir une seule méthode. Le [rapport de validation](VALIDATION.md) détaille les essais de Lite installer.7 et leurs limites.
+
+### Archive ZIP
+
+Dans GitHub, choisir **Code → Download ZIP**. Extraire toute l’archive, ouvrir un terminal à sa racine et lancer `bash rdu.sh install`. Le script de la racine utilise les sources qui l’accompagnent. Le copier seul ne suffit pas.
+
+### Clone Git
+
+Sur la machine Linux, utiliser une clé SSH autorisée à lire le dépôt privé. Depuis le répertoire où créer la copie du projet, lancer le bloc suivant.
 
 ```bash
-git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 git@github.com:radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
 
-**Sans Git sur le serveur**, se connecter à GitHub depuis un ordinateur autorisé. Dans [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist), télécharger les deux fichiers avec **Download raw file** et les transférer dans un même dossier vide de la machine Linux. Depuis ce dossier, lancer la commande suivante.
+Le test a réussi en SSH. Pour utiliser HTTPS, configurer au préalable l’authentification GitHub et remplacer l’adresse SSH par `https://github.com/radiodeepunderground/RDU-Audio.git`. Sans authentification, le clone du dépôt privé échoue avant l’installation.
+
+### Script autonome
+
+Depuis une session GitHub autorisée, ouvrir [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist). Télécharger **rdu.sh** et **rdu.sh.sha256** avec **Download raw file**. Transférer ces deux fichiers dans un même dossier vide de la machine Linux. Ce lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh install
 ```
 
-Avec **Code → Download ZIP**, extraire toute l’archive et utiliser `bash rdu.sh install` à sa racine. Le lanceur de la racine utilise les sources voisines. Celui de `dist/` les embarque. Conserver le même dossier pour le contrôle et le retour arrière. Une réexécution vérifie une installation existante sans la mettre à jour.
+Si le contrôle échoue, télécharger à nouveau les deux fichiers depuis la même révision avant de poursuivre.
+
+### Confirmation et contrôle
+
+Conserver le dossier utilisé pour le contrôle et le retour arrière. Une réexécution vérifie l’installation existante sans la mettre à jour. Sur les trois bancs, cette vérification a laissé AutoDJ et Icecast en fonctionnement.
 
 Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêtés. Si plusieurs apparaissent, choisir le numéro de la copie de test. Vérifier la station détectée, saisir l’adresse HTTPS privée sans chemin et recopier le nom exact du conteneur pour autoriser la coupure. Entrée seule à la confirmation annule l’opération. Le script affiche le lien de la régie après installation. Garder le conteneur initial arrêté, ainsi que le dossier de sauvegarde privé en place.
 
@@ -54,6 +70,8 @@ Cette édition accepte les fichiers **Sillon 89** et **Deep Diastema**. La stati
 - **Confidentialité** · Le nom, l’auteur et la description sont lisibles dans le fichier. Les deux derniers champs sont facultatifs. Ne pas y inscrire de données sensibles.
 
 Le format RDU 1 transporte des paramètres nommés, sans bypass. Il accepte Sillon 89 0.1.0 (17 valeurs) et Deep Diastema 0.10.0 (34 valeurs, schéma 7). Les moteurs absents, les versions incompatibles et les valeurs hors limites sont refusés. Les anciennes banques restent lisibles. Un preset importé avec auteur ou description ajoute un champ facultatif à sa ligne de banque. Avant tout retour à une ancienne version, sauvegarder la banque et vérifier la prise en charge de ce champ.
+
+**Transfert entre installations.** Les exports du ZIP ont été importés sur la station du clone, puis ceux du clone sur la station du script autonome. Les fichiers réexportés sous le même nom étaient identiques octet par octet. En cas de doublon, accepter le suffixe `(2)` proposé ou choisir un nom libre. Les originaux et leurs copies ont été retrouvés après redémarrage. Le rappel sur AutoDJ a rétabli les 17 réglages de Sillon et les 34 de Deep sur chaque station.
 
 **English** · In Sillon 89, open **Export .rdu** and choose the displayed settings, draft or a stored preset in the export dialog. Selecting a preset in Sillon’s main list changes the sound when Sillon is live. In Deep Diastema, save temporary settings first, then open **My presets**, select the preset and use **Export .rdu**. Legacy JSON remains available for Deep.
 

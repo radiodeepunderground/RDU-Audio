@@ -28,15 +28,23 @@ You need an existing single-service AzuraCast Docker Compose project, private st
 
 ### Install from GitHub
 
-On the Linux Docker host, use a GitHub account with read access to this private repository. Start in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
+**Lite installer.7 passed all three installation tests** on separate, fresh AzuraCast 0.24.1 instances on Linux x86-64 on 19 December 2026. Each station imported and re-exported presets for both processors. See the [test results and limits](VALIDATION.md).
+
+| Method | What to run | Result |
+| --- | --- | --- |
+| **Code → Download ZIP** | Extract the whole archive and run `bash rdu.sh install` at its root. | Passed |
+| **Git clone over SSH** | Run the root script in the checkout. | Passed |
+| **Standalone download** | Verify the two files from `dist/` in an empty directory, then run the script. | Passed |
+
+**With Git**, use an SSH key with read access to this private repository on the Linux Docker host. Start in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
 ```bash
-git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 git@github.com:radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
 
-Already have the sources? Run `bash rdu.sh install` from the extracted folder. To run the checks alone, use `bash rdu.sh check`.
+For HTTPS, configure GitHub authentication first and use `https://github.com/radiodeepunderground/RDU-Audio.git` as the clone URL. To run the checks alone, use `bash rdu.sh check`.
 
 **Without Git on the server**, sign in to GitHub and download [rdu.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh) and [rdu.sh.sha256](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh.sha256) using **Download raw file**. Transfer both files to the same empty directory on the test host and run the following command there.
 
@@ -74,8 +82,8 @@ Both screenshots use the local test console with synthetic signals. The MP3 moni
 
 Use **Export .rdu** in Sillon 89 or open **My presets** in Deep Diastema and export a saved preset. Each file contains settings for one processor. You can include an author and description.
 
-Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the destination bank and confirm the name. Importing adds a preset without changing the live signal, draft or startup settings. Read the [preset guide](GUIDE.md#preset-files) before sharing files or reverting to an older version.
+Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the destination bank and confirm the name. Importing adds a preset without changing the live signal, draft or startup settings. If a name is taken, confirm the suggested copy name or choose another. Recall the preset separately to apply it. Read the [preset guide](GUIDE.md#preset-files) before sharing files or reverting to an older version.
 
 ## Project status
 
-Independent extension for AzuraCast. The [validation report](VALIDATION.md) separates earlier Linux integration tests from this installer revision. Distribution terms for the combined project are under review. See [licensing and status](GUIDE.md#licensing-and-status).
+Independent extension for AzuraCast. In all three tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart. Distribution terms for the combined project are under review. See [licensing and status](GUIDE.md#licensing-and-status).
