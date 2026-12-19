@@ -41,9 +41,10 @@ final class Bank
             $names[mb_convert_case($name, MB_CASE_FOLD)] = true;
         }
         foreach ($items as $item) {
-            if (!is_array($item) || count($item)!==3 || !is_bool($item['archived'] ?? null)) {
+            if (!is_array($item) || count($item)!==(array_key_exists('metadata',$item)?4:3) || !is_bool($item['archived'] ?? null)) {
                 throw new BadFrame();
             }
+            if (array_key_exists('metadata',$item)) self::metadata($item['metadata']);
             $name = self::title($item['name'] ?? null);
             if ($name !== $item['name']) {
                 throw new BadFrame();
@@ -57,9 +58,54 @@ final class Bank
         }
     }
 
+    // A portable file can only describe one processor. No session or host fields.
+    private const DSP = ['deep'=>'0.10.0','sillon'=>'0.1.0'];
+
+    public static function metadata(mixed $meta): array
+    {
+        if (!is_array($meta) || count($meta)!==2) throw new BadFrame();
+        foreach (['author'=>64,'description'=>200] as $key=>$limit) {
+            $s=$meta[$key]??null;
+            if (!is_string($s) || mb_strlen($s)>$limit || preg_match('/[\p{C}\p{Zl}\p{Zp}]/u',$s)) {
+                throw new BadFrame();
+            }
+        }
+        return $meta;
+    }
+
+    public static function rdu(mixed $file, string $id): array
+    {
+        if (!is_array($file) || count($file)!==8 || ($file['format']??null)!=='RDU' ||
+            ($file['format_version']??null)!==1 || ($file['processor']??null)!==$id ||
+            !isset(self::DSP[$id]) || ($file['dsp_version']??null)!==self::DSP[$id] ||
+            ($file['schema_version']??null)!==($id==='deep'?7:1) || !is_array($file['params']??null)) {
+            throw new BadFrame();
+        }
+        self::title($file['preset_name']??null);
+        self::metadata($file['metadata']??null);
+        $params=$file['params'];
+        if ($id==='deep') {
+            return self::portable((object)['schema_version'=>7,'preset_name'=>$file['preset_name'],'params'=>(object)$params]);
+        }
+        $values=[];
+        foreach (Rack::specs()[$id] as [$key]) {
+            $values[]=$params[$key]??null;
+            unset($params[$key]);
+        }
+        if ($params) throw new BadFrame();
+        return Rack::values($id,$values);
+    }
+
     // Match the V1 portable JSON contract. Older versions inherit neutral values.
     public static function portable(mixed $json): array
     {
+        if (is_object($json) && (property_exists($json,'format') || property_exists($json,'processor') || property_exists($json,'format_version'))) {
+            $file=(array)$json;
+            if (!is_object($json->params??null) || !is_object($json->metadata??null)) throw new BadFrame();
+            $file['params']=(array)$json->params;
+            $file['metadata']=(array)$json->metadata;
+            return self::rdu($file,'deep');
+        }
         $v = $json->schema_version ?? null;
         if (!is_int($v) || !isset(self::COUNTS[$v]) || !is_object($json->params ?? null)) {
             throw new BadFrame();
@@ -158,7 +204,12 @@ final class Bank
                         ? Reader::confirmed(json_encode(['session'=>$op->session ?? null,
                             'revision'=>$op->revision ?? null],JSON_THROW_ON_ERROR),false)['values']
                         : self::portable($op->preset ?? null);
-                    $rows[] = ['name'=>$name,'values'=>$values,'archived'=>false];
+                    $row = ['name'=>$name,'values'=>$values,'archived'=>false];
+                    if (($op->preset->format??null)==='RDU') {
+                        $meta=(array)$op->preset->metadata;
+                        if ($meta['author']!=='' || $meta['description']!=='') $row['metadata']=$meta;
+                    }
+                    $rows[]=$row;
                 } else {
                     $i = array_search($name,array_column($rows,'name'),true);
                     if ($i===false) {

@@ -76,9 +76,10 @@ final class Rack
         $names=[];
         foreach ($bank['items'] as $item) {
             $key=mb_convert_case(self::name($item['name']??null),MB_CASE_FOLD);
-            if (count($item)!==2 || in_array($key,$names,true)) {
+            if (count($item)!==(array_key_exists('metadata',$item)?3:2) || in_array($key,$names,true)) {
                 throw new Conflict();
             }
+            if (array_key_exists('metadata',$item)) Bank::metadata($item['metadata']);
             $names[]=$key;
             self::values($id,$item['values']??null);
         }
@@ -86,16 +87,28 @@ final class Rack
             if (($change['version']??null)!==hash('sha256',$raw)) {
                 throw new Conflict();
             }
-            $bank['draft']=self::values($id,$change['values']??null);
-            if ($change['action']==='save') {
+            $import=$change['action']==='import';
+            if ($import) {
+                $values=Bank::rdu($change['preset']??null,$id);
+            } else {
+                $values=self::values($id,$change['values']??null);
+                $bank['draft']=$values;
+            }
+            if ($import || $change['action']==='save') {
                 $name=self::name($change['name']??null);
                 $reserved=array_map(static fn($v)=>mb_convert_case($v,MB_CASE_FOLD),array_keys(self::programs($id)));
                 if (in_array(mb_convert_case($name,MB_CASE_FOLD),array_merge($names,$reserved),true) || count($names)>=128) {
                     throw new DuplicateName();
                 }
-                $bank['items'][]=['name'=>$name,'values'=>$bank['draft']];
+                $row=['name'=>$name,'values'=>$values];
+                if ($import) {
+                    $meta=$change['preset']['metadata'];
+                    if ($meta['author']!=='' || $meta['description']!=='') $row['metadata']=$meta;
+                }
+                $bank['items'][]=$row;
             }
             $raw=json_encode($bank,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+            if (strlen($raw)>131072) throw new BadFrame();
             Bank::write($file,$raw);
             if (!chmod($file,0600) || file_get_contents($file)!==$raw) {
                 throw new \RuntimeException();
@@ -126,11 +139,11 @@ final class Rack
 
     public static function edit(array $op): array
     {
-        $keys=['action','target','values','version'];
-        if (($op['action']??null)==='save') {
+        $keys=['action','target','version',($op['action']??null)==='import'?'preset':'values'];
+        if (in_array($op['action']??null,['save','import'],true)) {
             $keys[]='name';
         }
-        if (!in_array($op['action']??null,['save','draft'],true) || !is_string($op['target']??null) ||
+        if (!in_array($op['action']??null,['save','draft','import'],true) || !is_string($op['target']??null) ||
             array_diff(array_keys($op),$keys) || !self::available($op['target'])) {
             throw new BadFrame();
         }
