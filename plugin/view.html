@@ -4,7 +4,7 @@
 .head,.foot,.controls .panel-title{flex-wrap:wrap;gap:10px}
 .dial input{touch-action:none;cursor:ns-resize}.control{user-select:none}.control-name{font-size:12px}
 #badge{font-size:10px;color:var(--gold);letter-spacing:1.3px}.toolbar select{max-width:210px}
-#tabs{justify-content:center}.note{text-align:center}.chain button{padding:9px 13px}
+#tabs{justify-content:center}.note{text-align:center}
 @media(max-width:720px){.brand{width:100%;min-width:0}.brand strong{font-size:16px}.brand canvas{width:56px;height:auto}.toolbar .group{flex-wrap:wrap}.toolbar .spacer,.chain .spacer{display:none}.toolbar select{min-width:0}.controls{grid-row:2}.section{padding:8px}.controls-grid{gap:4px}.control-name{white-space:normal}.panel-title{flex-wrap:wrap}.visual canvas{height:125px}.meter-inner{min-height:145px}.head,.toolbar{gap:6px}button{padding:8px}.scope canvas{height:230px}}
 @media(max-width:385px){.controls-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -65,8 +65,9 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 @container (max-width:540px){.visual-footer span:nth-child(4){display:none}}
 #controls{grid-template-columns:repeat(var(--count,6),minmax(0,1fr))}
 #modules{flex-wrap:wrap}
-.module{font-size:11px;letter-spacing:.3px;border-radius:6px;padding:7px 12px;border:1px solid #887449;color:var(--gold);background:#383227}
+.chain .module{font-size:11px;letter-spacing:.3px;border-radius:6px;padding:7px 12px;border:1px solid #887449;color:var(--gold);background:#383227}
 .module.inactive{background:#222526;color:#a6acad;border-color:#393c3e}
+.module:enabled:hover{border-color:var(--gold)}
 #bypass{font-size:12px;color:#c5c6c4}
 .foot{font-size:12px}
 #stamp{color:#c6c8c6}
@@ -114,7 +115,7 @@ dd{font-weight:550;margin:4px 0 0}
  .sim{padding-left:10px}.boot{padding-left:12px}
  #controls{grid-template-columns:repeat(3,minmax(0,1fr))}
  .toolbar{gap:10px 12px}.foot{font-size:11px}
- .controls .panel-title{justify-content:center}.module{padding:6px 8px}
+ .controls .panel-title{justify-content:center}.chain .module{padding:6px 8px}
 }
 @media(max-width:850px){
  .az nav{display:grid;grid-template-columns:auto 1fr auto;gap:12px}
@@ -150,7 +151,7 @@ dd{font-weight:550;margin:4px 0 0}
  .item:not(.boot){display:block}.item strong{display:block}
  .boot{grid-column:1/-1}.engine{width:100%;order:3}
  .head .group{margin-right:auto}.dial{width:60px;height:60px}
- .control-name{font-size:11px}.module{font-size:10px;padding:7px 3px}
+ .control-name{font-size:11px}.chain .module{font-size:10px;padding:7px 3px}
  .panel-title{padding:10px}.workspace{grid-template-columns:minmax(0,1fr) 106px}
  .meter-inner{min-height:150px}.bar{min-height:110px}
  .readonly{font-size:11px;gap:4px}.az nav{gap:10px 7px}
@@ -536,6 +537,65 @@ let enableOnSnapshot = true, refreshAfterPoll = false;
 let generation = 0, sending = false, nextSend = 0, lastConfirmed = false;
 const same = (a,b) => a.every((v,i)=>Math.abs(v-b[i]) <= Math.max(1e-6,Math.abs(v)*1e-6));
 const ready = () => csrf && armed && online && current && !blocked && !document.hidden && !storing;
+// Match the VST3 editor's module groups. Only Limiter and Restore have
+// dedicated switches. The other four use the V1 neutral values in port units.
+const chain = [
+  {name:'INPUT', ids:[2]},
+  {name:'TONE', ids:[6,7,8,9,15,16,23]},
+  {name:'SPACE', ids:[0,1,4,10]},
+  {name:'DYNAMICS', ids:[11,21,22,24,27,28,34]},
+  {name:'LIMITER', toggle:12},
+  {name:'RESTORE', toggle:29}
+];
+// Keep backups local to this editor. A new edit copies the map, so an
+// acknowledgement can only commit the backups sent with its own frame.
+let muted = new Map(), initialModules = muted, confirmedModules = null;
+function rememberModules(frame, backups){
+  confirmedModules = {session:frame.session, revision:frame.revision, backups};
+}
+function atStart(){
+  return same(initial,current.values) && muted.size===initialModules.size &&
+    [...muted].every(([group,values])=>initialModules.has(group) && same(values,initialModules.get(group)));
+}
+function restoreGroup(frame, backups, group){
+  const saved = backups.get(group);
+  group.ids.forEach((id,i)=>frame[id]=saved[i]);
+  backups.delete(group);
+}
+function toggleModule(group){
+  if(!ready()) return;
+  const frame = [...(draft || current.values)];
+  if(frame[5]) return;
+  if(!group.ids) return edit(group.toggle,1-frame[group.toggle]);
+  const backups = new Map(muted);
+  if(backups.has(group)) restoreGroup(frame,backups,group);
+  else {
+    backups.set(group,group.ids.map(id=>frame[id]));
+    for(const id of group.ids) frame[id]=model.factory.Neutral[id];
+  }
+  requestChange(frame,backups);
+}
+for(const group of chain){
+  if(group.name!=='INPUT' && group.name!=='RESTORE') $('#modules').append(el('span','›','arrow'));
+  group.button=el('button',group.name,'module');
+  group.button.type='button';
+  group.button.onclick=()=>toggleModule(group);
+  $('#modules').append(group.button);
+}
+function updateModules(){
+  const frame=draft || current?.values;
+  $('#modules').hidden=!frame;
+  if(!frame) return;
+  for(const group of chain){
+    const active=group.ids ? !muted.has(group) : !!frame[group.toggle];
+    const button=group.button;
+    button.disabled=!ready() || !!frame[5];
+    button.classList.toggle('inactive',!active || !!frame[5]);
+    button.setAttribute('aria-pressed',String(active));
+    button.title=frame[5] ? T('Bypass global actif','Global bypass on') :
+      (active ? T('Désactiver ','Disable ') : T('Réactiver ','Enable '))+group.name;
+  }
+}
 const pos = (i,v) => i===1 && v ? v-79 : v;
 const maxPos = i => i===1 ? 81 : ports[i][2];
 function step(i){
@@ -543,6 +603,7 @@ function step(i){
 }
 function resetDirect(reason=''){
   generation++;
+  muted = confirmedModules?.backups ?? new Map();
   drag = initial = draft = null;
   armed = lastConfirmed = false;
   notice = reason;
@@ -551,8 +612,10 @@ function enableDirect(){
   armed=true;
   notice='';
   initial=[...current.values];
+  initialModules=muted;
 }
 function statusLine(){
+  updateModules();
   libraryStatus();
 
   $('#liveBar').hidden = !csrf || blocked;
@@ -563,7 +626,7 @@ function statusLine(){
   press($('#arm'),armed);
   $('#arm').textContent = armed ? T('Verrouiller','Lock controls') : T('Déverrouiller','Unlock controls');
   $('#arm').disabled = !online || blocked || storing || (!armed && sending);
-  $('#restoreLive').disabled = !ready() || sending || !!draft || same(initial,current.values);
+  $('#restoreLive').disabled = !ready() || sending || !!draft || atStart();
   $('#liveBypass').disabled = !ready();
   press($('#liveBypass'),!!(draft || current?.values)?.[5]);
   const warn = {
@@ -585,12 +648,14 @@ function statusLine(){
     ? T('Glisser ou utiliser les flèches · Double-clic pour rétablir la valeur de départ','Drag or use arrows · Double-click to restore the initial value')
     : T('Déverrouillez les commandes pour régler les cadrans.','Unlock controls to adjust the dials.');
 }
-function requestChange(frame){
+function requestChange(frame,backups=new Map()){
   if (!ready()) return;
   if (Date.now()-lastSeen > 2200 && !sending) {
     resetDirect('offline'); render(); poll(); return;
   }
+  muted=backups;
   draft = !sending && same(frame,current.values) ? null : frame;
+  if(!draft) rememberModules(current,muted);
   if(draft) lastConfirmed=false;
   refreshDials();
   statusLine();
@@ -600,9 +665,12 @@ function edit(i,raw){
   if(!ready()) return;
   const frame = [...(draft || current.values)];
   const p = Math.min(maxPos(i),Math.max(ports[i][1], Math.round(raw/step(i))*step(i)));
-  frame[i] = i===1 && p ? p+79 : Number(p.toFixed(3));
-  if (draft && frame[i]===draft[i]) return;
-  requestChange(frame);
+  const value = i===1 && p ? p+79 : Number(p.toFixed(3));
+  if (frame[i]===value) return;
+  const backups = new Map(muted);
+  for(const group of backups.keys()) if(group.ids.includes(i)) restoreGroup(frame,backups,group);
+  frame[i]=value;
+  requestChange(frame,backups);
 }
 function refreshDials(){
   if(!current) return;
@@ -686,7 +754,7 @@ $('#arm').onclick=()=>{
   }
   render();
 };
-$('#restoreLive').onclick=()=>{if(ready() && !draft && !sending) requestChange([...initial])};
+$('#restoreLive').onclick=()=>{if(ready() && !draft && !sending) requestChange([...initial],initialModules)};
 $('#liveBypass').onclick=()=>{if(ready()) edit(5,1-(draft || current.values)[5])};
 
 // The portable V1 file, the station bank, the live frame and startup are separate.
@@ -994,17 +1062,11 @@ function render(keepDials=false) {
   }
   showProfile();
   $('#inspect').disabled = !current;
-  $('#modules').replaceChildren();
   $('#bypass').textContent = 'Bypass · ' + (current ? display(5,values()[5]) : '—');
   for(const id of ['smart','expert']) $('#'+id).disabled = !current;
   if (current) {
     if (keepDials) refreshDials(); else controls();
     table();
-    for(const [i,title] of ['INPUT','TONE','SPACE','DYNAMICS','LIMITER','RESTORE'].entries()){
-      if(i && i!==5) $('#modules').append(el('span','›','arrow'));
-      const active = !values()[5] && (i===4 ? values()[12] : i===5 ? values()[29] : true);
-      $('#modules').append(el('span',title,'module'+(active?'':' inactive')));
-    }
   } else {
     $('#details').close();
     $('#rows').replaceChildren();
@@ -1062,6 +1124,7 @@ async function poll(){
   polling = true;
   const epoch=generation;
   const change = ready() && draft ? {session:current.session, revision:current.revision, values:draft} : null;
+  const sentModules = muted;
   const config = change
     ? {method:'POST',headers:{'X-Deep-CSRF':csrf,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(change)}
     : {headers:{'X-Deep-View':'1',Accept:'application/json'}};
@@ -1093,6 +1156,7 @@ async function poll(){
     const data = await response.json();
     if (epoch!==generation || document.hidden || blocked) return;
     if(!change && data.status==='disabled'){
+      confirmedModules=null;
       resetDirect();
       enableOnSnapshot=true;
       current=data.stored?.length===35 && data.stored.every(Number.isFinite) ? {values:data.stored} : null;
@@ -1113,12 +1177,17 @@ async function poll(){
       lastSeen=Date.now();
       takeMeters(data);
       if (same(draft,data.values)) draft=null;
+      rememberModules(data,draft ? sentModules : muted);
       lastConfirmed=true;
       sending=false;
       render(true);
       return;
     }
     const newSession = current?.session !== data.session;
+    if(confirmedModules && (confirmedModules.session!==data.session || confirmedModules.revision!==data.revision)){
+      confirmedModules=null;
+      muted=new Map();
+    }
     const keepDials = armed;
     if (armed && (newSession || current.revision !== data.revision)) resetDirect('conflict');
     const update = !online || newSession || current.revision !== data.revision || current.startup !== data.startup;
@@ -1164,6 +1233,7 @@ document.addEventListener('rdu-output-changed',()=>{
   if(blocked) return;
   // Invalidate any snapshot requested before the switch. Never send a frame
   // or wait for the slow polling interval of an inactive editor.
+  confirmedModules=null;
   clearReadings();
   enableOnSnapshot=true;
   if(polling) refreshAfterPoll=true;
