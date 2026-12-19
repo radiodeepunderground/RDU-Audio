@@ -4,13 +4,19 @@
 
 ## Révision privée UI 3 · synchronisation
 
-Le test de calage simule deux retards successifs de 1,56 et 4,12 s, une entrée uniforme et des motifs périodiques. Il vérifie la sélection de vraies mesures et l’invalidation à la coupure ou au changement de session. Le test navigateur contrôle la sortie gauche et droite par rapport aux crêtes décodées, l’affichage des GR, le flux unique et le retour DSP.
+Le [test de calage](tests/sync.cjs) simule deux retards successifs de 1,56 et 4,12 s, une entrée uniforme et des motifs périodiques. Il vérifie la sélection de vraies mesures et l’invalidation à la coupure ou au changement de session. Le [test navigateur](tests/ui.cjs) contrôle la sortie gauche et droite par rapport aux crêtes décodées, l’affichage des GR, le flux unique et le retour DSP.
 
 Le retard est estimé sur une plage de 0 à 8 s, par pas de 40 ms. La précision des GR reste limitée par la cadence des rapports moteur, environ un toutes les 350 ms plus le temps de requête sur Deep, 400 ms sur Sillon. Sur une horloge synthétique à 400 ms, erreur maximale de 200 ms après calage. L’affichage ne mesure pas le délai acoustique des périphériques.
 
+## Distribution GitHub · installer.3
+
+La version privée réunit les sources de la console UI 3, le lanceur guidé et les deux moteurs. Le script à la racine utilise les sources du dépôt. Le script autonome de `dist/` vérifie puis extrait temporairement ces mêmes sources. Les fichiers de distribution sont exclus de la reconstruction du ZIP.
+
+Les huit tests de l’assistant simulent Docker. Les 53 commandes sont testées sur le banc local avec signaux synthétiques. Le cycle complet sur une copie Linux avec cette distribution reste à confirmer. Aucune installation sur une station publique n’est prévue.
+
 ## Lanceur guidé · installer.2
 
-Le test de l’assistant couvre la détection et le choix de la cible, les ports publics, les hôtes invalides, le refus des confirmations automatiques, l’annulation, l’installation, la réexécution et le retour. Les opérations Docker et la station sont simulées. Les captures des deux panneaux utilisent Chrome sur le banc PHP et C++ local, avec un retour MP3 de bruit synthétique indépendant du signal de test du moteur.
+Le [test de l’assistant](tests/installer.py) couvre la détection et le choix de la cible, les ports publics, les hôtes invalides, le refus des confirmations automatiques, l’annulation, l’installation, la réexécution et le retour. Les opérations Docker et la station sont simulées. Les captures des deux panneaux utilisent Chrome sur le banc PHP et C++ local, avec un retour MP3 de bruit synthétique indépendant du signal de test du moteur.
 
 Une version antérieure de l’installateur (installer.1) a passé un cycle installation, réexécution, retrait et réinstallation sur une copie privée AzuraCast 0.24.1 sous Linux x86-64. Le nouveau fichier autonome et son dialogue restent à tester de bout en bout sur une copie Linux dédiée avant diffusion.
 
@@ -18,57 +24,57 @@ Une version antérieure de l’installateur (installer.1) a passé un cycle inst
 
 Le bandeau affiche le monogramme RDU. Sur les écrans de plus de 1 040 pixels, il porte aussi le nom RESONANCE DYNAMICS UNIT. Le nom complet reste accessible dans le titre du bandeau et apparaît sur la façade de Sillon 89. Le module LADSPA conserve son identifiant et son libellé `rdubeta`. Seul le champ fabricant change dans le descripteur.
 
-Contrôles locaux sur Mac avec Chrome et le banc PHP. Le test de chargement vérifie le fabricant et l’identifiant. Le test navigateur vérifie le logo sur cinq largeurs, les 17 commandes et le bypass de Sillon, les 35 commandes de Deep et le retour sans traitement. La version UI 2 reste à vérifier sur AzuraCast sous Linux.
+Contrôles locaux sur Mac avec Chrome et le banc PHP. Le [test de chargement](tests/abi.cpp) vérifie le fabricant et l’identifiant. Le [test navigateur](tests/ui.cjs) vérifie le logo sur cinq largeurs, les 17 commandes et le bypass de Sillon, les 35 commandes de Deep et le retour sans traitement. La version UI 2 reste à vérifier sur AzuraCast sous Linux.
 
 ## Révision privée UI 1 · affichage
 
-Le test navigateur utilise deux bruits synthétiques indépendants, encodés en MP3 en mémoire. Il contrôle l’arrivée de trames locales distinctes (96 bandes et grille 41 × 41), la corrélation, la connexion unique, le mode VU seuls, le retour aux mesures DSP et les commandes des deux traitements.
+Le [test navigateur](tests/ui.cjs) utilise deux bruits synthétiques indépendants, encodés en MP3 en mémoire. Il contrôle l’arrivée de trames locales distinctes (96 bandes et grille 41 × 41), la corrélation, la connexion unique, le mode VU seuls, le retour aux mesures DSP et les commandes des deux traitements.
 
 Sur le banc Chrome local à 60 Hz, en mode VU seuls, environ 60 dessins/s sur chaque graphique Deep et le lecteur, environ 56 sur les barres Sillon. Ces dernières sont animées entre les relevés. Les mesures dépendent de la machine, de la fenêtre et des préférences d’animation. Elles ne mesurent ni le retard acoustique ni la fréquence des relevés moteur. Les intervalles réseau restent inchangés.
 
 ## Révision privée DSP 2 · Sillon 89
 
-Le limiteur combine deux interpolations à 4× et 8× (32 et 128 coefficients). Les deux moteurs partagent le calcul des coefficients dans peak_fir.hpp. Deux fenêtres successives gardent la trace des crêtes encore en transit. La réduction peut se relâcher quand une crête très forte est suivie d’une surcharge moindre. Même délai, même commande de plafond, mêmes mémoires.
+Le [limiteur](sillon/peak.hpp) combine deux interpolations à 4× et 8× (32 et 128 coefficients). Les deux moteurs partagent le calcul des coefficients dans [peak_fir.hpp](dsp_core/peak_fir.hpp). Deux fenêtres successives gardent la trace des crêtes encore en transit. La réduction peut se relâcher quand une crête très forte est suivie d’une surcharge moindre. Même délai, même commande de plafond, mêmes mémoires.
 
-- Tests de niveau sur plateaux à 44,1, 48, 96 et 192 kHz. Les quatre indicateurs sont comparés aux gains prédits puis au signal mesuré. Contrôle du relâchement après surcharge et du bypass.
-- Crêtes sur signaux synthétiques avec deux mesures FFmpeg aux plafonds −2, −4 et −6 dBTP. Banc complémentaire à 44,1 et 48 kHz, plafond −2 dBTP, 300 rendus pleine bande avec gain −6 dB, réglage usine et limiteur seul. Aucun dépassement observé. Ces essais ne couvrent pas tous les signaux, les changements rapides, ni les codecs.
-- API et panneau avec douze crêtes de niveau et quatre réductions distinctes. Les anciennes réponses restent lisibles. Un ancien moteur ne fournit aucune valeur GR.
+- [Tests de niveau](tests/effects.cpp) sur plateaux à 44,1, 48, 96 et 192 kHz. Les quatre indicateurs sont comparés aux gains prédits puis au signal mesuré. Contrôle du relâchement après surcharge et du bypass.
+- [Crêtes](tests/peaks.py) sur signaux synthétiques avec deux mesures FFmpeg aux plafonds −2, −4 et −6 dBTP. Banc complémentaire à 44,1 et 48 kHz, plafond −2 dBTP, 300 rendus pleine bande avec gain −6 dB, réglage usine et limiteur seul. Aucun dépassement observé. Ces essais ne couvrent pas tous les signaux, les changements rapides, ni les codecs.
+- [API](tests/api.cjs) et [panneau](tests/ui.cjs) avec douze crêtes de niveau et quatre réductions distinctes. Les anciennes réponses restent lisibles. Un ancien moteur ne fournit aucune valeur GR.
 
 ## Révision privée DSP 1
 
 Les résultats historiques ci-dessous portent sur la bêta 1. La révision DSP 1 conserve les délais et le format des 35 paramètres Deep. Elle complète la suite de tests avec les contrôles suivants.
 
-- Réduction de gain et lecture des mesures avec compression seule, limitation seule et compatibilité des anciennes trames.
-- Crêtes sur bruit déterministe stéréo lié, analysé sur le canal fort à 44,1 et 48 kHz, anticipation 0, 3 et 10 ms. Pour −2,7 dBTP demandés, les six mesures locales restent au plus à −3,1 dBTP avec FFmpeg EBU et à −3,141 dBTP avec SWR 8×. Le test porte sur le PCM du limiteur établi. Il ne garantit pas les transitions, le bypass ou les codecs.
-- Restore sur crêtes écrêtées, signal propre, blocs et mélange à 50 %. L’erreur RMS par rapport au signal synthétique avant écrêtage baisse de 8,82 à 9,63 dB entre 44,1 et 192 kHz sur ce test.
+- [Réduction de gain](tests/web_meters.cpp) et [lecture des mesures](tests/reader-test.php) avec compression seule, limitation seule et compatibilité des anciennes trames.
+- [Crêtes](tests/peaks.py) sur bruit déterministe stéréo lié, analysé sur le canal fort à 44,1 et 48 kHz, anticipation 0, 3 et 10 ms. Pour −2,7 dBTP demandés, les six mesures locales restent au plus à −3,1 dBTP avec FFmpeg EBU et à −3,141 dBTP avec SWR 8×. Le test porte sur le PCM du limiteur établi. Il ne garantit pas les transitions, le bypass ou les codecs.
+- [Restore](tests/restore.cpp) sur crêtes écrêtées, signal propre, blocs et mélange à 50 %. L’erreur RMS par rapport au signal synthétique avant écrêtage baisse de 8,82 à 9,63 dB entre 44,1 et 192 kHz sur ce test.
 
 ## Du réglage au signal
 
 | Contrôle | Résultat et portée |
 | --- | --- |
-| Effet du DSP | 53 commandes sur 53 changent le signal avec un stimulus adapté. Chaque essai compare des signaux déterministes, seuil de différence de 10⁻⁷. |
-| Interface | 17 réglages Sillon et bypass, 35 commandes Deep avec bypass. Le navigateur envoie chaque commande à PHP. Le moteur C++ confirme les révisions. La session AzuraCast est simulée dans cette partie. |
-| Sessions | Refus des versions périmées, noms dupliqués, bornes invalides, prévisualisation, mémoire de démarrage, deux relances et retour direct. |
-| Transport | Sous Linux, socket Unix de type SOCK_SEQPACKET. Sur Mac, entrée et sortie standard pour le même interpréteur de commandes. |
-| Rendu du menu | Entrée unique, navigation interne, plein écran natif, repli dans la fenêtre, Échap et retour à la station. |
-| Sortie et délai | Chargement dynamique, chemin direct à 44,1, 48, 96 et 192 kHz, en place. Délai de 501 échantillons à 44,1 kHz et 540 à 48 kHz. |
-| Matrice numérique | 44,1, 48, 88,2, 96 et 192 kHz. Impulsion, NaN, infini, gauche et droite, bypass et tailles de 1, 7, 64, 127, 512, 1 024 et 4 096 échantillons. |
-| Charge | 30 secondes synthétiques par fréquence, alternance de blocs 127 et 1 024. 487 demandes de changement sur quatre fréquences. Contrôle des allocations via l’opérateur new dans le rappel. |
-| Sanitizers | AddressSanitizer et UndefinedBehaviorSanitizer sur la matrice numérique et les essais d’effet. |
-| Affichage | 1 920, 1 280, 1 024, 768 et 390 px, FR/EN, persistance du panneau au retour du plein écran. Retour MP3 simulé en bruit, vumètres et fin de session. |
+| [Effet du DSP](tests/effects.cpp) | 53 commandes sur 53 changent le signal avec un stimulus adapté. Chaque essai compare des signaux déterministes, seuil de différence de 10⁻⁷. |
+| [Interface](tests/ui.cjs) | 17 réglages Sillon et bypass, 35 commandes Deep avec bypass. Le navigateur envoie chaque commande à PHP. Le moteur C++ confirme les révisions. La session AzuraCast est simulée dans cette partie. |
+| [Sessions](tests/api.cjs) | Refus des versions périmées, noms dupliqués, bornes invalides, prévisualisation, mémoire de démarrage, deux relances et retour direct. |
+| [Transport](tests/driver.php) | Sous Linux, socket Unix de type SOCK_SEQPACKET. Sur Mac, entrée et sortie standard pour le même interpréteur de commandes. |
+| [Rendu du menu](tests/menu-test.cjs) | Entrée unique, navigation interne, plein écran natif, repli dans la fenêtre, Échap et retour à la station. |
+| [Sortie et délai](tests/abi.cpp) | Chargement dynamique, chemin direct à 44,1, 48, 96 et 192 kHz, en place. Délai de 501 échantillons à 44,1 kHz et 540 à 48 kHz. |
+| [Matrice numérique](tests/effects.cpp) | 44,1, 48, 88,2, 96 et 192 kHz. Impulsion, NaN, infini, gauche et droite, bypass et tailles de 1, 7, 64, 127, 512, 1 024 et 4 096 échantillons. |
+| [Charge](tests/rt.cpp) | 30 secondes synthétiques par fréquence, alternance de blocs 127 et 1 024. 487 demandes de changement sur quatre fréquences. Contrôle des allocations via l’opérateur new dans le rappel. |
+| [Sanitizers](tools/sanitize.sh) | AddressSanitizer et UndefinedBehaviorSanitizer sur la matrice numérique et les essais d’effet. |
+| [Affichage](tests/ui.cjs) | 1 920, 1 280, 1 024, 768 et 390 px, FR/EN, persistance du panneau au retour du plein écran. Retour MP3 simulé en bruit, vumètres et fin de session. |
 
 La cible LUFS nécessite le gain automatique et une marge disponible. Les premiers niveaux testés saturaient la commande ou ne sollicitaient aucune correction. Un bruit à amplitude intermédiaire donne une différence maximale de 0,02297 entre deux consignes. La désactivation du gain automatique relâche progressivement la correction. La protection de sortie Sillon est imposée, son interrupteur reste verrouillé. La commande de bypass aligne le signal direct en délai.
 
 ## Intégration Linux ARM64
 
-La machine virtuelle Ubuntu 24.04 ARM64 dispose de quatre processeurs virtuels et de 4 Gio. Le conteneur AzuraCast utilise le réseau `none`. La station éphémère emploie une source silencieuse et deux encodeurs MP3. Les commandes de la sonde passent par un vrai serveur HTTPS de boucle locale. Elles ne nécessitent aucune donnée personnelle.
+La machine virtuelle Ubuntu 24.04 ARM64 dispose de quatre processeurs virtuels et de 4 Gio. Le conteneur AzuraCast utilise le réseau `none`. La [station éphémère](tests/azuracast/fixture.php) emploie une source silencieuse et deux encodeurs MP3. Les commandes de la [sonde](tests/azuracast/probe.py) passent par un vrai serveur HTTPS de boucle locale. Elles ne nécessitent aucune donnée personnelle.
 
 | Étape | Observation |
 | --- | --- |
 | AzuraCast 0.24.1, Liquidsoap 2.4.6 | Module LADSPA détecté, présent une fois dans le graphe. 53 commandes confirmées. Chemin direct → Sillon 89 → Deep Diastema → direct. |
 | Recréation du conteneur | Deux montages en lecture seule et empreintes des deux fichiers de démarrage conservés. Cycle complet rejoué. |
 | Migration vers la révision 9c93f17, Liquidsoap 2.4.7 | Migration terminée avec code 0, deux empreintes identiques, cycle HTTPS complet rejoué. |
-| Recompilation du kit à partir de l’index | Nouvel essai par le lanceur de laboratoire sur 0.24.1 avec masque initial 077. Vérification du démarrage, des commandes et des sorties. |
+| Recompilation du kit à partir de l’index | Nouvel essai par [le lanceur de laboratoire](tools/lab.sh) sur 0.24.1 avec masque initial 077. Vérification du démarrage, des commandes et des sorties. |
 
 Pour chaque cycle, les identifiants des processus AutoDJ et Icecast sont restés identiques pendant les changements de traitement. La sonde a lu 512 octets par sortie avant et après. Les accès anonyme et lecteur, la requête sans jeton valide et le cadre provenant de la mauvaise page ont été refusés. Les contrôles de menu sur un navigateur utilisent un gabarit local. La sonde vérifie la présence de l’extension sur la vraie page du propriétaire.
 
@@ -83,4 +89,4 @@ Sur une exécution Linux ARM64 de la boucle synthétique, les facteurs de vitess
 - Écouter à niveau égal des titres autorisés, tester le mono et mesurer les crêtes après les codecs utilisés. La source silencieuse valide le routage et les réponses du moteur. Les tests de signal sont réalisés séparément.
 - Vérifier le retour MP3 choisi et l’intégration graphique sur la version de destination. Tester de nouveau après toute mise à jour des routes ou du menu.
 
-[Retour au guide](GUIDE.md)
+[Retour au guide](README.md)

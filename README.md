@@ -24,17 +24,31 @@ Built for web radio stations playing deep house and electronic music, RDU Audio 
 
 You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
 
-This repository contains the documentation and screenshots. The beta installer is distributed separately. Once you have the verified installer, run this command in its directory on the Docker host.
+### Install from GitHub
+
+On the Linux Docker host, use a GitHub account with read access to this private repository. Start in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
 ```bash
+git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
+cd RDU-Audio &&
 bash rdu.sh install
 ```
+
+Already have the sources? Run `bash rdu.sh install` from the extracted folder. To run the checks alone, use `bash rdu.sh check`.
+
+**Without Git on the server**, sign in to GitHub and download [rdu.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh) and [rdu.sh.sha256](https://github.com/radiodeepunderground/RDU-Audio/blob/main/dist/rdu.sh.sha256) using **Download raw file**. Transfer both files to the same empty directory on the test host and run the following command there.
+
+```bash
+sha256sum -c rdu.sh.sha256 && bash rdu.sh install
+```
+
+### First run
 
 1. Select the original AzuraCast web container if several are listed. The assistant checks the station before it asks for the private HTTPS address.
 2. Check the station name and host. Press Enter to cancel or type the container name to confirm the interruption.
 3. The installer builds locally, stops the original, verifies a cold backup and starts a separate service on the same volumes. **Keep the original stopped** while RDU is installed. Keep the hidden backup directory in place and private.
 
-Use `bash rdu.sh check` to check the station without installing. To return to the original service, select **No processing**, confirm the switch and run `bash rdu.sh rollback`. Choose the original container again. Presets and backups are retained.
+To return to the original service, select **No processing**, confirm the switch and run `bash rdu.sh rollback`. Choose the original container again. Presets and backups are retained.
 
 ## Inside AzuraCast
 

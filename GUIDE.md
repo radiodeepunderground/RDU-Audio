@@ -1,16 +1,26 @@
-# RDU Audio · 0.1.0-beta.1-installer.2
+# RDU Audio · 0.1.0-beta.1-installer.3
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
 ## Installation guidée
 
-Ce dépôt regroupe la présentation et la documentation. Les instructions ci-dessous supposent que vous avez reçu séparément le lanceur ou les sources de la bêta.
+Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Le compte GitHub doit avoir accès au dépôt privé. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
-Réserver cette bêta à une copie privée et isolée. Depuis le dossier des sources extraites, ou avec le fichier autonome et son empreinte vérifiée, ouvrir un terminal interactif sur la machine Linux qui héberge Docker.
+**Avec Git**, depuis le répertoire où créer une nouvelle copie du projet, lancer le bloc suivant.
 
 ```bash
+git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
+cd RDU-Audio &&
 bash rdu.sh install
 ```
+
+**Sans Git sur le serveur**, se connecter à GitHub depuis un ordinateur autorisé. Dans [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist), télécharger les deux fichiers avec **Download raw file** et les transférer dans un même dossier vide de la machine Linux. Depuis ce dossier, lancer la commande suivante.
+
+```bash
+sha256sum -c rdu.sh.sha256 && bash rdu.sh install
+```
+
+Avec **Code → Download ZIP**, extraire toute l’archive et utiliser `bash rdu.sh install` à sa racine. Le lanceur de la racine utilise les sources voisines. Celui de `dist/` les embarque. Conserver le même dossier pour le contrôle et le retour arrière. Une réexécution vérifie une installation existante sans la mettre à jour.
 
 Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêtés. Si plusieurs apparaissent, choisir le numéro de la copie de test. Vérifier la station détectée, saisir l’adresse HTTPS privée sans chemin et recopier le nom exact du conteneur pour autoriser la coupure. Entrée seule à la confirmation annule l’opération. Le script affiche le lien de la régie après installation. Garder le conteneur initial arrêté, ainsi que le dossier de sauvegarde privé en place.
 
@@ -142,8 +152,8 @@ bash tools/verify.sh
 bash tools/sanitize.sh
 ```
 
-The engine-only command is `bash tools/verify.sh --engine-only`. The workflow runs tests only. Packaging uses the Git index. Review it, stage only intended sources, then run `python3 tools/pack.py`. The packer also writes the standalone Bash installer and checksums to `build/`. Do not distribute kit bindings, generated credentials, databases, station archives or compiled SDK files.
+The engine-only command is `bash tools/verify.sh --engine-only`. Packaging uses the Git index. Review it, stage only intended sources, then run `python3 tools/pack.py`. The packer also writes the standalone Bash installer and checksums to `build/`. Compare or replace both files in `dist/` together after rebuilding. They are excluded from the embedded archive. Do not distribute kit bindings, generated credentials, databases, station archives or compiled SDK files.
 
 ## Licensing and status
 
-Deep Diastema sources bearing the GPL-3.0-only identifier retain their GPL version 3 license. This is a private review candidate. Confirm the distribution terms for Sillon 89, the console and the combined work before publishing. No additional license grant is made here. AzuraCast, Liquidsoap, the LADSPA SDK and the Steinberg SDK are not bundled.
+Deep Diastema sources bearing the GPL-3.0-only identifier retain their [GPL version 3 license](LICENSE-DEEP). This is a private review candidate. Confirm the distribution terms for Sillon 89, the console and the combined work before publishing. No additional license grant is made here. AzuraCast, Liquidsoap, the LADSPA SDK and the Steinberg SDK are not bundled.

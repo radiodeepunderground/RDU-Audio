@@ -1,0 +1,11 @@
+{
+  "name": "rdu-audio-beta-tests",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "scripts": {
+    "test": "bash tools/verify.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
