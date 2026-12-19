@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.3
+# RDU Audio · 0.1.0-beta.1-installer.4
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
@@ -44,15 +44,19 @@ Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reç
 
 En français, ouvrir **Diffusion → Traitement audio RDU**. La première sortie est **Sans traitement**. Choisir une façade pour la consulter, puis **Activer** et confirmer pour changer le son. Les cadrans de Sillon 89 et de Deep Diastema sont directement utilisables dès que le moteur confirme le traitement en sortie. Dans Deep, **Verrouiller** protège les réglages et **Déverrouiller** permet de les reprendre. Mémoriser les réglages à conserver avant de changer de traitement. **Plein écran** conserve la sélection. Échap rétablit la navigation.
 
-## Affichage en direct · UI 3
+## Affichage en direct · UI 4
 
 Avec **Lecture** ou **VU seuls**, les barres **Sortie MP3** de Deep et de Sillon utilisent les crêtes gauche et droite du flux décodé avant le réglage de volume. Le spectre, l’image stéréo et la corrélation de Deep suivent ce même retour. Le vumètre du lecteur conserve son intégration progressive et son maintien des crêtes. Il est donc normal que les barres ne montent pas de façon identique.
 
-Les GR, les niveaux internes de Sillon et les LUFS momentanés et court terme proviennent du moteur. Le navigateur choisit le relevé le plus proche du passage écouté. **GR ~2.80 s estimé** indique le calage initial. Après environ 15 à 20 secondes de signal contrasté, **GR ≈… s mesuré** indique un rapprochement stable. Un signal trop régulier peut laisser le délai estimé. Un tiret indique un relevé indisponible, notamment au démarrage ou après une coupure. Aucune valeur de GR n’est déduite du niveau du MP3.
+Les GR, les niveaux internes de Sillon et les LUFS momentanés et court terme proviennent du moteur. Le navigateur choisit le relevé le plus proche du passage écouté. **GR ~2.80 s estimé** indique le calage initial. Sur un passage contrasté, compter environ 20 à 30 secondes pour Sillon. Sur un rythme répétitif, la première mesure peut prendre plus d’une minute.
+
+- **Mesuré** indique que plusieurs comparaisons concordent. Sillon vérifie deux portions distinctes du signal avant un grand changement de délai.
+- **Conservé** indique que Sillon garde la dernière valeur fiable faute de confirmation récente. Les réductions de gain continuent d’évoluer. Le lecteur reprend automatiquement les mesures dès que le signal le permet.
+- Un tiret indique un relevé indisponible, notamment au démarrage ou après une coupure. Aucune valeur de GR n’est déduite du niveau du MP3.
 
 Les voyants PCM et TP, le maximum dBTP et le niveau intégré restent des indications directes du moteur avant encodage. À l’arrêt du lecteur, les autres mesures reviennent aussi en direct DSP. Les graphiques sont calculés localement, sans seconde connexion, sans enregistrement sonore et sans modification du signal.
 
-**Player sync.** Output meters follow the decoded MP3 before volume control. Gain reduction, Sillon stage levels and Deep momentary and short-term loudness use actual DSP reports selected by a delay estimator. The delay is marked estimated until stable matches are available. Clip alerts, maximum true peak and integrated loudness stay live. Stopping the player restores live DSP metering.
+**Player sync.** Output meters follow the decoded MP3 before volume control. Gain reduction, Sillon stage levels and Deep momentary and short-term loudness use actual DSP reports selected by a delay estimator. The initial delay is marked estimated. Sillon checks large changes against two separate time windows. Held means the last confirmed delay is still in use during ambiguous passages. Clip alerts, maximum true peak and integrated loudness stay live. Stopping the player restores live DSP metering.
 
 ## Sillon 89 · DSP 2
 

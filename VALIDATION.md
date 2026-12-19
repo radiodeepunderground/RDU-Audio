@@ -2,15 +2,19 @@
 
 **Candidat privé pour tests.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
+## Révision privée UI 4 · calage de Sillon 89
+
+Le [test de calage](tests/sync.cjs) oppose un faux accord initial de 7,4 s à un délai réellement stable de 0,84 s. Il vérifie aussi le maintien du calage pendant une séquence répétitive, la poursuite des GR et la réinitialisation de session. Sillon conserve au maximum 30 s de mesures numériques. Une variation supérieure à 240 ms doit être confirmée sur deux portions disjointes de l’historique récent. Sans confirmation pendant 15 s, le dernier délai mesuré est signalé comme conservé. La cadence des rapports et les périphériques d’écoute limitent toujours la précision.
+
 ## Révision privée UI 3 · synchronisation
 
 Le [test de calage](tests/sync.cjs) simule deux retards successifs de 1,56 et 4,12 s, une entrée uniforme et des motifs périodiques. Il vérifie la sélection de vraies mesures et l’invalidation à la coupure ou au changement de session. Le [test navigateur](tests/ui.cjs) contrôle la sortie gauche et droite par rapport aux crêtes décodées, l’affichage des GR, le flux unique et le retour DSP.
 
 Le retard est estimé sur une plage de 0 à 8 s, par pas de 40 ms. La précision des GR reste limitée par la cadence des rapports moteur, environ un toutes les 350 ms plus le temps de requête sur Deep, 400 ms sur Sillon. Sur une horloge synthétique à 400 ms, erreur maximale de 200 ms après calage. L’affichage ne mesure pas le délai acoustique des périphériques.
 
-## Distribution GitHub · installer.3
+## Distribution GitHub · installer.4
 
-La version privée réunit les sources de la console UI 3, le lanceur guidé et les deux moteurs. Le script à la racine utilise les sources du dépôt. Le script autonome de `dist/` vérifie puis extrait temporairement ces mêmes sources. Les fichiers de distribution sont exclus de la reconstruction du ZIP.
+La version privée réunit les sources de la console UI 4, le lanceur guidé et les deux moteurs. Le script à la racine utilise les sources du dépôt. Le script autonome de `dist/` vérifie puis extrait temporairement ces mêmes sources. Les fichiers de distribution sont exclus de la reconstruction du ZIP.
 
 Les huit tests de l’assistant simulent Docker. Les 53 commandes sont testées sur le banc local avec signaux synthétiques. Le cycle complet sur une copie Linux avec cette distribution reste à confirmer. Aucune installation sur une station publique n’est prévue.
 

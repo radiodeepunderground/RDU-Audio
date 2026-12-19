@@ -62,7 +62,7 @@ Open **Broadcasting → RDU audio processing**. In French, choose **Diffusion �
 
 ![Sillon 89 with Contour, Panorama, Prism, Leveler, Modulation and output metering](sillon-89.png)
 
-**Sillon 89** follows the layout of an FM rack. Work down the panel from tone and stereo width to multiband dynamics and output level. Each gain reduction meter shows what its stage is doing.
+**Sillon 89** follows the layout of an FM rack. Work down the panel from tone and stereo width to multiband dynamics and output level. With playback or **Meters only** active, the output meters follow the decoded MP3. The four gain reduction meters use the processor’s own readings, aligned with the player. **Held** means Sillon is keeping the last reliable delay while the readings continue to update.
 
 Both screenshots use the local test console with synthetic signals. The MP3 monitor can lag behind the pre-encoder meters. See the [operator guide](GUIDE.md) for signal flow, manual installation, recovery and development.
 
