@@ -1,0 +1,57 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="rdu-dark.svg">
+    <img src="rdu-light.svg" alt="RDU · Resonance Dynamics Unit" width="370">
+  </picture>
+</p>
+
+<h1 align="center">RDU Audio for AzuraCast</h1>
+
+<p align="center">
+  <strong>Two broadcast processors. One AutoDJ output.</strong><br>
+  <a href="#installation">Installation</a> · <a href="#inside-azuracast">Inside AzuraCast</a> · <a href="GUIDE.md">Guide en français</a> · <a href="VALIDATION.md">Test results</a>
+</p>
+
+Built for web radio stations playing deep house and electronic music, RDU Audio puts **Deep Diastema** and **Sillon 89** in your [AzuraCast](https://azuracast.com/) dashboard. Inspect either panel while the other processor keeps running. The output changes only when you confirm a switch.
+
+![Deep Diastema in Smart mode with six controls, spectrum, stereo image and MP3 monitoring](deep-diastema.png)
+
+**Deep Diastema** gives you six main controls for warmth, clarity, width, depth, dynamics and output. Open **Expert** for individual settings, including bass centering, compression and peak limiting.
+
+## Installation
+
+**Private beta · Linux only.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
+
+You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
+
+This repository contains the documentation and screenshots. The beta installer is distributed separately. Once you have the verified installer, run this command in its directory on the Docker host.
+
+```bash
+bash rdu.sh install
+```
+
+1. Select the original AzuraCast web container if several are listed. The assistant checks the station before it asks for the private HTTPS address.
+2. Check the station name and host. Press Enter to cancel or type the container name to confirm the interruption.
+3. The installer builds locally, stops the original, verifies a cold backup and starts a separate service on the same volumes. **Keep the original stopped** while RDU is installed. Keep the hidden backup directory in place and private.
+
+Use `bash rdu.sh check` to check the station without installing. To return to the original service, select **No processing**, confirm the switch and run `bash rdu.sh rollback`. Choose the original container again. Presets and backups are retained.
+
+## Inside AzuraCast
+
+Open **Broadcasting → RDU audio processing**. In French, choose **Diffusion → Traitement audio RDU**.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Check the signal | On a fresh install, verify **No processing**. Use **Meters only** to inspect the decoded MP3 with playback muted. |
+| Try a processor | Select a panel, click **Activate** and confirm. Check **AutoDJ output** before adjusting live controls. |
+| Keep your sound | Use **Save for startup** before changing processors. Reinstalling can recall saved processing. |
+
+![Sillon 89 with Contour, Panorama, Prism, Leveler, Modulation and output metering](sillon-89.png)
+
+**Sillon 89** follows the layout of an FM rack. Work down the panel from tone and stereo width to multiband dynamics and output level. Each gain reduction meter shows what its stage is doing.
+
+Both screenshots use the local test console with synthetic signals. The MP3 monitor can lag behind the pre-encoder meters. See the [operator guide](GUIDE.md) for signal flow, manual installation, recovery and development.
+
+## Project status
+
+Independent extension for AzuraCast. The [validation report](VALIDATION.md) separates earlier Linux integration tests from this installer revision. Distribution terms for the combined project are under review. See [licensing and status](GUIDE.md#licensing-and-status).

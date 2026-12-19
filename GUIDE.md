@@ -1,0 +1,149 @@
+# RDU Audio · 0.1.0-beta.1-installer.2
+
+[Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
+
+## Installation guidée
+
+Ce dépôt regroupe la présentation et la documentation. Les instructions ci-dessous supposent que vous avez reçu séparément le lanceur ou les sources de la bêta.
+
+Réserver cette bêta à une copie privée et isolée. Depuis le dossier des sources extraites, ou avec le fichier autonome et son empreinte vérifiée, ouvrir un terminal interactif sur la machine Linux qui héberge Docker.
+
+```bash
+bash rdu.sh install
+```
+
+Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêtés. Si plusieurs apparaissent, choisir le numéro de la copie de test. Vérifier la station détectée, saisir l’adresse HTTPS privée sans chemin et recopier le nom exact du conteneur pour autoriser la coupure. Entrée seule à la confirmation annule l’opération. Le script affiche le lien de la régie après installation. Garder le conteneur initial arrêté, ainsi que le dossier de sauvegarde privé en place.
+
+- **Vérifier** avec `bash rdu.sh check`. Sans argument, le lanceur effectue ce même contrôle.
+- **Revenir en arrière** avec `bash rdu.sh rollback` après avoir sélectionné et confirmé **Sans traitement**. Choisir le même conteneur d’origine. La station de test sera interrompue.
+- **En cas de détection incomplète**, indiquer le nom exact du conteneur initial, par exemple `bash rdu.sh check MON_CONTENEUR`. Le nom fonctionne aussi pour les deux autres commandes. Ne jamais viser le service temporaire créé par RDU.
+
+Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reçue par un canal fiable avant exécution avec `sha256sum -c rdu.sh.sha256`. Le petit lanceur dans le ZIP nécessite les autres fichiers extraits. Aucun téléchargement de code par le lanceur.
+
+## Requirements
+
+- Existing private Linux test host with Bash, Python 3.10+, local Docker Compose v2, tar and sha256sum. Use a trusted writable Compose directory outside Git. Allow disk space for a full cold backup. Pause updates and concurrent edits.
+- One unprivileged service named `web`, restart disabled, named data volumes, network mode `none` or `bridge` with loopback-only ports. Use the original local AzuraCast image with g++, LADSPA headers, PHP, Python and Liquidsoap. Arrange private HTTPS access separately.
+- One running station (ID 1), one super administrator, public page and API disabled. Icecast, Liquidsoap, shared encoders and a default AutoDJ MP3 mount are required. No live DJ, pending restart, other processing, plugins or occupied pre-broadcast section.
+
+## Régie
+
+**RDU · RESONANCE DYNAMICS UNIT**
+
+**Sillon 89 and Deep Diastema in one AzuraCast station.** This source beta is for web radio operators testing a private copy of their station. The console lives under **Broadcasting → RDU audio processing** and supports English and French, keyboard controls, presets, metering and full screen.
+
+En français, ouvrir **Diffusion → Traitement audio RDU**. La première sortie est **Sans traitement**. Choisir une façade pour la consulter, puis **Activer** et confirmer pour changer le son. Les cadrans de Sillon 89 et de Deep Diastema sont directement utilisables dès que le moteur confirme le traitement en sortie. Dans Deep, **Verrouiller** protège les réglages et **Déverrouiller** permet de les reprendre. Mémoriser les réglages à conserver avant de changer de traitement. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+
+## Affichage en direct · UI 3
+
+Avec **Lecture** ou **VU seuls**, les barres **Sortie MP3** de Deep et de Sillon utilisent les crêtes gauche et droite du flux décodé avant le réglage de volume. Le spectre, l’image stéréo et la corrélation de Deep suivent ce même retour. Le vumètre du lecteur conserve son intégration progressive et son maintien des crêtes. Il est donc normal que les barres ne montent pas de façon identique.
+
+Les GR, les niveaux internes de Sillon et les LUFS momentanés et court terme proviennent du moteur. Le navigateur choisit le relevé le plus proche du passage écouté. **GR ~2.80 s estimé** indique le calage initial. Après environ 15 à 20 secondes de signal contrasté, **GR ≈… s mesuré** indique un rapprochement stable. Un signal trop régulier peut laisser le délai estimé. Un tiret indique un relevé indisponible, notamment au démarrage ou après une coupure. Aucune valeur de GR n’est déduite du niveau du MP3.
+
+Les voyants PCM et TP, le maximum dBTP et le niveau intégré restent des indications directes du moteur avant encodage. À l’arrêt du lecteur, les autres mesures reviennent aussi en direct DSP. Les graphiques sont calculés localement, sans seconde connexion, sans enregistrement sonore et sans modification du signal.
+
+**Player sync.** Output meters follow the decoded MP3 before volume control. Gain reduction, Sillon stage levels and Deep momentary and short-term loudness use actual DSP reports selected by a delay estimator. The delay is marked estimated until stable matches are available. Clip alerts, maximum true peak and integrated loudness stay live. Stopping the player restores live DSP metering.
+
+## Sillon 89 · DSP 2
+
+**GR** indique la réduction de gain en dB sous les vumètres gauche et droit. Dans **Prisme**, **Régie** et **Modulation**, la barre représente la plus forte atténuation nette appliquée à une bande sur le bloc mesuré. Les gains positifs ne sont pas comptés. Dans **Sortie**, elle suit uniquement le limiteur, indépendamment du gain manuel. La barre va de 0 à 12 dB et le chiffre reste lisible au-delà. Une valeur de 0,0 indique une atténuation nulle ou trop faible pour s’afficher au dixième. Un tiret indique un étage coupé, le bypass ou une mesure indisponible. Ne pas additionner ces quatre valeurs.
+
+Pour essayer, ouvrir Sillon 89, vérifier les réglages proposés et activer le bloc. **Impact** agit avec Densité, **Retour** avec Niveau et **Relief** avec Intensité. Les réglages mémorisés restent compatibles. Le plafond de −6 à −2 dBTP porte sur le PCM traité. Le bypass restitue le signal d’entrée après fondu et délai, sans limitation. Reprendre l’écoute à faible volume.
+
+**Gain reduction** shows the largest net cut across the bands of each active stage during the measured block. Output GR tracks the limiter alone. A dash means inactive or unavailable. The 12 dB bar is accompanied by a numeric value. Bypass skips peak protection.
+
+## Deep Diastema · DSP 1
+
+- **GR Comp dB** indique la plus forte réduction appliquée parmi les trois bandes après mélange parallèle. **GR Lim dB** indique la réduction du limiteur. Ce sont deux lectures instantanées en dB. Ne pas les additionner. Elles peuvent rester à zéro si le signal ne déclenche pas le traitement.
+- **Plafond** concerne les crêtes reconstruites du PCM avec le limiteur actif. La détection utilise deux filtres, dont un à 8×. À 0 ms, le moteur conserve une courte rampe de sécurité de quelques échantillons. Le délai fixe reste le même. Vérifier séparément le MP3 décodé.
+- **Restore** vise les courts sommets écrêtés. **De-Clip** règle la hauteur maximale reconstruite avec une transition progressive, jusqu’à 25 % de la hauteur du plateau à 100 %. **Mix** dose linéairement le signal restauré. L’un ou l’autre à zéro restitue le signal de cette étape. Les mémoires gardent leurs valeurs. Avec Restore actif à intensité intermédiaire, le rendu peut changer.
+
+## Installation détaillée et restauration
+
+Le lanceur utilise le même installateur que les commandes avancées ci-dessous. Le paramètre `--yes` de ces commandes confirme directement la coupure. Elle cible une **copie privée dédiée** déjà démarrée, sur Linux avec Python 3.10+, Docker Compose v2 local, tar et sha256sum. Utiliser un répertoire Compose fiable, accessible en écriture et hors Git. L’image AzuraCast locale doit contenir g++, les en-têtes LADSPA, PHP, Python et Liquidsoap. Aucun paquet système installé. Prévoir assez de disque pour une copie à froid de tous les volumes et une interruption de la station. Suspendre les modifications concurrentes et les mises à jour automatiques pendant le test.
+
+- Un projet Compose avec le seul service web, sans relance automatique, volumes de données nommés, réseau none ou bridge limité aux ports de boucle locale. Les projets publics, multi-services, avec proxy ou volumes personnalisés hors périmètre exigent une copie de test distincte.
+- Station 1 privée, page et API publiques désactivées, sans direct ni redémarrage en attente. Un super administrateur, Icecast, AutoDJ Liquidsoap, encodeurs partagés, MP3 par défaut, aucun autre traitement ou plugin et champ personnalisé avant diffusion libre.
+- Depuis le dossier extrait, relever le nom exact du conteneur web d’origine avec docker ps. Remplacer MON_CONTENEUR et studio.invalid ci-dessous. Le nom HTTPS doit déjà atteindre cette instance en privé. En réseau none, prévoir un accès par tunnel. Le programme ne publie aucun port et ne configure ni DNS ni certificat.
+
+```bash
+python3 tools/install.py check MON_CONTENEUR
+python3 tools/install.py install MON_CONTENEUR --host studio.invalid --yes
+```
+
+Le contrôle détecte la station, le compte et le MP3. L’installation compile dans un conteneur sans réseau, prépare un service Compose distinct, arrête l’original, vérifie la sauvegarde, démarre la copie sur les mêmes volumes et insère le traitement avant encodage. Le conteneur original reste arrêté. Ne jamais démarrer les deux à la fois. Ne pas lancer le Compose d’origine pendant cet essai. Ouvrir la station avec le compte détecté, puis **Diffusion → Traitement audio RDU**. À la première installation vérifier **Sans traitement**, écouter le retour de test, puis activer et mémoriser. Une réinstallation après retrait peut rappeler le dernier traitement mémorisé.
+
+Répéter la commande install avec le même nom d’origine vérifie le montage actif sans relance. Pour revenir à la station initiale, choisir Sans traitement et confirmer, puis lancer la commande suivante.
+
+```bash
+python3 tools/install.py rollback MON_CONTENEUR --yes
+```
+
+Le retour vérifie le graphe, retire la ligne, arrête la copie et redémarre le conteneur d’origine. Les réglages, conteneurs arrêtés et volumes restent présents. Après un incident, utiliser check et rollback sur ce même nom. En cas de divergence, interrompre les opérations, comparer les graphes et ne jamais écraser une modification concurrente. Le répertoire caché .rdu-audio-… du projet Compose contient les montages actifs, le descripteur résolu, des configurations confidentielles et volumes.tar.gz. Le conserver privé sur place, hors dépôt. Pour une restauration de secours vérifier SHA256SUMS dans la sauvegarde puis restaurer hors ligne dans de nouveaux volumes dédiés. Ne jamais extraire sur une station active.
+
+**English.** Use the two commands above on an isolated, single-service Compose lab only. Replace MON_CONTENEUR with the original web container name and studio.invalid with the actual private HTTPS host. The installer stops that container and runs a separate Compose service on its named volumes. Keep the hidden state directory private and in place. Never start the original concurrently. Use the original name for checks and rollback. Installation and rollback interrupt the test station. The manual procedure below is an alternative for experienced operators.
+
+## Try it in a disposable lab
+
+Use a separate Linux test machine with Docker, Bash, Python 3, a C++20 compiler and LADSPA development headers. The following test starts a new, networkless AzuraCast with silent audio. It creates temporary users and station data, tests the HTTPS controls, then stops the container. It leaves the stopped container and its volumes in the disposable lab. No existing instance is used. Use a user with Docker access. Keep the build directory private.
+
+```bash
+docker pull ghcr.io/azuracast/azuracast:0.24.1
+bash tools/lab.sh
+```
+
+See the [validation report](VALIDATION.md) for what was measured and what is still open. Keep this beta off public streams. A live control affects the selected station's actual encoder input. The first activation on a new installation requires an AutoDJ restart.
+
+## How it works
+
+The single LADSPA module keeps both engines warm on the same stereo input. Sillon 89 includes five switchable processing stages and a permanently enabled output protector. Deep Diastema uses the server DSP with independent input and output gains. Both paths and the dry signal have the same fixed delay of 60 samples plus 10 ms rounded to whole samples. The selector interpolates between aligned paths over 10 ms. Running both paths costs CPU even in dry mode.
+
+| Path | Controls | Behavior |
+| --- | --- | --- |
+| Sillon 89 | 12 continuous controls, 5 stage switches and temporary bypass | Live changes on the active path. Maximum ceiling setting of −2 dBTP. |
+| Deep Diastema | 35 controls including bypass | Live controls become available when the engine confirms Deep is active. Lock controls to prevent accidental edits. Expert mode exposes all groups. |
+| Dry | No processor | Delayed stereo input. No output limiting. |
+
+Selecting a panel only changes the editor. Switching the output requires a preview and confirmation. A successful switch saves the selected path. Activating Sillon also saves the chosen frame. Subsequent edits remain temporary until **Save for startup**. The personal bank and draft are separate. Temporary bypass cannot be saved. Some controls depend on their parent stage, for example loudness target requires auto gain and headroom. The player reads the configured same-origin MP3 mount. Metering it starts a stream connection. It may lag behind DSP readings.
+
+## Stage for a private test station
+
+The beta targets station ID **1**, a single HTTPS host, a single authorized super administrator, AutoDJ Liquidsoap and an existing MP3 mount. Use a new test instance with no other audio extension or processor. Verify permissions, ID, slug, domain and MP3 path first. Back up the Compose configuration, database, station data and current Liquidsoap settings. A local LADSPA ID is used, so check for collisions. Build on a compatible Linux architecture and libc. Example values below are placeholders.
+
+```bash
+bash tools/build-linux.sh test studio.invalid 1 test.mp3
+```
+
+The command prints the path to a private kit in `build/`. Its arguments are the station slug, HTTPS host without scheme, user ID and MP3 mount name without a leading slash. It writes the following artifacts without changing the station.
+
+| Kit entry | Destination |
+| --- | --- |
+| `plugin/` | Read-only bind mount at `/var/azuracast/www/plugins/rdu-beta` |
+| `rdubeta.so` | Read-only bind mount at `/usr/lib/ladspa/rdubeta.so` |
+| `processor.liq` | One line for the pre-broadcast custom section, after crossfade and before encoding |
+| `SHA256SUMS` | Verify from the kit directory with `sha256sum -c SHA256SUMS` |
+
+1. Keep the kit outside the container in a durable, private location. Add the two mounts to the web service in a Compose override. Preserve all existing mounts. Check the effective Compose configuration before recreating the test web container.
+2. In the station's persistent `config` directory, create `.rdu-beta` with mode 0700 owned by the AzuraCast account. Verify that Liquidsoap and PHP run under that UID. Do not copy this directory into Git.
+3. Check `liquidsoap -h ladspa.rdubeta` in the container. Use shared encoders and disable other processing for this test. Insert `radio = ladspa.rdubeta(radio)` exactly once in the station's pre-broadcast section. Validate the generated graph and restart the test AutoDJ. Confirm the socket and both audio channels.
+4. Reload the dashboard. Verify the station, account and output before enabling a processor. Verify the selected mount, presets and startup recall. The direct authorized view is `/deep-diastema/station/1/rack`.
+
+**Rollback.** Select dry and confirm it. Remove only the module line, validate the restored graph, restart the test AutoDJ and verify the outputs before removing the two mounts. Preserve the settings directory. After an AzuraCast upgrade check mounts, UID, menu, session, graph, audio and recall again. A plugin interface or markup change can require an adaptation.
+
+## Development
+
+The full offline suite needs Bash, C++20, PHP CLI with sockets, intl and mbstring, Python 3, Node.js, npm and FFmpeg with MP3 support. Linux needs LADSPA headers. The browser test uses installed Chrome on macOS and Playwright Chromium on Linux.
+
+```bash
+npm ci --ignore-scripts
+# On Linux with Chromium dependencies installed
+npx --no-install playwright install chromium
+bash tools/verify.sh
+bash tools/sanitize.sh
+```
+
+The engine-only command is `bash tools/verify.sh --engine-only`. The workflow runs tests only. Packaging uses the Git index. Review it, stage only intended sources, then run `python3 tools/pack.py`. The packer also writes the standalone Bash installer and checksums to `build/`. Do not distribute kit bindings, generated credentials, databases, station archives or compiled SDK files.
+
+## Licensing and status
+
+Deep Diastema sources bearing the GPL-3.0-only identifier retain their GPL version 3 license. This is a private review candidate. Confirm the distribution terms for Sillon 89, the console and the combined work before publishing. No additional license grant is made here. AzuraCast, Liquidsoap, the LADSPA SDK and the Steinberg SDK are not bundled.
