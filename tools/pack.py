@@ -8,7 +8,7 @@ captures = {
     'sillon-89.png': 'da53cb03208e8883070049dd2a35d0628d52b6957b3f136519c578e56b36446e',
 }
 logos = ('rdu-dark.svg', 'rdu-light.svg')
-name_base = 'RDU-Audio-0.1.0-beta.1-installer.4'
+name_base = 'RDU-Audio-0.1.0-beta.1-installer.4.1'
 
 
 root = Path(__file__).resolve().parents[1]
