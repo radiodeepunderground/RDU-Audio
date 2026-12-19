@@ -54,6 +54,9 @@ return static function (CallableEventDispatcherInterface $events): void {
         $menu = function (ServerRequest $r, RequestHandlerInterface $next) use ($allowed): ResponseInterface {
             try {
                 if ($allowed($r) && !$r->getAuth()->isMasqueraded()) {
+                    // Seed the owner's session before dashboard requests and the
+                    // rack iframe can persist concurrent snapshots of it.
+                    $r->getCsrf()->generate('rdu-beta');
                     $r->getView()->getSections()->append('bodyjs', file_get_contents(__DIR__.'/workspace.html'));
                 }
             } catch (\Throwable) {

@@ -1,6 +1,7 @@
 """Integration test only for the disposable, networkless Beta fixture."""
 import hashlib
 import http.client
+from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
 import json
 from pathlib import Path
@@ -22,7 +23,9 @@ pin = hashlib.sha256(ssl.PEM_cert_to_DER_cert(leaf)).digest()
 cookies = {}
 csrf = ''
 
-def request(path, body=None, dest='document', ref=None, expected=200, token=None):
+def request(path, body=None, dest='document', ref=None, expected=200, token=None, jar=None):
+    if jar is None:
+        jar=cookies
     con = http.client.HTTPSConnection('127.0.0.1',443,timeout=8,context=tls)
     con.connect()
     assert hashlib.sha256(con.sock.getpeercert(binary_form=True)).digest()==pin
@@ -30,8 +33,8 @@ def request(path, body=None, dest='document', ref=None, expected=200, token=None
                'Sec-Fetch-Dest':dest, 'X-Deep-View':'1', 'User-Agent':'RDU Beta test'}
     if ref:
         headers['Referer']='https://'+host+ref
-    if cookies:
-        headers['Cookie']='; '.join(k+'='+v for k,v in cookies.items())
+    if jar:
+        headers['Cookie']='; '.join(k+'='+v for k,v in jar.items())
     if isinstance(body,dict):
         headers['X-Deep-CSRF']=csrf if token is None else token
         headers['Content-Type']='application/json'
@@ -43,7 +46,7 @@ def request(path, body=None, dest='document', ref=None, expected=200, token=None
         data=res.read()
         for k,v in res.getheaders():
             if k.lower()=='set-cookie':
-                for name,item in SimpleCookie(v).items():cookies[name]=item.value
+                for name,item in SimpleCookie(v).items():jar[name]=item.value
         assert res.status in (expected if isinstance(expected,tuple) else (expected,)),(path,res.status,expected)
         if path==root+'/rack' and res.status in (302,303):
             assert res.getheader('Location') in ('/','/login') and b'deep-csrf' not in data
@@ -89,12 +92,29 @@ assert b'rdu-workspace' not in request('/station/1')[0]
 request(root+'/rack',expected=(302,401,403))
 login('owner')
 assert b'rdu-workspace' in request('/station/1?rdu=rack')[0]
+# Parallel first loads share one authenticated dashboard session. Do not
+# let a response from one worker change the other worker's cookie jar.
+def first_frame(_):
+    html,_=request(root+'/rack',dest='iframe',ref='/station/1?rdu=rack',jar=cookies.copy())
+    return token(html)
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    first,second=pool.map(first_frame,range(2))
+assert first and first==second
+csrf=first
+initial=api('slot')
+assert initial['selected']=='empty' and not initial['bypass']
+preview=dict(action='preview',source='empty',target='sillon',draft=initial['banks']['sillon']['version'])
+assert api('slot',preview)['status']=='ready'
+request(root+'/slot',preview,token='invalid',expected=403)
+assert api('slot')['revision']==initial['revision']
+print('PASS concurrent first frames, first preview and invalid CSRF rejection')
 request(root+'/rack',dest='iframe',ref='/station/1',expected=403)
 standalone,policy=request(root+'/rack')
 assert "frame-ancestors 'none'" in policy
 page,policy=request(root+'/rack',dest='iframe',ref='/station/1?rdu=rack')
 assert "frame-ancestors 'self'" in policy and b'Sillon 89' in page
-csrf=token(page)
+assert token(standalone)==token(page)==first
 request(root+'/slot',{'action':'preview'},token='invalid',expected=403)
 print('PASS guest, viewer, owner, menu, CSP, frame origin, invalid CSRF')
 stream('/test.mp3')
