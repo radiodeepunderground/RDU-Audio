@@ -92,7 +92,7 @@ Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the de
 
 **Emergency recovery.** An offline restore to ten fresh volumes matched all 326 archive entries. Guided rollback preserved both preset banks when the Lite copy was running. If it cannot start, follow the [recovery guide](GUIDE.md#recovery) before starting the original service.
 
-**Preset portability.** In all three installation tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart.
+**Preset portability.** On 20 December, we [retested the standalone installer](VALIDATION.md#installation-autonome-du-20-décembre) from revision `2db75d4` on a fresh AzuraCast 0.24.1 instance. All four `.rdu` imports succeeded without changing the live signal. Each export matched its counterpart byte for byte across five installations using the three methods above. Both banks and startup settings survived a restart. AutoDJ restored 17/17 Sillon 89 settings and 34/34 Deep Diastema settings on recall. Presets exclude bypass.
 
 These tests cover a private lab. A 24-hour run, listening tests and validation on the target station remain open. RDU Audio is an independent extension for AzuraCast.
 

@@ -2,9 +2,38 @@
 
 **Bêta pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
-[Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
+[Installation autonome et presets](#installation-autonome-du-20-décembre) · [Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
 
 Les essais d’endurance, de restauration et de charge portent sur le code de la révision 833ff40. Les mises à jour de la documentation modifient l’empreinte du lanceur autonome. Vérifier chaque téléchargement avec le fichier de contrôle de la même révision.
+
+## Installation autonome du 20 décembre
+
+**Installation complète réussie et quatre imports `.rdu` acceptés sur quatre.** Ce nouvel essai du [lanceur 2db75d4](https://github.com/radiodeepunderground/RDU-Audio/tree/2db75d4ecfa8d9f5da007ade88320c3ca431c9b5/dist) reprend la méthode autonome du 19 décembre. Le banc isolé utilisait AzuraCast 0.24.1, Linux x86-64, Docker Compose 2.4.1 et Liquidsoap 2.4.6. Les dix volumes étaient neufs. La base était vide avant la création de la station de test, sans plugin ni banque RDU préexistants.
+
+### Du téléchargement au premier démarrage
+
+Seuls les deux fichiers bruts `rdu.sh` et `rdu.sh.sha256` téléchargés depuis GitHub ont été transférés dans un dossier vide. Le contrôle SHA-256 a réussi avant et après le transfert. Le script testé pesait 822 325 octets et son empreinte était `7a4cb0301bccc30a8408b90cdf87baf0b649dae0d28e0abe15839ff627a034e5`. Cette valeur identifie uniquement le script de cette révision. Les 96 fichiers de son archive embarquée correspondaient au dépôt.
+
+L’installation guidée a compilé le module hors réseau et vérifié la sauvegarde à froid de 7 439 526 octets. Les 18 fichiers du plugin correspondaient à l’archive. La copie Lite présentait deux montages en lecture seule et une seule insertion LADSPA. Un nouvel appel à `install`, suivi de `check`, a conservé les PID de PHP-FPM, AutoDJ et Icecast.
+
+### Presets en régie et rappel sur AutoDJ
+
+| Étape | Résultat observé |
+| --- | --- |
+| Import dans les banques vides | Deux fichiers RDU 1 exportés sur la révision `833ff40`, un par processeur. Deux réponses HTTP 200. Nom, auteur, description et valeurs conservés à la réexportation. Le format exclut le bypass. |
+| Réimport dans une nouvelle session | Deux réponses HTTP 200. Les copies proposées avec le suffixe `(2)` ont conservé les originaux. Aucun des quatre imports n’a modifié le direct, le brouillon, la session, la révision audio ou le démarrage. |
+| Comparaison entre cinq installations | Chacun des quatre exports était identique octet par octet à son équivalent sur les quatre autres bancs, issus du ZIP GitHub, du clone SSH et de deux lanceurs autonomes antérieurs. |
+| Refus attendus | L’interface a bloqué VZ et Quadran. Le serveur a refusé les 14 cas négatifs avec HTTP 409 ou 422, sans modifier les banques ni les révisions. |
+| Redémarrage de la copie Lite | Empreintes inchangées pour les deux banques et les deux fichiers de démarrage. Deux entrées par banque. Après reconnexion, les copies réexportées étaient identiques aux téléchargements précédents. |
+| Rappel distinct de l’import | Avant et après redémarrage, modification volontaire de Corps sur Sillon 89 et de Chaleur sur Deep Diastema, puis rappel. AutoDJ a rétabli **17/17** valeurs Sillon et **34/34** valeurs Deep, bypass désactivé. Retour à **Sans traitement** confirmé. |
+
+Le preset Deep dérivé de Neutral avait le limiteur désactivé pour ce contrôle technique. Ce réglage ne constitue pas une recommandation de diffusion. La sonde embarquée a aussi contrôlé les sessions simultanées, les droits, le rejet des requêtes CSRF et les 53 commandes des deux processeurs, bypass compris.
+
+### Flux et journaux du nouvel essai
+
+Sur bruit rose stéréo à 44,1 kHz, chaque sortie MP3 à 256 et 128 kbit/s a fourni 88 200 trames stéréo en deux secondes, sans valeur non finie. Les journaux examinés ne montrent aucune erreur RDU, erreur fatale PHP ou réponse HTTP 5xx.
+
+Les quatre HTTP 400 provenaient des appels Icecast à `/admin/listclients` avant la connexion des sources lors de deux démarrages. Les contrôles suivants ont reçu HTTP 200 après 13 puis 11 secondes. Liquidsoap a signalé deux rattrapages de 0,20 et 0,36 seconde avec les autres bancs actifs. Cet essai fonctionnel sur signal synthétique ne couvre pas l’écoute. L’endurance et la restauration n’ont pas été répétées.
 
 ## Endurance de quatre heures
 
