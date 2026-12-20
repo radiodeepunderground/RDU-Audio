@@ -70,18 +70,34 @@ async function test(){
             localStorage.setItem('rdu.language',detail);
             window.frameElement.dispatchEvent(new CustomEvent('rdu-language',{detail}));
         },code);
+        const version = page.locator('.rdu-bar .rdu-version');
+        const expected = 'Lite · v' + readFileSync(join(__dirname,'../GUIDE.md'),'utf8').split('\n')[0].split(' · ')[1];
+        const checkVersion = async () => {
+            assert.equal(await version.textContent(),expected);
+            assert.ok(await version.isVisible());
+            assert.ok(await version.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+        };
+        await checkVersion();
         await switchLanguage('en');
         assert.equal(await menu.textContent(),'RDU audio processing');
-        assert.equal(await page.textContent('.rdu-bar small'),'Beta 1');
+        await checkVersion();
         assert.equal(await toggle.locator('span').textContent(),'Full screen');
         await toggle.click();
         await page.waitForFunction(()=>document.fullscreenElement?.id==='rdu-console',null,{timeout:3500});
         assert.equal(await toggle.locator('span').textContent(),'Exit full screen');
         await switchLanguage('fr');
+        await checkVersion();
         assert.equal(await toggle.locator('span').textContent(),'Quitter le plein écran');
         await switchLanguage('en');
         await toggle.click();
         await page.waitForFunction(()=>!document.fullscreenElement);
+        const initialSize = page.viewportSize();
+        for (const width of [320, 390, 768]) {
+            await page.setViewportSize({width,height:700});
+            await checkVersion();
+            assert.ok(await toggle.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+        }
+        await page.setViewportSize(initialSize);
         await page.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{value:false}));
         await toggle.click();
         assert.equal(await page.locator('#rdu-console.expanded').count(),1);
