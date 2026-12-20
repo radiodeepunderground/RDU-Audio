@@ -520,7 +520,6 @@ const staticLabels=[...document.querySelectorAll('[data-en],[data-aria-en],[data
    if(node.dataset.titleEn)node.title=T(title,node.dataset.titleEn);
  };
 });
-const heading=document.querySelector('nav strong');
 function setLanguage(code,remember=true){
  if(!['en','fr'].includes(code))return;
  english=code==='en';
@@ -528,7 +527,6 @@ function setLanguage(code,remember=true){
  document.documentElement.lang=code;
  $('language').value=code;
  staticLabels.forEach(update=>update());
- heading.textContent='RDU · Beta 1';
  $('role').textContent=T('Régie de test','Test console');
  $('selector').querySelector('[value=empty]').textContent=names.empty;
  $('notice').textContent=noticeText();
