@@ -8,7 +8,8 @@ captures = {
     'sillon-89.png': 'da53cb03208e8883070049dd2a35d0628d52b6957b3f136519c578e56b36446e',
 }
 logos = ('rdu-dark.svg', 'rdu-light.svg')
-name_base = 'RDU-Audio-0.1.0-beta.1-installer.7'
+version = '0.1.0-beta.1-installer.8'
+name_base = 'RDU-Audio-' + version
 
 
 root = Path(__file__).resolve().parents[1]
@@ -50,6 +51,13 @@ def package():
     for name in ('README.md','GUIDE.md','VALIDATION.md'):
         for link in re.findall(r'(?:\]\(|(?:src|srcset|href)=")([^)"#]+)',files[name].decode()):
             if not link.startswith('https://') and link not in files: raise ValueError(link)
+    # Both the AzuraCast workspace and the separate console must identify this build.
+    for name in ('plugin/workspace.html', 'plugin/rack.html'):
+        label = re.findall(r'class="rdu-version">([^<]+)<', files[name].decode())
+        if len(label) != 1 or not label[0].endswith('Lite · v' + version):
+            raise ValueError('Inconsistent Lite version in ' + name)
+    if not files['GUIDE.md'].decode().splitlines()[0].endswith(' · ' + version):
+        raise ValueError('Inconsistent Lite version in GUIDE.md')
     return files
 
 if __name__=='__main__':
