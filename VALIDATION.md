@@ -2,17 +2,54 @@
 
 **Bêta pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
-[Cadenas Deep](#cadenas-deep) · [Version affichée](#version-affichée-dans-installer8) · [Installation autonome et presets](#installation-autonome-du-20-décembre) · [Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
+[Installation installer.9](#installation-de-lite-installer9) · [Cadenas Deep](#cadenas-deep) · [Presets .rdu](#presets-rdu-sur-installer9) · [Journaux](#journaux-du-banc-installer9) · [Essais antérieurs](#installation-autonome-du-20-décembre) · [Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
 
 Les essais d’endurance, de restauration et de charge portent sur le code de la révision 833ff40. Les mises à jour de la documentation modifient l’empreinte du lanceur autonome. Vérifier chaque téléchargement avec le fichier de contrôle de la même révision.
 
+## Installation de Lite installer.9
+
+**Installation réussie le 20 décembre 2026** avec les fichiers individuels `rdu.sh` et `rdu.sh.sha256` de la [préversion privée](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9), révision [1d32fda](https://github.com/radiodeepunderground/RDU-Audio/commit/1d32fda49f413c83c541ee24b075084440b5f0d2). Seul le script autonome a fait l’objet de ce nouvel essai. Les derniers essais par ZIP et clone Git portaient sur installer.7.
+
+**Banc d’essai.** AzuraCast 0.24.1 sous Linux x86-64, Docker Compose, Liquidsoap 2.4.6 et Icecast. La station 1 utilisait une base neuve, dix volumes dédiés et un signal de bruit rose hors antenne. Avant l’installation, les deux sources Icecast étaient actives. Aucun module RDU, plugin ou réglage antérieur n’était présent.
+
+| Étape | Résultat observé |
+| --- | --- |
+| Téléchargement | Contrôle SHA-256 réussi avant et après transfert dans un dossier vide. Les 96 fichiers embarqués correspondaient aux sources publiées. |
+| Installation | Contrôle initial réussi, compilation hors réseau, sauvegarde à froid de 5 007 275 octets vérifiée. Les 18 fichiers du plugin correspondaient à l’archive. Le conteneur d’origine est resté arrêté. |
+| Premier accès | Un seul menu dans AzuraCast. Sortie **Sans traitement** et banques personnelles vides. |
+| AutoDJ | 17 commandes Sillon 89 et son bypass, puis 35 commandes Deep Diastema vérifiées. Retour sans traitement. |
+| Nouvelle exécution | `install` puis `check` ont conservé les processus PHP-FPM, AutoDJ et Icecast, les banques et les réglages de démarrage. |
+| Redémarrage volontaire | Les empreintes des banques et du démarrage sont restées identiques. Les deux flux MP3 stéréo à 44,1 kHz, 128 et 256 kbit/s, ont fourni chacun 88 200 trames décodées en deux secondes. |
+
+**Version dans Chrome.** Avant et après le redémarrage, la régie intégrée affichait `Lite · v0.1.0-beta.1-installer.9` et la fenêtre séparée `RDU Lite · v0.1.0-beta.1-installer.9`. Les contrôles ont couvert le français, l’anglais, les trois sélections du rack, le plein écran natif et des fenêtres réduites à 390 et 360 px sur ordinateur.
+
+**Retrouver le script testé.** L’original pèse 829 681 octets. Son SHA-256 est `80916c2c99dbf83924e154b2620a372e803fbd2097003bd146b3d5685376f096`. La reconstruction qui embarque ce rapport modifie uniquement le README, le guide et le rapport dans l’archive. Elle a sa propre empreinte. Les résultats d’installation ci-dessus concernent le fichier d’origine.
+
 ## Cadenas Deep
 
-La préversion **Lite · v0.1.0-beta.1-installer.9** intègre le verrouillage visuel testé le 20 décembre sur une copie de développement issue d’installer.8. Sur AzuraCast 0.24.1, Chrome affichait six cadenas en mode Smart. Les contrôles ont aussi porté sur le mode Expert, le français, l’anglais et une fenêtre de 390 pixels.
+| État de Deep | Vérification dans Chrome |
+| --- | --- |
+| Désactivé | Six cadenas visibles en mode Smart, y compris à 390 px. En mode Expert, six cadenas sur le groupe affiché. La consigne en français et en anglais renvoyait au bouton **Activer**. L’ouverture du panneau a conservé la sortie. |
+| Actif et verrouillé manuellement | Six cadenas et consigne **Déverrouiller**. Dans les deux états verrouillés, glisser sur Chaleur et double-cliquer sur Clarté n’a envoyé aucune commande de réglage. |
+| Actif et déverrouillé | Six cadrans disponibles. AutoDJ a confirmé le passage de Chaleur de 45 à 47 % et de Clarté de 48 à 50 %. Les deux aiguilles ont tourné de 5,4° chacune. |
+| Retour aux valeurs initiales | Après le double-clic sur chaque cadran, les 35 valeurs correspondaient au relevé initial. Retour **Sans traitement**, six cadenas visibles et banques inchangées. |
 
-Deep désactivé ou verrouillé manuellement, le glissement et le double-clic ont laissé les aiguilles en place sans envoyer de réglage. Après activation et déverrouillage, AutoDJ a confirmé le passage de Chaleur de 45 à 47 % et de Clarté de 48 à 50 %. Après rétablissement, les 35 valeurs, les banques et les réglages de démarrage correspondaient aux relevés initiaux. La sortie est revenue à **Sans traitement**. Deux rattrapages Liquidsoap de 0,21 et 0,39 s ont été relevés sur ce banc partagé.
+Voir les [gestes de réglage et les états de la régie](GUIDE.md#régie).
 
-Pour reproduire le contrôle sur installer.9, vérifier le numéro dans la régie, ouvrir Deep sans l’activer et suivre les [états des cadrans](GUIDE.md#régie). Répéter après activation, verrouillage manuel, déverrouillage et retour sans traitement. Les essais de distribution ci-dessous concernent les versions indiquées.
+## Presets RDU sur installer.9
+
+1. **Importer et réexporter.** Un preset Sillon 89 et un preset Deep Diastema ont été importés dans les banques vides, puis exportés avec leurs métadonnées.
+2. **Réimporter comme copies.** Le suffixe `(2)` a permis de conserver les deux originaux. Les quatre imports ont préservé la sortie, le brouillon, la session, la révision et le démarrage. Les quatre exports correspondaient octet pour octet à leurs équivalents sur installer.8.
+3. **Vérifier les refus.** La régie a rejeté les fichiers VZ et Quadran. L’API a refusé les 14 essais de doublons, conflits de version et données incompatibles ou hors limites, sans modifier les banques ni la révision.
+4. **Rappeler et redémarrer.** Après modification volontaire, AutoDJ a rappelé 17/17 réglages Sillon et 34/34 réglages Deep avant et après redémarrage. Le format exclut le bypass. Les deux originaux et leurs copies étaient toujours présents. Les copies réexportées après redémarrage étaient identiques aux précédentes.
+
+## Journaux du banc installer.9
+
+- **Icecast.** Six réponses HTTP 400 sur `/admin/listclients`, une par flux à chacun des trois démarrages, dont deux avant installation de Lite. Ces requêtes ont précédé la connexion des sources. Les suivantes ont reçu HTTP 200 après 12, 13 et 14 secondes respectivement.
+- **Liquidsoap.** Le journal de la station comptait huit rattrapages de 0,20 à 0,57 s sur l’hôte partagé. La sortie Docker en reprenait cinq, déjà inclus dans les huit. Cet essai ne permet pas de les attribuer au plugin.
+- **AzuraCast.** Le journal Docker contenait 14 messages `No track to update` sur ce signal synthétique. Aucune erreur PHP fatale ni réponse HTTP 5xx relevée dans ce journal pendant le contrôle.
+
+Cet essai fonctionnel ne mesure ni l’endurance d’installer.9 ni la qualité à l’écoute. Les sections suivantes conservent les résultats des révisions antérieures.
 
 ## Version affichée dans installer.8
 
@@ -37,7 +74,7 @@ La suite locale couvre le menu, les deux processeurs, les fichiers `.rdu` et les
 
 ### Du téléchargement au premier démarrage
 
-Les quatre essais du 20 décembre 2026 ont utilisé chacun un AzuraCast 0.24.1 vierge sous Linux x86-64, avec Docker Compose 2.4.1, Liquidsoap 2.4.6 et Icecast. Chaque banc disposait de dix volumes neufs, sans réseau ni port publié. La base était vide avant la création de la station privée et des deux comptes de test. Aucune banque ni extension RDU n’était présente.
+Les quatre essais du tableau ci-dessous ont utilisé chacun un AzuraCast 0.24.1 vierge sous Linux x86-64, avec Docker Compose 2.4.1, Liquidsoap 2.4.6 et Icecast. Chaque banc disposait de dix volumes neufs, sans réseau ni port publié. La base était vide avant la création de la station privée et des deux comptes de test. Aucune banque ni extension RDU n’était présente.
 
 Seuls `rdu.sh` et `rdu.sh.sha256` ont été transférés dans un dossier vide. Le contrôle SHA-256 a réussi avant et après le transfert. Sur installer.8, l’archive embarquée était identique au ZIP joint à la préversion. Après `bash rdu.sh check`, l’assistant `bash rdu.sh install` a demandé de sélectionner puis de confirmer le conteneur de test.
 

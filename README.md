@@ -32,13 +32,13 @@ You need an existing single-service AzuraCast Docker Compose project, private st
 
 **A gold padlock on a grey dial means the value is read-only.** In Deep Diastema, Smart and Expert both show why the dials are locked. If Deep is off, click **Activate** at the top of the console and confirm the change to AutoDJ. If Deep is already active and you locked its controls, click **Unlock controls**. Gold rings return when you can adjust the sound. Opening the panel leaves the output unchanged.
 
-Check for **Lite · v0.1.0-beta.1-installer.9** in the top bar. The DSP and the `.rdu` format are unchanged. See the [dial checks](VALIDATION.md#cadenas-deep) and the [previous installation tests](VALIDATION.md#installation-autonome-du-20-décembre).
+The [installer.9 release test](VALIDATION.md#installation-de-lite-installer9) passed on a fresh AzuraCast 0.24.1 station on 20 December 2026. Chrome showed **Lite · v0.1.0-beta.1-installer.9** before and after restart. All six Smart dials showed padlocks when Deep was off. Dragging and double-clicking locked dials sent no changes. Once unlocked, AutoDJ confirmed adjustments to Warmth and Clarity and their return to the original values. See the [Smart and Expert checks](VALIDATION.md#cadenas-deep).
 
 | Method | What to run | Last tested on AzuraCast 0.24.1 |
 | --- | --- | --- |
 | **Source ZIP** | Extract the whole archive and run `bash rdu.sh install` at its root. | Passed · installer.7 |
 | **Git clone over SSH** | Run the root script in the checkout. | Passed · installer.7 |
-| **Standalone download** | Verify the two release assets in an empty directory, then run the script. | Passed · installer.8 |
+| **Standalone download** | Verify the script and its matching checksum in an empty directory, then run the script. | Passed · installer.9 (release files) |
 
 **With Git**, use an account with read access to this private repository. The test used SSH. For the HTTPS example below, configure GitHub authentication first. Open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
@@ -50,7 +50,7 @@ bash rdu.sh install
 
 To run the checks alone, use `bash rdu.sh check`.
 
-**Without Git on the server**, download `rdu.sh` and `rdu.sh.sha256` from the same [installer.9 release](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9). Put them together in an empty directory on the Linux host. The standalone script includes the sources and guides. The smaller script at the root of a source checkout requires that entire checkout.
+**Without Git on the server**, download `rdu.sh` and `rdu.sh.sha256` together from [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist) using **Download raw file**. This standalone script includes the updated test report. To reproduce the installation test, use the two original files from the [installer.9 release](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9). Keep each pair in its own empty directory. The script at the root of a source checkout requires that entire checkout.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install
@@ -96,7 +96,9 @@ Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the de
 
 **Emergency recovery.** An offline restore to ten fresh volumes matched all 326 archive entries. Guided rollback preserved both preset banks when the Lite copy was running. If it cannot start, follow the [recovery guide](GUIDE.md#recovery) before starting the original service.
 
-**Preset portability.** On 20 December 2026, we [retested the standalone installer](VALIDATION.md#installation-autonome-du-20-décembre) from the installer.8 release (`8795b72`) on a fresh AzuraCast 0.24.1 instance. All four `.rdu` imports succeeded without changing the live signal. Each export matched its counterpart byte for byte across eight installations using the three methods above. Both banks and startup settings survived a restart. Before and after the restart, AutoDJ restored 17/17 Sillon 89 settings and 34/34 Deep Diastema settings on recall. Presets exclude bypass.
+**Preset portability.** On installer.9, [four imports](VALIDATION.md#presets-rdu-sur-installer9) preserved the live output, draft and startup settings. The exports of both originals and both copies matched their installer.8 counterparts byte for byte. Both banks survived a restart. Before and after the restart, AutoDJ recalled all 17 Sillon 89 and 34 Deep Diastema settings. Presets exclude bypass.
+
+**Startup observations.** On the shared test host, Liquidsoap logged eight catch-ups of up to 0.57 s. Six Icecast client-list requests returned HTTP 400 before the sources connected, including two before Lite was installed. Subsequent requests returned HTTP 200. See the [test conditions and timings](VALIDATION.md#journaux-du-banc-installer9).
 
 These tests cover a private lab. A 24-hour run, listening tests and validation on the target station remain open. RDU Audio is an independent extension for AzuraCast.
 

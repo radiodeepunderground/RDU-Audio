@@ -6,7 +6,7 @@
 
 Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
-**[Lite v0.1.0-beta.1-installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9)** indique sur chaque cadran si le réglage est disponible. Voir la [régie](#régie) et les [contrôles des cadenas](VALIDATION.md#cadenas-deep). Choisir une seule des trois méthodes ci-dessous. Le tableau des essais précédents distingue chaque version testée.
+Le [test de Lite installer.9 sur AzuraCast vierge](VALIDATION.md#installation-de-lite-installer9) a réussi avec les deux fichiers autonomes de la [préversion](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9). Choisir une seule des trois méthodes. Les derniers tests par ZIP et clone Git portaient sur installer.7.
 
 ### Archive ZIP
 
@@ -26,7 +26,9 @@ Pour vérifier la configuration sans installer le plugin, exécuter `bash rdu.sh
 
 ### Script autonome
 
-Dans les **Assets** de la [préversion installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9), télécharger **rdu.sh** et **rdu.sh.sha256** ensemble. Le script autonome contient les sources, le guide et le rapport de validation. Les fichiers de [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/v0.1.0-beta.1-installer.9/dist) correspondent à cette même version.
+Pour obtenir le script avec le dernier rapport de test, télécharger **rdu.sh** et **rdu.sh.sha256** dans [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist) avec **Download raw file**. Le ZIP **RDU-Audio-Lite-installer.9-docs.zip** de la [préversion installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9) regroupe cette paire. Extraire les deux fichiers avant utilisation.
+
+Pour reproduire exactement l’essai sur AzuraCast, prendre les deux fichiers individuels de la préversion. Le script reconstruit après l’essai embarque le bilan et possède donc une autre empreinte. Toujours vérifier le script avec le fichier de contrôle qui l’accompagne.
 
 Transférer les deux fichiers d’une même paire dans un dossier vide de la machine Linux. Le lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
 
@@ -36,13 +38,13 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install
 
 Si le contrôle échoue, télécharger à nouveau les deux fichiers depuis la même révision avant de poursuivre.
 
-Lors du [test du 20 décembre 2026](VALIDATION.md#installation-autonome-du-20-décembre), les deux pièces jointes de la préversion installer.8 (`8795b72`) ont suffi pour installer Lite hors connexion sur un AzuraCast 0.24.1 vierge. Un second passage de `install`, puis `check`, a laissé AutoDJ, Icecast et PHP-FPM en fonctionnement sans redémarrage. Pour un nouveau téléchargement, utiliser l’empreinte fournie avec le script. Elle change aussi quand la documentation embarquée évolue.
+Le 20 décembre 2026, le script d’origine d’installer.9 (`1d32fda`) a installé Lite hors réseau sur une station AzuraCast 0.24.1 vierge. La sauvegarde à froid a été vérifiée. Un second passage de `install`, suivi de `check`, a conservé les processus AutoDJ, Icecast et PHP-FPM ainsi que les réglages.
 
 ### Confirmation et contrôle
 
 **Installation existante.** Relancer `install` vérifie la copie active et conserve sa version. Pour essayer installer.9 sans perturber un autre essai, choisir un banc vierge distinct.
 
-Conserver le dossier utilisé pour le contrôle et le retour arrière. Cette vérification a conservé les processus AutoDJ et Icecast sur les bancs installer.7 et installer.8.
+Conserver le dossier utilisé pour le contrôle et le retour arrière.
 
 Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêtés. Si plusieurs apparaissent, choisir le numéro de la copie de test. Vérifier la station détectée, saisir l’adresse HTTPS privée sans chemin et recopier le nom exact du conteneur pour autoriser la coupure. Entrée seule à la confirmation annule l’opération. Le script affiche le lien de la régie après installation. Garder le conteneur initial arrêté, ainsi que le dossier de sauvegarde privé en place.
 
@@ -68,7 +70,7 @@ Le [test de quatre heures](VALIDATION.md#endurance-de-quatre-heures) a réussi l
 
 ## Régie
 
-**Identifier la version installée.** Le bandeau supérieur affiche **Lite · v0.1.0-beta.1-installer.9** dans AzuraCast et **RDU Lite · v0.1.0-beta.1-installer.9** dans la fenêtre séparée. Sur installer.8, le [contrôle du bandeau](VALIDATION.md#version-affichée-dans-installer8) a réussi avant et après redémarrage, en français et en anglais, y compris en plein écran. Pour un signalement, recopier ce numéro avec la version d’AzuraCast. Le numéro DSP d’un fichier `.rdu` identifie le processeur du preset.
+**Identifier la version installée.** Le bandeau affiche **Lite · v0.1.0-beta.1-installer.9** dans AzuraCast et **RDU Lite · v0.1.0-beta.1-installer.9** dans la fenêtre séparée. Le [contrôle dans Chrome](VALIDATION.md#installation-de-lite-installer9) a réussi avant et après redémarrage, en français et en anglais, y compris en plein écran. Pour un signalement, recopier ce numéro avec la version d’AzuraCast. Le numéro DSP d’un fichier `.rdu` identifie le processeur du preset.
 
 **Cadrans de Deep Diastema.** En mode Smart et Expert, un cadenas doré sur fond gris indique que la valeur reste consultable. Le message au-dessus des cadrans précise la marche à suivre.
 
@@ -78,6 +80,8 @@ Le [test de quatre heures](VALIDATION.md#endurance-de-quatre-heures) a réussi l
 | Deep actif et commandes verrouillées | Cliquer sur **Déverrouiller**. Après un changement externe, vérifier les nouvelles valeurs avant de reprendre. |
 | Moteur hors ligne | Attendre la reconnexion et vérifier la station. Les valeurs figées ne permettent aucun réglage. |
 | Cadrans dorés sans cadenas | Glisser verticalement ou utiliser les flèches. Un double-clic rétablit la valeur de départ du cadran. **Verrouiller** bloque les gestes sans désactiver le traitement. |
+
+**Essai des cadrans.** Les [six cadenas en mode Smart](VALIDATION.md#cadenas-deep) étaient visibles dès l’ouverture de Deep sans traitement. Le glissement et le double-clic n’ont envoyé aucune commande en lecture seule. Après activation et déverrouillage, Chaleur est passée de 45 à 47 % et Clarté de 48 à 50 %. Le double-clic a rétabli chaque valeur de départ.
 
 **Installed version.** The top bar shows the full Lite version in the dashboard, in full screen and in the separate console. Include it with your AzuraCast version when reporting an issue.
 
@@ -100,7 +104,7 @@ Le format RDU 1 transporte des paramètres nommés, sans bypass. Il accepte Sill
 
 **Vérifier un transfert entre installations.** Sur une station de test, importer un fichier de chaque processeur, puis réexporter chaque preset sous son nom d’origine. Comparer les fichiers avec `cmp` ou leurs empreintes SHA-256. Réimporter ensuite les téléchargements en acceptant le suffixe `(2)`. Vérifier que les originaux et les copies figurent ensemble dans les banques. Pour comparer une copie, utiliser son propre export de référence puisque le nom fait partie du fichier.
 
-**Transfert vers installer.8.** Les deux presets exportés sur installer.7 (`749bfdb`) ont été importés sur installer.8 (`8795b72`), puis réexportés et réimportés dans une nouvelle session. Les quatre imports ont laissé le direct et le brouillon intacts. Chaque fichier exporté correspondait octet pour octet à son équivalent sur huit installations réalisées par ZIP, clone Git ou script autonome. Après redémarrage, chaque banque contenait toujours l’original et sa copie. Le rappel sur AutoDJ a rétabli les 17 réglages de Sillon et les 34 de Deep.
+**[Transfert sur installer.9](VALIDATION.md#presets-rdu-sur-installer9).** Les deux imports initiaux et les deux réimports ont préservé le direct, le brouillon et le démarrage. Chacun des quatre exports était identique octet pour octet à son équivalent sur installer.8. Après redémarrage, chaque banque contenait toujours l’original et sa copie. AutoDJ a rappelé les 17 réglages de Sillon et les 34 de Deep, hors bypass.
 
 **English** · In Sillon 89, open **Export .rdu** and choose the displayed settings, draft or a stored preset in the export dialog. Selecting a preset in Sillon’s main list changes the sound when Sillon is live. In Deep Diastema, save temporary settings first, then open **My presets**, select the preset and use **Export .rdu**. Legacy JSON remains available for Deep.
 
