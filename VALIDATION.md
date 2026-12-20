@@ -8,7 +8,7 @@ Les essais d’endurance, de restauration et de charge portent sur le code de la
 
 ## Installation de Lite installer.9
 
-**Deux installations autonomes réussies le 20 décembre 2026.** Le dernier essai a utilisé le ZIP documentaire de la [préversion privée](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9), téléchargé à nouveau depuis GitHub. Seuls `rdu.sh` et `rdu.sh.sha256` ont été transférés dans un dossier vide pour chaque installation. Les derniers essais par archive des sources et par clone Git portaient sur installer.7.
+**Deux installations autonomes réussies le 20 décembre 2026.** Le dernier essai a utilisé le ZIP documentaire de la [préversion installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9), téléchargé à nouveau depuis GitHub. Seuls `rdu.sh` et `rdu.sh.sha256` ont été transférés dans un dossier vide pour chaque installation. Les derniers essais par archive des sources et par clone Git portaient sur installer.7.
 
 | Vérification | Dernier essai · [39a14ee](https://github.com/radiodeepunderground/RDU-Audio/commit/39a14ee5a8eb9ed522270ebf26248505fd823b6f) | Premier essai · [1d32fda](https://github.com/radiodeepunderground/RDU-Audio/commit/1d32fda49f413c83c541ee24b075084440b5f0d2) |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Les essais d’endurance, de restauration et de charge portent sur le code de la
 - Dernier essai, `39a14ee` · `f8bd807c6888333c75327455614783617ff55d281e8cc678bc872922a823133e`
 - Premier essai, `1d32fda` · `80916c2c99dbf83924e154b2620a372e803fbd2097003bd146b3d5685376f096`
 
-Le ZIP `RDU-Audio-Lite-installer.9-docs-2.zip` contient le lanceur reconstruit après ces deux essais. Seuls le README, le guide et le rapport ont changé dans son archive embarquée. Pour [reproduire une installation](GUIDE.md#script-autonome), utiliser la paire de fichiers du test choisi.
+**[Téléchargement de la bêta publique](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.9/RDU-Audio-Lite-installer.9-public.zip)** · `RDU-Audio-Lite-installer.9-public.zip` contient le lanceur avec le guide public. La version `RDU-Audio-Lite-installer.9-docs-2.zip` conserve le bilan précédent. Depuis l’essai de `39a14ee`, seuls le README, le guide et le rapport ont changé dans les archives embarquées. Les essais sur AzuraCast concernent les deux scripts identifiés ci-dessus. Voir le [guide du script autonome](GUIDE.md#script-autonome).
 
 ## Cadenas Deep
 

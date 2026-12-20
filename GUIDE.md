@@ -4,47 +4,39 @@
 
 ## Installation guidée
 
-Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Ne jamais inclure de jeton dans la commande ou dans l’URL.
+**Bêta publique réservée aux essais hors antenne.** Utiliser une copie privée et isolée. Conserver une sauvegarde indépendante avant toute installation. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
 Les [deux installations autonomes de Lite installer.9](VALIDATION.md#installation-de-lite-installer9) ont réussi le 20 décembre 2026, chacune sur un AzuraCast 0.24.1 vierge. Choisir une seule des trois méthodes. Les derniers essais par archive des sources et par clone Git portaient sur installer.7.
 
-### Archive ZIP
-
-Dans **Assets**, télécharger `RDU-Audio-0.1.0-beta.1-installer.9.zip` et le fichier de même nom terminé par `.sha256`. Dans leur dossier, exécuter `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.9.zip.sha256`. Si le contrôle réussit, extraire toute l’archive, ouvrir un terminal à sa racine et lancer `bash rdu.sh check && bash rdu.sh install`. Le script de la racine utilise les sources qui l’accompagnent. Le copier seul ne suffit pas.
-
-### Clone Git
-
-Sur la machine Linux, ouvrir le répertoire où créer la copie du projet et lancer les commandes suivantes. Le clone testé utilisait SSH. Pour cet exemple en HTTPS, configurer au préalable l’authentification GitHub avec un compte autorisé à lire le dépôt privé.
-
-```bash
-git clone --depth 1 --branch v0.1.0-beta.1-installer.9 https://github.com/radiodeepunderground/RDU-Audio.git &&
-cd RDU-Audio &&
-bash rdu.sh install
-```
-
-Pour vérifier la configuration sans installer le plugin, exécuter `bash rdu.sh check` à la racine du dépôt.
-
 ### Script autonome
 
-Choisir le téléchargement qui correspond à l’objectif dans les **Assets** de la [préversion installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9).
+**[Télécharger Lite installer.9 pour Linux](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.9/RDU-Audio-Lite-installer.9-public.zip)** · [Notes de la préversion](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9)
 
-| Objectif | Fichiers à utiliser |
-| --- | --- |
-| Obtenir le script avec le bilan des deux essais | **RDU-Audio-Lite-installer.9-docs-2.zip** ou la paire de [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist) via **Download raw file** |
-| Reproduire le dernier essai (`39a14ee`) | **RDU-Audio-Lite-installer.9-docs.zip** |
-| Reproduire le premier essai (`1d32fda`) | Les deux pièces jointes individuelles **rdu.sh** et **rdu.sh.sha256** |
-
-Pour les deux ZIP ci-dessus, extraire le script et son fichier de contrôle. Chaque mise à jour des documents embarqués change l’empreinte du script. Garder les deux fichiers de la même provenance ensemble.
-
-Transférer les deux fichiers d’une même paire dans un dossier vide de la machine Linux. Le lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
+1. Extraire **RDU-Audio-Lite-installer.9-public.zip**. Le ZIP contient `rdu.sh` et son fichier de contrôle `rdu.sh.sha256`.
+2. Placer les deux fichiers ensemble dans un dossier vide sur l’hôte Docker. Ouvrir un terminal dans ce dossier. Cette méthode fonctionne sans compte GitHub et sans Git sur le serveur.
+3. Vérifier l’empreinte et la configuration avant de lancer l’installation. Si le contrôle échoue, télécharger à nouveau la paire complète.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install
 ```
 
-Si le contrôle échoue, télécharger à nouveau les deux fichiers depuis la même révision avant de poursuivre.
+Le lanceur compile le module hors réseau. L’indication « Test privé uniquement » concerne la station de test. La diffusion publique du dépôt ne change pas cette précaution. Les [archives des essais précédents](VALIDATION.md#installation-de-lite-installer9) restent disponibles pour reproduire les tests. Chaque script doit être utilisé avec sa propre empreinte.
 
-Sur le dernier banc, le script de `39a14ee` a compilé le module hors réseau et vérifié la sauvegarde à froid. Une seconde exécution de `install` puis de `check` a conservé les processus AutoDJ, Icecast et PHP-FPM ainsi que les réglages. Le [rapport](VALIDATION.md#journaux-du-banc-installer9) détaille les quatre rattrapages Liquidsoap et les réponses Icecast au démarrage.
+### Archive ZIP
+
+Pour installer depuis les sources du tag d’origine, télécharger `RDU-Audio-0.1.0-beta.1-installer.9.zip` et le fichier de même nom terminé par `.sha256` dans les pièces jointes de la préversion. Exécuter `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.9.zip.sha256`. Si le contrôle réussit, extraire l’archive complète et lancer `bash rdu.sh check && bash rdu.sh install` à sa racine. Ce script dépend des sources qui l’accompagnent.
+
+### Clone Git
+
+Sur l’hôte Linux, ouvrir le répertoire où créer la copie du projet. Le clone HTTPS du dépôt public ne demande pas de jeton. Cette commande sélectionne le tag d’origine, qui conserve les documents de la phase privée.
+
+```bash
+git clone --depth 1 --branch v0.1.0-beta.1-installer.9 https://github.com/radiodeepunderground/RDU-Audio.git &&
+cd RDU-Audio &&
+bash rdu.sh check && bash rdu.sh install
+```
+
+Pour vérifier la configuration seule, exécuter `bash rdu.sh check` à la racine du dépôt.
 
 ### Confirmation et contrôle
 

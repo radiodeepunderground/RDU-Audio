@@ -22,43 +22,29 @@ In **Smart** or **Expert**, click a module in the **Chain** row to switch it off
 
 ## Installation
 
-**[Lite · v0.1.0-beta.1-installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9)** · Private beta for Linux test stations. Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
+**[Lite · v0.1.0-beta.1-installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9)** · **Public beta for off-air testing only.** Use a dedicated, isolated Linux test station. Installation and rollback interrupt the station. Back up your data first.
 
 You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
 
-### Install from GitHub
+### Install the public beta
 
-**What changed in installer.9**
+**[Download Lite installer.9 for Linux](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.9/RDU-Audio-Lite-installer.9-public.zip)** · [Release notes](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9) · [Guide en français](GUIDE.md#script-autonome)
 
-**A gold padlock on a grey dial means the value is read-only.** In Deep Diastema, Smart and Expert both show why the dials are locked. If Deep is off, click **Activate** at the top of the console and confirm the change to AutoDJ. If Deep is already active and you locked its controls, click **Unlock controls**. Gold rings return when you can adjust the sound. Opening the panel leaves the output unchanged.
-
-Both [standalone installation tests](VALIDATION.md#installation-de-lite-installer9) passed on fresh AzuraCast 0.24.1 stations on 20 December 2026. In the latest test (`39a14ee`), Chrome showed **Lite · v0.1.0-beta.1-installer.9** before and after restart. We checked [padlocks on all six Smart dials and 34 distinct controls across six Expert tabs](VALIDATION.md#cadenas-deep). Locked gestures sent no adjustments. After unlocking, AutoDJ confirmed changes to Warmth and Clarity and their return to the initial values.
-
-| Method | What to run | Last tested on AzuraCast 0.24.1 |
-| --- | --- | --- |
-| **Source ZIP** | Extract the whole archive and run `bash rdu.sh install` at its root. | Passed · installer.7 |
-| **Git clone over SSH** | Run the root script in the checkout. | Passed · installer.7 |
-| **Standalone download** | Verify the script and checksum in an empty directory, then run the script. | Passed · installer.9 (1d32fda and 39a14ee) |
-
-**With Git**, use an account with read access to this private repository. The test used SSH. For the HTTPS example below, configure GitHub authentication first. Open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
-
-```bash
-git clone --depth 1 --branch v0.1.0-beta.1-installer.9 https://github.com/radiodeepunderground/RDU-Audio.git &&
-cd RDU-Audio &&
-bash rdu.sh install
-```
-
-To run the checks alone, use `bash rdu.sh check`.
-
-**Without Git on the server**, extract **RDU-Audio-Lite-installer.9-docs-2.zip** from the [private release](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9) for the script with both test reports. You can also download `rdu.sh` and `rdu.sh.sha256` together from [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist) using **Download raw file**.
-
-To reproduce the latest installation test, extract **RDU-Audio-Lite-installer.9-docs.zip** (`39a14ee`). The two individual release files belong to the first test (`1d32fda`). Keep each pair in its own empty directory. The smaller script at the root of a source checkout requires that entire checkout.
+Extract **RDU-Audio-Lite-installer.9-public.zip** into an empty directory on the Docker host. Keep `rdu.sh` and `rdu.sh.sha256` together. In that directory, verify the checksum and check the station before installing.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install
 ```
 
-The standalone installer includes the same .rdu preset tools, Deep chain controls and session fix as the source tree. Running `install` again checks an existing installation without replacing it.
+The standalone script includes the sources and guides. It builds locally. No GitHub account or Git installation is needed for this method. If the checksum fails, stop and download the complete pair again. See [source ZIP](GUIDE.md#archive-zip) or [Git clone](GUIDE.md#clone-git) for alternatives. The smaller script in the root of a source checkout requires that entire checkout.
+
+### What changed in installer.9
+
+**A gold padlock on a grey dial means the value is read-only.** If Deep is off, click **Activate** and confirm the change to AutoDJ. If Deep is active and you locked its controls, click **Unlock controls**. Gold rings return when you can adjust the sound. Opening the panel leaves the output unchanged.
+
+Two [standalone installation tests](VALIDATION.md#installation-de-lite-installer9) passed on fresh AzuraCast 0.24.1 stations. We checked [six Smart dials and 34 distinct Expert controls](VALIDATION.md#cadenas-deep), preset transfers and restart behaviour. The public package updates the documentation. Its executable code matches the last tested build. The previous source ZIP and SSH clone tests covered installer.7.
+
+**Test limits.** On a shared host, Liquidsoap logged catch-ups of up to 2.08 seconds. Use a single test instance where possible and monitor your logs. See [results and limitations](#project-status).
 
 ### First run
 
@@ -103,6 +89,10 @@ Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the de
 **Shared test host.** Liquidsoap logged four consecutive catch-ups of up to 2.08 s during the latest test. The first installer.9 test recorded eight, with a maximum of 0.57 s. In each test, six Icecast client-list requests returned HTTP 400 before the sources connected, including two before installation. Subsequent requests returned HTTP 200. See the [timings and limits](VALIDATION.md#journaux-du-banc-installer9).
 
 These tests cover a private lab. A 24-hour run, listening tests and validation on the target station remain open. RDU Audio is an independent extension for AzuraCast.
+
+## Report a problem
+
+[Open an issue](https://github.com/radiodeepunderground/RDU-Audio/issues) with the Lite version shown in the console, your AzuraCast version, the installation method and steps to reproduce. Remove passwords, tokens, private URLs and station details. Never attach backups, credentials or complete configuration files.
 
 ## License
 
