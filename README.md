@@ -22,15 +22,17 @@ In **Smart** or **Expert**, click a module in the **Chain** row to switch it off
 
 ## Installation
 
-**[Lite · v0.1.0-beta.1-installer.8](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8)** · Private beta for Linux test stations. Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
+**[Lite · v0.1.0-beta.1-installer.9](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9)** · Private beta for Linux test stations. Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
 
 You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
 
 ### Install from GitHub
 
-**What changed in installer.8**
+**What changed in installer.9**
 
-**Installer.8 passed a [fresh AzuraCast 0.24.1 installation test](VALIDATION.md#installation-autonome-du-20-décembre)** on 20 December 2026 using the two standalone release assets from commit `8795b72`. Before and after a restart, the top bar displayed `Lite · v0.1.0-beta.1-installer.8` in French and English, including full screen, narrow browser windows and the separate console. Include this version when reporting an issue. The compiled DSP module matched installer.7 byte for byte.
+**A gold padlock on a grey dial means the value is read-only.** In Deep Diastema, Smart and Expert both show why the dials are locked. If Deep is off, click **Activate** at the top of the console and confirm the change to AutoDJ. If Deep is already active and you locked its controls, click **Unlock controls**. Gold rings return when you can adjust the sound. Opening the panel leaves the output unchanged.
+
+Check for **Lite · v0.1.0-beta.1-installer.9** in the top bar. The DSP and the `.rdu` format are unchanged. See the [dial checks](VALIDATION.md#cadenas-deep) and the [previous installation tests](VALIDATION.md#installation-autonome-du-20-décembre).
 
 | Method | What to run | Last tested on AzuraCast 0.24.1 |
 | --- | --- | --- |
@@ -41,14 +43,14 @@ You need an existing single-service AzuraCast Docker Compose project, private st
 **With Git**, use an account with read access to this private repository. The test used SSH. For the HTTPS example below, configure GitHub authentication first. Open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
 ```bash
-git clone --depth 1 --branch v0.1.0-beta.1-installer.8 https://github.com/radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 --branch v0.1.0-beta.1-installer.9 https://github.com/radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
 
 To run the checks alone, use `bash rdu.sh check`.
 
-**Without Git on the server**, download `rdu.sh` and `rdu.sh.sha256` together from [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist) using **Download raw file**. This copy includes the latest test report. To reproduce the original test, use the two individual files from the [installer.8 release](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8). Keep each pair together in its own empty directory. The script at the root of a source checkout requires the rest of that checkout.
+**Without Git on the server**, download `rdu.sh` and `rdu.sh.sha256` from the same [installer.9 release](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.9). Put them together in an empty directory on the Linux host. The standalone script includes the sources and guides. The smaller script at the root of a source checkout requires that entire checkout.
 
 ```bash
 sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install

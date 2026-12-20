@@ -2,9 +2,17 @@
 
 **Bêta pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
-[Version affichée](#version-affichée-dans-installer8) · [Installation autonome et presets](#installation-autonome-du-20-décembre) · [Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
+[Cadenas Deep](#cadenas-deep) · [Version affichée](#version-affichée-dans-installer8) · [Installation autonome et presets](#installation-autonome-du-20-décembre) · [Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
 
 Les essais d’endurance, de restauration et de charge portent sur le code de la révision 833ff40. Les mises à jour de la documentation modifient l’empreinte du lanceur autonome. Vérifier chaque téléchargement avec le fichier de contrôle de la même révision.
+
+## Cadenas Deep
+
+La préversion **Lite · v0.1.0-beta.1-installer.9** intègre le verrouillage visuel testé le 20 décembre sur une copie de développement issue d’installer.8. Sur AzuraCast 0.24.1, Chrome affichait six cadenas en mode Smart. Les contrôles ont aussi porté sur le mode Expert, le français, l’anglais et une fenêtre de 390 pixels.
+
+Deep désactivé ou verrouillé manuellement, le glissement et le double-clic ont laissé les aiguilles en place sans envoyer de réglage. Après activation et déverrouillage, AutoDJ a confirmé le passage de Chaleur de 45 à 47 % et de Clarté de 48 à 50 %. Après rétablissement, les 35 valeurs, les banques et les réglages de démarrage correspondaient aux relevés initiaux. La sortie est revenue à **Sans traitement**. Deux rattrapages Liquidsoap de 0,21 et 0,39 s ont été relevés sur ce banc partagé.
+
+Pour reproduire le contrôle sur installer.9, vérifier le numéro dans la régie, ouvrir Deep sans l’activer et suivre les [états des cadrans](GUIDE.md#régie). Répéter après activation, verrouillage manuel, déverrouillage et retour sans traitement. Les essais de distribution ci-dessous concernent les versions indiquées.
 
 ## Version affichée dans installer.8
 
