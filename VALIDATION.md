@@ -8,44 +8,55 @@ Les essais d’endurance, de restauration et de charge portent sur le code de la
 
 ## Version affichée dans installer.8
 
-**Contrôles locaux réussis.** La régie affiche `Lite · v0.1.0-beta.1-installer.8` dans son bandeau. Le numéro reste visible en français et en anglais, avec Sillon 89, Deep Diastema ou Sans traitement. Le contrôle a couvert la régie intégrée, le plein écran et la fenêtre séparée, avec des largeurs de 320 à 1 130 pixels.
+**Numéro complet vérifié dans AzuraCast, avant et après redémarrage.** La régie intégrée affichait `Lite · v0.1.0-beta.1-installer.8`. Dans la fenêtre séparée, le bandeau affichait `RDU Lite · v0.1.0-beta.1-installer.8`. Le changement de langue et la consultation des trois vues ont laissé la sortie sur **Sans traitement**, sans commande audio.
 
-La suite locale couvre le menu, les deux processeurs, les fichiers `.rdu` et les huit tests de l’installateur. La fabrication du paquet refuse une version incohérente dans le guide ou dans l’un des deux bandeaux. Le DSP et le format des presets sont inchangés. L’installation complète sur AzuraCast reste à vérifier pour installer.8.
+| Vue contrôlée dans Chrome | Langue | Largeur du navigateur |
+| --- | --- | ---: |
+| Sillon 89 dans AzuraCast | Français | 1 440 px |
+| Deep Diastema dans AzuraCast et en plein écran natif | Anglais | 1 440 px |
+| Sans traitement dans AzuraCast | Français | 390 px |
+| Régie séparée | Français puis anglais | 1 150 puis 360 px |
+
+Les largeurs mobiles ont été simulées dans Chrome sur Mac. Les tests locaux complémentaires ont couvert des largeurs de 320 à 1 130 pixels.
+
+La suite locale couvre le menu, les deux processeurs, les fichiers `.rdu` et les huit tests de l’installateur. La fabrication du paquet refuse une version incohérente dans le guide ou dans l’un des deux bandeaux. Le format des presets est inchangé.
 
 ## Installation autonome du 20 décembre
 
-**Dernier essai réussi avec les pièces jointes de la [préversion installer.7](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.7), commit `749bfdb`.** La station a accepté quatre imports `.rdu` sur quatre. Les deux originaux et leurs copies ont été retrouvés après redémarrage. Les quatre exports correspondent à leurs équivalents sur sept installations.
+**Installation complète réussie avec les deux pièces jointes de la [préversion installer.8](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8), commit [8795b72](https://github.com/radiodeepunderground/RDU-Audio/commit/8795b72680a1544aa2f1f11cae36c3fbd6268c45).** Les quatre imports `.rdu` ont réussi. Les deux originaux et leurs copies ont été retrouvés après redémarrage. Chacun des quatre exports correspond à son équivalent sur huit installations.
+
+**Identifier le script testé.** Le fichier `rdu.sh` d’origine pèse 826 805 octets. Son empreinte SHA-256 est `4acce8cd6199907b90ed0a83a6a5607c78519f0f5f75ccd228bb50daaae01353`. Le lanceur qui embarque ce rapport a été reconstruit après l’essai. Seuls les trois documents ont changé dans son archive interne. Vérifier chaque téléchargement avec le fichier `rdu.sh.sha256` fourni à ses côtés.
 
 ### Du téléchargement au premier démarrage
 
-Les trois essais du 20 décembre 2026 ont utilisé chacun un AzuraCast 0.24.1 vierge sous Linux x86-64, avec Docker Compose 2.4.1, Liquidsoap 2.4.6 et Icecast. Chaque banc disposait de dix volumes neufs, sans réseau ni port publié. La base était vide avant la création de la station privée et des deux comptes de test. Aucune banque ni extension RDU n’était présente.
+Les quatre essais du 20 décembre 2026 ont utilisé chacun un AzuraCast 0.24.1 vierge sous Linux x86-64, avec Docker Compose 2.4.1, Liquidsoap 2.4.6 et Icecast. Chaque banc disposait de dix volumes neufs, sans réseau ni port publié. La base était vide avant la création de la station privée et des deux comptes de test. Aucune banque ni extension RDU n’était présente.
 
-Seuls les deux fichiers `rdu.sh` et `rdu.sh.sha256` téléchargés depuis GitHub ont été transférés dans un dossier vide. Le contrôle SHA-256 a réussi avant et après le transfert. **Pour vérifier un nouveau téléchargement, utiliser le fichier de contrôle livré avec le script.** Les empreintes ci-dessous identifient les versions testées, documentation comprise.
+Seuls `rdu.sh` et `rdu.sh.sha256` ont été transférés dans un dossier vide. Le contrôle SHA-256 a réussi avant et après le transfert. Sur installer.8, l’archive embarquée était identique au ZIP joint à la préversion. Après `bash rdu.sh check`, l’assistant `bash rdu.sh install` a demandé de sélectionner puis de confirmer le conteneur de test.
 
-| Vérification | Release · 749bfdb | [Dépôt · 56c512a](https://github.com/radiodeepunderground/RDU-Audio/tree/56c512a2f503d4cdc0e1abae7ced19bfe22c9e03/dist) | [Dépôt · 2db75d4](https://github.com/radiodeepunderground/RDU-Audio/tree/2db75d4ecfa8d9f5da007ade88320c3ca431c9b5/dist) |
-| --- | --- | --- | --- |
-| Taille de `rdu.sh` | 825 199 octets | 824 365 octets | 822 325 octets |
-| Sauvegarde à froid vérifiée | 5 001 363 octets | 5 001 104 octets | 7 439 526 octets |
-| Provenance des deux presets importés | `56c512a` | `2db75d4` | `833ff40` |
-| Installations comparées, banc testé compris | 7 | 6 | 5 |
-| Retour HTTP 200 après les deux démarrages | 13 puis 12 secondes | 12 puis 13 secondes | 13 puis 11 secondes |
-| Rattrapages Liquidsoap avec les autres bancs actifs | 2 de 0,20 et 0,38 s | 6 de 0,20 à 0,35 s | 2 de 0,20 et 0,36 s |
+| Vérification | Installer.8 · 8795b72 | [Installer.7 · 749bfdb](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.7) | [Dépôt · 56c512a](https://github.com/radiodeepunderground/RDU-Audio/tree/56c512a2f503d4cdc0e1abae7ced19bfe22c9e03/dist) | [Dépôt · 2db75d4](https://github.com/radiodeepunderground/RDU-Audio/tree/2db75d4ecfa8d9f5da007ade88320c3ca431c9b5/dist) |
+| --- | --- | --- | --- | --- |
+| Taille de `rdu.sh` | 826 805 octets | 825 199 octets | 824 365 octets | 822 325 octets |
+| Sauvegarde à froid vérifiée | 4 999 191 octets | 5 001 363 octets | 5 001 104 octets | 7 439 526 octets |
+| Provenance des deux presets importés | `749bfdb` | `56c512a` | `2db75d4` | `833ff40` |
+| Installations comparées, banc testé compris | 8 | 7 | 6 | 5 |
+| Retour HTTP 200 après les deux démarrages | 15 puis 12 secondes | 13 puis 12 secondes | 12 puis 13 secondes | 13 puis 11 secondes |
+| Rattrapages Liquidsoap avec les autres bancs actifs | 5 de 0,20 à 0,96 s | 2 de 0,20 et 0,38 s | 6 de 0,20 à 0,35 s | 2 de 0,20 et 0,36 s |
 
-Empreintes SHA-256 des scripts testés
+Empreintes SHA-256 des trois lanceurs précédents
 
 - `749bfdb` · `dd72de55dc37c99601621362ac801cdc3b2c86242d149cdca10a17ed7cc37836`
 - `56c512a` · `ae59002a2ecc32db73889015b64d1edea145c3da55c3103a9212283e8bf708d3`
 - `2db75d4` · `7a4cb0301bccc30a8408b90cdf87baf0b649dae0d28e0abe15839ff627a034e5`
 
-Les 96 fichiers embarqués correspondaient à chaque révision. L’installation guidée a compilé le module hors réseau et vérifié la sauvegarde à froid. Les 18 fichiers du plugin correspondaient à l’archive et le manifeste du kit Linux était identique sur les trois bancs. La copie Lite présentait deux montages en lecture seule et une seule insertion LADSPA. Un nouvel appel à `install`, suivi de `check`, a conservé les PID de PHP-FPM, AutoDJ et Icecast.
+Les 96 fichiers embarqués correspondaient à chaque révision. L’installation guidée a compilé le module hors réseau et vérifié la sauvegarde à froid. Les 18 fichiers du plugin correspondaient à l’archive. Sur les 21 fichiers du kit Linux, seuls `plugin/rack.html`, `plugin/rack.js` et `plugin/workspace.html` différaient entre les préversions installer.7 et installer.8. Le module DSP compilé avait la même empreinte. La copie Lite présentait deux montages en lecture seule et une seule insertion LADSPA. Un nouvel appel à `install`, suivi de `check`, a conservé les PID de PHP-FPM, AutoDJ et Icecast.
 
 ### Presets en régie et rappel sur AutoDJ
 
-| Étape sur 749bfdb | Résultat observé |
+| Étape sur 8795b72 | Résultat observé |
 | --- | --- |
 | Import dans les banques vides | Un fichier RDU 1 par processeur. Deux réponses HTTP 200. Nom, auteur, description et valeurs conservés à la réexportation. Le format exclut le bypass. |
 | Réimport dans une nouvelle session | Deux réponses HTTP 200. Les noms proposés avec `(2)` ont permis de conserver les originaux. Aucun des quatre imports n’a modifié le direct, le brouillon, la session, la révision audio ou le démarrage. |
-| Comparaison entre sept installations | Chacun des quatre exports était identique octet par octet à son équivalent sur les six autres bancs, issus du ZIP GitHub, du clone SSH et de quatre lanceurs autonomes antérieurs. |
+| Comparaison entre huit installations | Chacun des quatre exports était identique octet par octet à son équivalent sur les sept autres bancs, issus du ZIP GitHub, du clone SSH et de cinq lanceurs autonomes antérieurs. |
 | Refus attendus | L’interface a bloqué VZ et Quadran. Le serveur a refusé les 14 cas négatifs, avec quatre HTTP 409 et dix HTTP 422. Banques et révisions inchangées. |
 | Redémarrage de la copie Lite | Empreintes inchangées pour les deux banques et les deux fichiers de démarrage. Deux entrées par banque. Après reconnexion, les copies réexportées étaient identiques aux téléchargements précédents. |
 | Rappel distinct de l’import | Avant et après redémarrage, depuis des réglages différents de ceux des presets, AutoDJ a rétabli **17/17** valeurs Sillon 89 et **34/34** valeurs Deep Diastema, bypass désactivé. Retour à **Sans traitement** confirmé. |
@@ -57,8 +68,8 @@ Le preset Deep dérivé de Neutral avait le limiteur désactivé pour ce contrô
 Sur bruit rose stéréo à 44,1 kHz, les sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo en deux secondes. Le signal était non nul et toutes les valeurs étaient finies. Les journaux examinés ne montrent aucune erreur RDU, erreur fatale PHP ou réponse HTTP 5xx.
 
 - **Icecast** a renvoyé quatre HTTP 400 sur `/admin/listclients`. À chacun des deux démarrages, les demandes de liste d’auditeurs ont précédé la connexion des deux sources. Les interrogations suivantes ont renvoyé HTTP 200.
-- **AzuraCast** a inscrit 14 messages `No track to update`. Dans cette version, la mise à jour des statistiques d’auditeurs produit ce message en l’absence de titre courant. Le bruit de test était injecté directement sans catalogue musical. L’historique d’une station avec titres reste à vérifier.
-- **Liquidsoap** a signalé deux rattrapages de 0,20 et 0,38 seconde. Les autres bancs étaient en service. Ce test fonctionnel ne permet pas d’attribuer les retards à un processeur.
+- **AzuraCast** a inscrit 13 messages `No track to update`. Dans cette version, la mise à jour des statistiques d’auditeurs produit ce message en l’absence de titre courant. Le bruit de test était injecté directement sans catalogue musical. L’historique d’une station avec titres reste à vérifier.
+- **Liquidsoap** a signalé cinq rattrapages de 0,20, 0,29, 0,20, 0,61 et 0,96 seconde. Les autres bancs étaient en service. Ce test fonctionnel ne permet pas d’attribuer les retards à un processeur.
 
 Ces essais sur signal synthétique ne couvrent pas l’écoute. L’endurance et la restauration n’ont pas été répétées.
 
