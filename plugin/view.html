@@ -184,6 +184,12 @@ body[data-armed=yes] .dial:hover{filter:brightness(1.17)}
 .dial:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .control.pending .value{color:#fde6bf;text-decoration:underline dotted;text-underline-offset:4px}
 .control.pending .value:after{content:''}
+.controls .panel-title{flex-wrap:wrap;gap:6px 12px}
+#dialLock{color:#f2ce91;font-size:12px;line-height:1.45;letter-spacing:normal}
+#controls[aria-disabled=true] .dial{--gold:#868c8e;cursor:not-allowed;filter:none}
+#controls[aria-disabled=true] .value{color:#c3c8ca}
+.dial svg{position:relative;z-index:2;width:20px;height:22px;color:#f2ce91;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+@media(max-width:700px){#dialLock{order:1;flex-basis:100%}}
 @media(max-width:850px){#liveBar .feedback{order:4;flex-basis:100%}#liveBar{gap:10px}}
 @media(max-width:520px){#liveBar{display:flex}#liveBar button{font-size:11px;padding:8px 6px;min-width:0}#liveBar .spacer{display:none}#arm{flex:1}}
 #boot{max-width:390px}
@@ -268,8 +274,8 @@ body[data-armed=yes] .dial:hover{filter:brightness(1.17)}
 <section class="panel meters"><div class="panel-title"><span data-i="out">Sortie DSP</span></div><div class="peakLamp" id="clipLamp" role="status" data-state="idle">PCM —</div><div class="peakLamp" id="tpLamp" role="status" data-state="idle">TP —</div><div class="meter-inner"><div class="dbscale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="pair"><div class="bar"><div class="fill" style="height:0%"></div></div><b>L</b></div><div class="pair"><div class="bar"><div class="fill" style="height:0%"></div></div><b>R</b></div></div><div class="measure"><span>LUFS-M</span><strong id="val_m">—</strong></div><div class="measure"><span>LUFS-S</span><strong id="val_s">—</strong></div><div class="measure"><span>LUFS-I</span><strong id="val_i">—</strong></div><div class="measure"><span title="DSP · avant encodage / before encoding">MAX dBTP</span><strong id="val_tp">—</strong></div><div class="measure" title="Compression · réduction maximale des trois bandes après mélange"><span>GR Comp dB</span><strong id="val_compGr">—</strong></div><div class="measure" title="Limiteur · réduction de gain"><span>GR Lim dB</span><strong id="val_gr">—</strong></div><small id="duration">—</small></section>
 
       <section class="panel controls">
-        <div class="panel-title"><span id="sectionTitle"></span><div class="tabs" id="tabs"></div><small id="modeTag"></small></div>
-        <div class="section"><div id="controls" class="controls-grid"></div></div>
+        <div class="panel-title"><span id="sectionTitle"></span><div class="tabs" id="tabs"></div><span id="dialLock" role="status" hidden></span><small id="modeTag"></small></div>
+        <div class="section"><div id="controls" class="controls-grid" role="group" aria-labelledby="sectionTitle" aria-describedby="dialLock"></div></div>
       </section>
       <section class="chain panel" id="chain">
         <span class="label" data-fr="Chaîne" data-en="Chain"></span>
@@ -508,6 +514,7 @@ function dial(i) {
   knob.style.setProperty('--angle', (pct*270-135)+'deg');
   knob.style.setProperty('--sweep', pct*270+'deg');
   knob.append(el('div', '', 'needle'));
+  if (!ready()) knob.append($('.readonly svg').cloneNode(true));
   control.append(el('div', nameOf(i), 'control-name'), knob, el('div', display(i,x), 'value'));
   return control;
 }
@@ -614,6 +621,19 @@ function enableDirect(){
   initial=[...current.values];
   initialModules=muted;
 }
+function showDialLock(){
+  const locked = !ready();
+  const panel = $('#controls'), label = $('#dialLock');
+  panel.setAttribute('aria-disabled',String(locked));
+  const help = !locked || storing || (!current && !deactivated) ? '' :
+    !csrf || blocked ? T('Lecture seule','Read only') :
+    deactivated ? T('Cadrans verrouillés · Cliquez sur « Activer » en haut de la régie et confirmez.',
+                    'Dials locked · Click “Activate” at the top of the console and confirm.') :
+    !online ? T('Cadrans verrouillés · Moteur hors ligne','Dials locked · Engine offline') :
+    T('Cadrans verrouillés · Cliquez sur « Déverrouiller ».','Dials locked · Click “Unlock controls”.');
+  if (label.textContent !== help) label.textContent = help;
+  label.hidden = !help;
+}
 function statusLine(){
   updateModules();
   libraryStatus();
@@ -624,7 +644,7 @@ function statusLine(){
     csrf ? T('Commandes verrouillées','Controls locked') : T('Lecture seule','Read only');
   if (!csrf) return;
   press($('#arm'),armed);
-  $('#arm').textContent = armed ? T('Verrouiller','Lock controls') : T('Déverrouiller','Unlock controls');
+  $('#arm').textContent = deactivated ? T('Lecture seule','Read only') : armed ? T('Verrouiller','Lock controls') : T('Déverrouiller','Unlock controls');
   $('#arm').disabled = !online || blocked || storing || (!armed && sending);
   $('#restoreLive').disabled = !ready() || sending || !!draft || atStart();
   $('#liveBypass').disabled = !ready();
@@ -1073,6 +1093,7 @@ function paint() {
   $('#stamp').textContent = current ? T('Dernier relevé · ','Last reading · ')+time() : T('Aucun relevé','No readings');
 }
 function render(keepDials=false) {
+  showDialLock();
   statusLine();
   document.body.dataset.deep=deactivated?'disabled':online?'active':'unavailable';
   document.body.dataset.state = online ? current.startup : 'offline';
@@ -1104,7 +1125,8 @@ function render(keepDials=false) {
     $('#tabs').hidden = true;
     $('#sectionTitle').textContent = T('Réglages','Settings');
     $('#modeTag').textContent = '';
-    $('#controls').replaceChildren(el('div',T('Aucune valeur reçue du moteur','No engine data received'),'waiting'));
+    $('#controls').replaceChildren(el('div',deactivated ? T('Aucun réglage de démarrage mémorisé','No startup settings saved')
+      : T('Aucune valeur reçue du moteur','No engine data received'),'waiting'));
   }
   paint();
 }
