@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.7
+# RDU Audio · 0.1.0-beta.1-installer.8
 
 [Overview](README.md) · [Validation](VALIDATION.md) · [AzuraCast](https://azuracast.com/)
 
@@ -6,18 +6,18 @@
 
 Réserver cette bêta à une copie privée et isolée. Vérifier les [prérequis](#requirements) et prévoir une coupure de la station de test. Utiliser un terminal interactif sur la machine Linux qui héberge Docker, hors du dossier Compose. Ne jamais inclure de jeton dans la commande ou dans l’URL.
 
-**Les trois méthodes ont réussi** le 19 décembre 2026, chacune sur une instance vierge d’AzuraCast 0.24.1 sous Linux x86-64. Choisir une seule méthode. Le [rapport de validation](VALIDATION.md) détaille les essais de Lite installer.7 et leurs limites.
+**[Lite v0.1.0-beta.1-installer.8](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8)** affiche la version complète dans la [régie](#régie). Choisir une seule des trois méthodes ci-dessous. La suite locale a réussi sur installer.8. Les [essais sur AzuraCast vierge](VALIDATION.md#installation-autonome-du-20-décembre) concernent installer.7.
 
 ### Archive ZIP
 
-Dans GitHub, choisir **Code → Download ZIP**. Extraire toute l’archive, ouvrir un terminal à sa racine et lancer `bash rdu.sh install`. Le script de la racine utilise les sources qui l’accompagnent. Le copier seul ne suffit pas.
+Dans **Assets**, télécharger `RDU-Audio-0.1.0-beta.1-installer.8.zip` et le fichier de même nom terminé par `.sha256`. Dans leur dossier, exécuter `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.8.zip.sha256`. Si le contrôle réussit, extraire toute l’archive, ouvrir un terminal à sa racine et lancer `bash rdu.sh check && bash rdu.sh install`. Le script de la racine utilise les sources qui l’accompagnent. Le copier seul ne suffit pas.
 
 ### Clone Git
 
 Sur la machine Linux, ouvrir le répertoire où créer la copie du projet et lancer les commandes suivantes. Le clone testé utilisait SSH. Pour cet exemple en HTTPS, configurer au préalable l’authentification GitHub avec un compte autorisé à lire le dépôt privé.
 
 ```bash
-git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
+git clone --depth 1 --branch v0.1.0-beta.1-installer.8 https://github.com/radiodeepunderground/RDU-Audio.git &&
 cd RDU-Audio &&
 bash rdu.sh install
 ```
@@ -26,19 +26,21 @@ Pour vérifier la configuration sans installer le plugin, exécuter `bash rdu.sh
 
 ### Script autonome
 
-Sur GitHub, ouvrir [dist](https://github.com/radiodeepunderground/RDU-Audio/tree/main/dist). Télécharger **rdu.sh** et **rdu.sh.sha256** avec **Download raw file**. Transférer ces deux fichiers dans un même dossier vide de la machine Linux. Ce lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
+Dans **Assets** de la [préversion installer.8](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8), télécharger **rdu.sh** et **rdu.sh.sha256**. Transférer ces deux fichiers dans un même dossier vide de la machine Linux. Ce lanceur embarque les sources. Aucune connexion à GitHub depuis le serveur n’est nécessaire.
 
 ```bash
-sha256sum -c rdu.sh.sha256 && bash rdu.sh install
+sha256sum -c rdu.sh.sha256 && bash rdu.sh check && bash rdu.sh install
 ```
 
 Si le contrôle échoue, télécharger à nouveau les deux fichiers depuis la même révision avant de poursuivre.
 
-Lors du [dernier essai du 20 décembre 2026](VALIDATION.md#installation-autonome-du-20-décembre), les deux fichiers de la révision `56c512a` ont suffi pour installer Lite hors connexion sur un AzuraCast 0.24.1 vierge. Un second passage de `install`, puis `check`, a laissé AutoDJ, Icecast et PHP-FPM en fonctionnement sans redémarrage. Pour un nouveau téléchargement, utiliser l’empreinte fournie avec le script. Elle change aussi quand la documentation embarquée évolue.
+Lors du [dernier essai du 20 décembre 2026](VALIDATION.md#installation-autonome-du-20-décembre), les deux pièces jointes de la préversion installer.7 (`749bfdb`) ont suffi pour installer Lite hors connexion sur un AzuraCast 0.24.1 vierge. Un second passage de `install`, puis `check`, a laissé AutoDJ, Icecast et PHP-FPM en fonctionnement sans redémarrage. Pour un nouveau téléchargement, utiliser l’empreinte fournie avec le script. Elle change aussi quand la documentation embarquée évolue.
 
 ### Confirmation et contrôle
 
-Conserver le dossier utilisé pour le contrôle et le retour arrière. Une réexécution vérifie l’installation existante sans la mettre à jour. Sur les trois bancs, cette vérification a laissé AutoDJ et Icecast en fonctionnement.
+**Installation existante.** Relancer `install` vérifie la copie active et conserve sa version. Pour essayer installer.8 sans perturber un autre essai, choisir un banc vierge distinct.
+
+Conserver le dossier utilisé pour le contrôle et le retour arrière. Sur les trois bancs d’essai d’installer.7, la vérification a laissé AutoDJ et Icecast en fonctionnement.
 
 Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêtés. Si plusieurs apparaissent, choisir le numéro de la copie de test. Vérifier la station détectée, saisir l’adresse HTTPS privée sans chemin et recopier le nom exact du conteneur pour autoriser la coupure. Entrée seule à la confirmation annule l’opération. Le script affiche le lien de la régie après installation. Garder le conteneur initial arrêté, ainsi que le dossier de sauvegarde privé en place.
 
@@ -64,6 +66,10 @@ Le [test de quatre heures](VALIDATION.md#endurance-de-quatre-heures) a réussi l
 
 ## Régie
 
+**Identifier la version installée.** Le bandeau supérieur indique **Lite · v0.1.0-beta.1-installer.8**, y compris en plein écran et dans la régie séparée. Pour un signalement, recopier ce numéro avec la version d’AzuraCast. Le numéro de version DSP d’un fichier `.rdu` identifie le processeur du preset.
+
+**Installed version.** The top bar shows the full Lite version in the dashboard, in full screen and in the separate console. Include it with your AzuraCast version when reporting an issue.
+
 **RDU · RESONANCE DYNAMICS UNIT**
 
 **Sillon 89 and Deep Diastema in one AzuraCast station.** This source beta is for web radio operators testing a private copy of their station. The console lives under **Broadcasting → RDU audio processing** and supports English and French, keyboard controls, presets, metering and full screen.
@@ -83,7 +89,7 @@ Le format RDU 1 transporte des paramètres nommés, sans bypass. Il accepte Sill
 
 **Vérifier un transfert entre installations.** Sur une station de test, importer un fichier de chaque processeur, puis réexporter chaque preset sous son nom d’origine. Comparer les fichiers avec `cmp` ou leurs empreintes SHA-256. Réimporter ensuite les téléchargements en acceptant le suffixe `(2)`. Vérifier que les originaux et les copies figurent ensemble dans les banques. Pour comparer une copie, utiliser son propre export de référence puisque le nom fait partie du fichier.
 
-**Résultat du dernier transfert.** Les deux presets exportés sur la révision `2db75d4` ont été importés sur `56c512a`, puis réexportés et réimportés dans une nouvelle session. Les quatre imports ont laissé le direct et le brouillon intacts. Chaque fichier exporté correspondait octet pour octet à son équivalent sur six installations réalisées par ZIP, clone Git ou script autonome. Après redémarrage, chaque banque contenait toujours l’original et sa copie. Le rappel sur AutoDJ a rétabli les 17 réglages de Sillon et les 34 de Deep.
+**Résultat du dernier transfert.** Les deux presets exportés sur la révision `56c512a` ont été importés sur `749bfdb`, puis réexportés et réimportés dans une nouvelle session. Les quatre imports ont laissé le direct et le brouillon intacts. Chaque fichier exporté correspondait octet pour octet à son équivalent sur sept installations réalisées par ZIP, clone Git ou script autonome. Après redémarrage, chaque banque contenait toujours l’original et sa copie. Le rappel sur AutoDJ a rétabli les 17 réglages de Sillon et les 34 de Deep.
 
 **English** · In Sillon 89, open **Export .rdu** and choose the displayed settings, draft or a stored preset in the export dialog. Selecting a preset in Sillon’s main list changes the sound when Sillon is live. In Deep Diastema, save temporary settings first, then open **My presets**, select the preset and use **Export .rdu**. Legacy JSON remains available for Deep.
 
