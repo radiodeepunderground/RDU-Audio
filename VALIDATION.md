@@ -1,8 +1,12 @@
 # RDU Audio 0.1.0-beta.1 · validation des 19 et 20 décembre 2026
 
-**Bêta publique pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
+**Bêta pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
-## Lite · quatre heures sur une station isolée
+[Endurance](#endurance-de-quatre-heures) · [Comparatif Liquidsoap](#comparatif-liquidsoap) · [Restauration](#restauration-et-retour-guidé) · [Guide](GUIDE.md)
+
+Les essais d’endurance, de restauration et de charge portent sur le code de la révision 833ff40. Les mises à jour de la documentation modifient l’empreinte du lanceur autonome. Vérifier chaque téléchargement avec le fichier de contrôle de la même révision.
+
+## Endurance de quatre heures
 
 Les **242 relevés sur 242** sont conformes aux critères de la sonde. Du 19 au 20 décembre 2026, la [révision 833ff40](https://github.com/radiodeepunderground/RDU-Audio/commit/833ff409f6048d6cf80df726bbc10c065ff7ea00) a traité du bruit rose stéréo à 44,1 kHz sur AzuraCast 0.24.1 avec Liquidsoap 2.4.6. Chaque phase comprend un relevé par minute et les deux bornes. Les décodeurs des deux sondes se sont chevauchés au changement de processeur. Le décompte exclut ce chevauchement.
 
@@ -19,7 +23,43 @@ Les **242 relevés sur 242** sont conformes aux critères de la sonde. Du 19 au 
 
 Les deux sorties ont fourni chacune 14 400 secondes de décodage. Aucun décodeur ne s’est arrêté pendant sa période de mesure. Aucun canal entièrement nul sur une seconde, blocage du compteur DSP ou redémarrage des services surveillés n’a été observé. Les 5 062 requêtes Icecast ont reçu une réponse HTTP 200. La sortie est revenue à **Sans traitement**. Les empreintes des deux banques et des deux fichiers de démarrage sont restées identiques.
 
-**Point de vigilance.** Liquidsoap a signalé 355 rattrapages dans les quatre premières secondes de 197 minutes. Le retard médian était de 0,22 s et 15 retards ont atteint au moins une seconde. Des pics de charge de l’hôte coïncident avec certains retards. Pour en isoler la cause, répéter la mesure à charge comparable sur le chemin direct et avec chaque processeur. Les intervalles entre blocs incluent la mise en mémoire tampon et le travail de la sonde. Cette mesure ne suffit pas à exclure des microcoupures audibles. Aucune écoute musicale ni qualification de 24 h n’a été réalisée dans cet essai.
+**Interprétation.** Les 355 rattrapages se concentrent dans les quatre premières secondes de 197 minutes. Le retard médian atteint 0,22 s et 15 alertes atteignent au moins une seconde. Les intervalles entre blocs incluent la mise en mémoire tampon et le travail de la sonde. Le décodage continu ne suffit pas à exclure des microcoupures audibles.
+
+La durée initialement prévue a été ramenée à deux heures par processeur. Le premier journal porte la mention `REVIEW` et le code 130 car la première sonde a été arrêtée volontairement après la bascule vers Deep. Le relais a terminé avec `PASS` et le code 0. La mémoire résidente de Liquidsoap a augmenté de 860 Kio en quatre heures. Cet essai ne permet pas d’écarter une fuite lente. Aucune écoute musicale ni qualification de 24 h.
+
+## Comparatif Liquidsoap
+
+**Avec un seul banc de test actif, Liquidsoap n’a signalé aucun rattrapage en 30 minutes.** Le 20 décembre 2026, deux essais ont utilisé la même station Lite, le même bruit rose stéréo à 44,1 kHz et les mêmes flux à 256 et 128 kbit/s. La station principale est restée en service. Cinq cycles de deux minutes par mode donnent dix minutes par mode et par essai. Les 30 passages sont appariés par position dans le cycle de dix minutes.
+
+| Sortie | Alertes avec neuf bancs | Alertes avec un banc | Attente CPU avec neuf bancs | Attente CPU avec un banc |
+| --- | ---: | ---: | ---: | ---: |
+| Sans traitement | 14 | 0 | 1 700 ms | 45 ms |
+| Sillon 89 | 14 | 0 | 1 729 ms | 49 ms |
+| Deep Diastema | 17 | 0 | 1 715 ms | 43 ms |
+
+L’attente CPU est le temps cumulé pendant lequel le thread d’horloge Liquidsoap, prêt à travailler, attend le processeur. Le tableau donne sa moyenne sur les quatre premières secondes de chaque minute. Le retard signalé par Liquidsoap et la durée d’une coupure audible sont des mesures distinctes.
+
+- **Neuf bancs.** Les 45 alertes se répartissent sur 24 minutes, huit par mode. Le retard maximal atteint 0,95 s. Les trois alertes supplémentaires de Deep ne suffisent pas à classer les moteurs.
+- **Un banc.** Après mise au repos des huit autres copies, la charge moyenne de l’hôte dans ces fenêtres passe de 66,59 % à 11,25 %. L’attente moyenne baisse de 1 714,74 à 45,76 ms, soit 97,3 %. Les deux indicateurs baissent dans les 30 paires. La commande `azuracast:sync:run` reste observable à chaque changement de minute dans les deux essais.
+- **Après remise en service.** Sept alertes réapparaissent sur quatre des cinq minutes suivantes, avec un maximum de 1,00 s. Cette courte observation inclut la charge du redémarrage.
+
+Les deux MP3 ont fourni chacun 1 800 secondes décodées par essai. Avec le banc unique, les 638 réponses Icecast étaient HTTP 200. Aucun redémarrage des services de Lite, aucune modification persistante des banques ou des réglages de démarrage.
+
+### Témoin sans module
+
+En sortie directe, la [boucle audio](plugins/ladspa/console.hpp) calcule encore les deux moteurs pour assurer les transitions. Un essai distinct de dix minutes a donc comparé simultanément deux stations, avec la même image AzuraCast et le même bruit rose.
+
+| Mesure | AzuraCast sans module | Lite en sortie directe |
+| --- | ---: | ---: |
+| Rattrapages | 0 | 23 |
+| Minutes avec alerte | 0/10 | 9/10 |
+| Retard maximal signalé | Aucun | 1,26 s |
+| CPU moyen du thread d’horloge hors pic, en part d’un cœur | 3,34 % | 8,77 % |
+| Attente CPU moyenne en début de minute | 0,85 s | 1,97 s |
+
+La mesure hors pic couvre les dix secondes entre 15 et 5 secondes avant chaque minute. Le témoin venait de redémarrer. Son journal signale un délai d’initialisation AutoDJ dépassé sur ce banc sans playlist. Le fichier de contrôle était lu en boucle et les quatre flux ont continué à se décoder.
+
+**Conclusion pour cet hôte.** Les pointes de charge simultanées des copies sont le facteur dominant observé. Le module réduit aussi la marge CPU disponible. Ces essais ne fixent aucun nombre maximal de stations et ne permettent pas d’isoler la part exacte de chaque tâche. Pour reproduire la mesure, commencer avec un seul banc, puis comparer avec une station sans module à charge équivalente.
 
 ## Lite · trois installations depuis GitHub
 
@@ -59,15 +99,17 @@ Les premiers fichiers Sillon 89 et Deep Diastema provenaient du rack complet. La
 
 Sur chaque banc, les quatre réponses HTTP 400 provenaient de la route Icecast `/admin/listclients`. À deux démarrages, les requêtes ont précédé la connexion des deux sources. Les interrogations suivantes ont renvoyé HTTP 200 en 11 à 15 secondes. Ces réponses concernaient la liste des auditeurs. Les imports valides ont tous renvoyé HTTP 200. Les journaux examinés ne signalent aucune erreur RDU ni erreur fatale PHP.
 
-Les deux sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo décodées en deux secondes. Ces essais sur signal synthétique ne valident ni la qualité à l’écoute, ni l’endurance, ni une migration ou une restauration, ni une diffusion publique.
+Les deux sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo décodées en deux secondes. Ces trois essais d’installation sur signal synthétique ne couvrent ni l’écoute, ni une migration, ni la diffusion publique. L’endurance et la restauration ont fait l’objet des essais distincts décrits dans ce rapport.
 
-## Lite · restauration et retour arrière
+## Restauration et retour guidé
 
 Le 19 décembre 2026, le lanceur autonome de la [révision 833ff40](https://github.com/radiodeepunderground/RDU-Audio/commit/833ff409f6048d6cf80df726bbc10c065ff7ea00) a été testé sur une station isolée. Son empreinte SHA-256 est `4355804de995d3fa8ecc8248d5f9a8dc7239ccec19dfa102a55f2c4b12973380`.
 
-- Sur dix volumes distincts, les 326 entrées de la sauvegarde à froid correspondaient aux données restaurées. Le graphe Liquidsoap initial a été retrouvé sans insertion RDU.
-- Le retour guidé a refusé de démarrer la station d’origine quand la copie Lite était arrêtée. Après redémarrage de la seule copie Lite, le retour guidé a réussi et les deux banques sont restées intactes.
+- **Restauration d’urgence hors ligne.** Après contrôle de `SHA256SUMS`, l’archive de 7 439 346 octets a été extraite dans dix volumes neufs et vides. Les 326 entrées correspondaient avant démarrage. La base, la station, le signal de contrôle et le graphe Liquidsoap initial sans insertion RDU ont été retrouvés. Cette archive précède les imports de presets.
+- **Retour guidé après incident simulé.** Après installation sur la copie restaurée et import d’un preset par moteur, la copie Lite a été arrêtée. Le lanceur a refusé le retour avec le code 1 et le message `Start the test candidate before rollback`. Après redémarrage de la seule copie Lite, contrôle et confirmation de la sortie directe, `rollback` a terminé avec le code 0 et l’état `restored`. Le graphe initial et les empreintes des deux banques ont été vérifiés. Les fichiers de banque restent sur les volumes après le retrait de l’interface.
 - Après chaque restauration, les sorties MP3 à 256 et 128 kbit/s ont chacune fourni 88 200 trames stéréo en deux secondes. Le signal de test était synthétique.
+
+La [procédure de secours](GUIDE.md#retour-guidé-et-restauration-durgence) utilise les fichiers produits par le lanceur. La restauration de l’archive reste manuelle. Vérifier la sauvegarde de chaque station cible avant de compter sur cette procédure.
 
 ## Première ouverture de la régie
 
@@ -93,9 +135,9 @@ Le retard est estimé sur une plage de 0 à 8 s, par pas de 40 ms. La précision
 
 ## Essais complémentaires et versions antérieures
 
-Le [test navigateur local](tests/preset-files.cjs) couvre les téléchargements, les réimports, les métadonnées et les refus. Les huit tests de l’assistant simulent Docker. Les résultats Linux en tête de ce rapport proviennent de trois installations réelles et isolées.
+Le [test navigateur local](tests/preset-files.cjs) couvre les téléchargements, les réimports, les métadonnées et les refus. Les huit tests de l’assistant simulent Docker. Les trois méthodes d’installation ont également été vérifiées sur des instances Linux réelles et isolées.
 
-La version installer.6 avait aussi passé un retrait et une réinstallation autonome sur AzuraCast 0.24.1 sous Linux x86-64. Ces deux opérations restent à vérifier avec installer.7.
+La version installer.6 avait aussi passé un retrait et une réinstallation autonome sur AzuraCast 0.24.1 sous Linux x86-64. Le retour guidé d’installer.7 est documenté ci-dessus. Une nouvelle installation autonome après ce retrait reste à vérifier.
 
 ## Lanceur guidé · installer.2
 

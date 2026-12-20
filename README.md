@@ -22,7 +22,7 @@ In **Smart** or **Expert**, click a module in the **Chain** row to switch it off
 
 ## Installation
 
-**Lite · Public beta for Linux test stations.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
+**Lite · Beta for Linux test stations.** Use a dedicated, offline test copy. Installation and rollback interrupt the station. Keep this beta off public streams.
 
 You need an existing single-service AzuraCast Docker Compose project, private station ID 1, Liquidsoap AutoDJ, Icecast, a default MP3 mount and a private HTTPS address. Check the [full requirements](GUIDE.md#requirements) first. Setting up AzuraCast itself is a [separate step](https://azuracast.com/docs/getting-started/installation/docker/).
 
@@ -36,7 +36,7 @@ You need an existing single-service AzuraCast Docker Compose project, private st
 | **Git clone over SSH** | Run the root script in the checkout. | Passed |
 | **Standalone download** | Verify the two files from `dist/` in an empty directory, then run the script. | Passed |
 
-**With Git**, open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
+**With Git**, use an account with read access to this private repository. The test used SSH. For the HTTPS example below, configure GitHub authentication first. Open a terminal on the Linux Docker host in a directory outside your AzuraCast project. The installer checks the station and asks for confirmation before interrupting it.
 
 ```bash
 git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
@@ -86,9 +86,15 @@ Choose **Import .rdu** in Sillon or **Import .rdu / JSON** in Deep. Check the de
 
 ## Project status
 
-**Four-hour test on an isolated station.** Both MP3 streams decoded for four hours, with two hours on each processor. All 242 checks passed. Liquidsoap logged 355 clock catch-ups, with a maximum delay of 1.44 seconds. Their cause remains open. The test used synthetic noise and cannot rule out audible dropouts. See the [measurements and limitations](VALIDATION.md).
+**Four-hour endurance test.** On 19–20 December 2026, both MP3 streams decoded for four hours on synthetic noise, two hours per processor. All 242 checks passed. Liquidsoap also logged 355 clock catch-ups, with a maximum delay of 1.44 s.
 
-Independent extension for AzuraCast. In all three tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart.
+**Shared host load.** In two matched 30-minute runs, Liquidsoap logged 45 catch-ups with nine test instances active and none with only the Lite test instance active. Seven returned in five minutes after the other labs resumed. For repeatable measurements, run one test instance at a time. See the [Liquidsoap comparison](VALIDATION.md#comparatif-liquidsoap) for the separate control without the plugin.
+
+**Emergency recovery.** An offline restore to ten fresh volumes matched all 326 archive entries. Guided rollback preserved both preset banks when the Lite copy was running. If it cannot start, follow the [recovery guide](GUIDE.md#recovery) before starting the original service.
+
+**Preset portability.** In all three installation tests, AutoDJ restored 17/17 Sillon and 34/34 Deep settings on recall. The exported files exclude bypass. The banks and startup settings survived a container restart.
+
+These tests cover a private lab. A 24-hour run, listening tests and validation on the target station remain open. RDU Audio is an independent extension for AzuraCast.
 
 ## License
 

@@ -14,7 +14,7 @@ Dans GitHub, choisir **Code → Download ZIP**. Extraire toute l’archive, ouvr
 
 ### Clone Git
 
-Sur la machine Linux, ouvrir le répertoire où créer la copie du projet et lancer les commandes suivantes. Le clone HTTPS du dépôt public ne demande ni compte ni clé SSH.
+Sur la machine Linux, ouvrir le répertoire où créer la copie du projet et lancer les commandes suivantes. Le clone testé utilisait SSH. Pour cet exemple en HTTPS, configurer au préalable l’authentification GitHub avec un compte autorisé à lire le dépôt privé.
 
 ```bash
 git clone --depth 1 https://github.com/radiodeepunderground/RDU-Audio.git &&
@@ -45,6 +45,14 @@ Le lanceur repère les conteneurs web AzuraCast, y compris les originaux arrêt�
 - **En cas de détection incomplète**, indiquer le nom exact du conteneur initial, par exemple `bash rdu.sh check MON_CONTENEUR`. Le nom fonctionne aussi pour les deux autres commandes. Ne jamais viser le service temporaire créé par RDU.
 
 Le lanceur autonome contient le ZIP source. Comparer son empreinte à celle reçue par un canal fiable avant exécution avec `sha256sum -c rdu.sh.sha256`. Le petit lanceur dans le ZIP nécessite les autres fichiers extraits. Aucun téléchargement de code par le lanceur.
+
+### Mesurer la charge de Liquidsoap
+
+Pour un premier essai, garder une seule instance de test active sur l’hôte. Vérifier les deux flux et relever les heures des messages `we must catchup`. Examiner en particulier la charge CPU pendant les quatre premières secondes de chaque minute. Une moyenne sur une minute peut masquer ce pic.
+
+Le [test de quatre heures](VALIDATION.md#endurance-de-quatre-heures) a réussi les 242 contrôles de la sonde, avec 355 alertes d’horloge. Lors du [comparatif](VALIDATION.md#comparatif-liquidsoap), le nombre d’alertes en 30 minutes est passé de 45 à zéro après la mise au repos des huit autres bancs. La station principale restait en service. Ce résultat dépend de la charge de cet hôte.
+
+**Sans traitement** envoie le signal direct aux encodeurs. Lite continue de calculer les deux moteurs pour assurer les transitions. Pour mesurer le coût du module, comparer avec une station équivalente dépourvue de l’insertion LADSPA, à source et débits identiques.
 
 ## Requirements
 
@@ -138,9 +146,33 @@ Répéter la commande install avec le même nom d’origine vérifie le montage 
 python3 tools/install.py rollback MON_CONTENEUR --yes
 ```
 
-Le retour vérifie le graphe, retire la ligne, arrête la copie et redémarre le conteneur d’origine. Les réglages, conteneurs arrêtés et volumes restent présents. Après un incident, utiliser check et rollback sur ce même nom. En cas de divergence, interrompre les opérations, comparer les graphes et ne jamais écraser une modification concurrente. Le répertoire caché .rdu-audio-… du projet Compose contient les montages actifs, le descripteur résolu, des configurations confidentielles et volumes.tar.gz. Le conserver privé sur place, hors dépôt. Pour une restauration de secours vérifier SHA256SUMS dans la sauvegarde puis restaurer hors ligne dans de nouveaux volumes dédiés. Ne jamais extraire sur une station active.
+### Retour guidé et restauration d’urgence
 
-**English.** Use the two commands above on an isolated, single-service Compose lab only. Replace MON_CONTENEUR with the original web container name and studio.invalid with the actual private HTTPS host. The installer stops that container and runs a separate Compose service on its named volumes. Keep the hidden state directory private and in place. Never start the original concurrently. Use the original name for checks and rollback. Installation and rollback interrupt the test station. The manual procedure below is an alternative for experienced operators.
+Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les presets `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
+
+| Situation | Conduite à tenir |
+| --- | --- |
+| La copie Lite fonctionne | Confirmer **Sans traitement**. Lancer `bash rdu.sh check MON_CONTENEUR` puis `bash rdu.sh rollback MON_CONTENEUR` avec le nom de l’original. Confirmer la coupure. Le lanceur vérifie le graphe, retire la ligne RDU, arrête la copie et démarre l’original. |
+| Le lanceur affiche `Start the test candidate before rollback` | Laisser l’original arrêté. Identifier la copie Lite de cette installation, vérifier qu’aucun autre service n’utilise ses volumes et redémarrer uniquement cette copie si elle peut repartir. Contrôler sa sortie avant de reprendre le retour guidé. |
+| La copie ne redémarre plus | Utiliser la sauvegarde à froid sur des volumes distincts, selon la procédure ci-dessous. |
+| Le graphe ou les montages divergent | Interrompre la procédure et comparer les configurations. Préserver toute modification concurrente. |
+
+**Restauration hors ligne.** Le lanceur crée la sauvegarde pendant l’installation. La récupération de l’archive est une opération manuelle.
+
+1. Identifier le dossier privé de la bonne installation. Depuis ce dossier, vérifier `sha256sum -c SHA256SUMS`. En cas d’échec, interrompre la restauration.
+2. Préparer un projet isolé avec l’image et la configuration sauvegardées. Affecter à chaque destination un volume neuf et vide. Vérifier les chemins de l’archive et les montages résolus avant extraction.
+3. Restaurer `volumes.tar.gz` hors ligne en préservant les droits et propriétaires. Ne jamais extraire sur une station active. Comparer les données à l’archive avant de démarrer la copie restaurée.
+4. Vérifier la station, la base, le graphe Liquidsoap sans insertion RDU et les flux Icecast. N’importer des presets récents que dans une installation compatible.
+
+### Recovery
+
+Keep the original container stopped while Lite uses its volumes. To roll back, select **No processing**, confirm and run `bash rdu.sh check ORIGINAL_CONTAINER` followed by `bash rdu.sh rollback ORIGINAL_CONTAINER`. Both commands take the original container name. Rollback interrupts the test station.
+
+If the installed Lite copy is stopped, the launcher may require it to be running before it can detach the module. Check volume ownership and start only that copy if safe. Stop if the graph or mounts have changed.
+
+If Lite cannot start, keep the installation directory private. Verify `sha256sum -c SHA256SUMS` in the matching backup directory. Restore `volumes.tar.gz` offline to fresh, empty volumes in a separate project using the saved configuration and matching image. Compare the restored files before starting the recovered service. Check the original graph and both streams. Keep recent settings and exported presets separately.
+
+See the [recovery test](VALIDATION.md#restauration-et-retour-guidé) for the two procedures and their limits.
 
 ## Try it in a disposable lab
 
@@ -151,7 +183,7 @@ docker pull ghcr.io/azuracast/azuracast:0.24.1
 bash tools/lab.sh
 ```
 
-See the [validation report](VALIDATION.md) for what was measured and what is still open. Keep this beta off public streams. A live control affects the selected station's actual encoder input. The first activation on a new installation requires an AutoDJ restart.
+For timing tests, run one test instance at a time. **No processing** still runs both engines for transitions. Use a separate station without the module as the baseline. See the [validation report](VALIDATION.md) for the measured limits. Keep this beta off public streams. A live control affects the selected station's actual encoder input. The first activation on a new installation requires an AutoDJ restart.
 
 ## How it works
 
