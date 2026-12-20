@@ -8,7 +8,7 @@ captures = {
     'sillon-89.png': 'da53cb03208e8883070049dd2a35d0628d52b6957b3f136519c578e56b36446e',
 }
 logos = ('rdu-dark.svg', 'rdu-light.svg')
-version = '0.1.0-beta.1-installer.8'
+version = '0.1.0-beta.1-installer.9'
 name_base = 'RDU-Audio-' + version
 
 
