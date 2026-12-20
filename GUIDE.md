@@ -34,7 +34,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh install
 
 Si le contrôle échoue, télécharger à nouveau les deux fichiers depuis la même révision avant de poursuivre.
 
-Le [20 décembre 2026](VALIDATION.md#installation-autonome-du-20-décembre), ces deux fichiers de la révision `2db75d4` ont suffi pour installer Lite hors connexion sur un AzuraCast 0.24.1 vierge. Un second passage de `install`, puis `check`, a laissé AutoDJ, Icecast et PHP-FPM en fonctionnement sans redémarrage.
+Lors du [dernier essai du 20 décembre 2026](VALIDATION.md#installation-autonome-du-20-décembre), les deux fichiers de la révision `56c512a` ont suffi pour installer Lite hors connexion sur un AzuraCast 0.24.1 vierge. Un second passage de `install`, puis `check`, a laissé AutoDJ, Icecast et PHP-FPM en fonctionnement sans redémarrage. Pour un nouveau téléchargement, utiliser l’empreinte fournie avec le script. Elle change aussi quand la documentation embarquée évolue.
 
 ### Confirmation et contrôle
 
@@ -83,7 +83,7 @@ Le format RDU 1 transporte des paramètres nommés, sans bypass. Il accepte Sill
 
 **Vérifier un transfert entre installations.** Sur une station de test, importer un fichier de chaque processeur, puis réexporter chaque preset sous son nom d’origine. Comparer les fichiers avec `cmp` ou leurs empreintes SHA-256. Réimporter ensuite les téléchargements en acceptant le suffixe `(2)`. Vérifier que les originaux et les copies figurent ensemble dans les banques. Pour comparer une copie, utiliser son propre export de référence puisque le nom fait partie du fichier.
 
-Le 20 décembre, chacun des quatre exports correspondait octet pour octet à son équivalent sur cinq installations réalisées par ZIP, clone Git ou script autonome. Après redémarrage, les deux banques contenaient toujours deux entrées chacune. Sur la station de test, le rappel a rétabli 17 réglages sur 17 pour Sillon et 34 sur 34 pour Deep.
+**Résultat du dernier transfert.** Les deux presets exportés sur la révision `2db75d4` ont été importés sur `56c512a`, puis réexportés et réimportés dans une nouvelle session. Les quatre imports ont laissé le direct et le brouillon intacts. Chaque fichier exporté correspondait octet pour octet à son équivalent sur six installations réalisées par ZIP, clone Git ou script autonome. Après redémarrage, chaque banque contenait toujours l’original et sa copie. Le rappel sur AutoDJ a rétabli les 17 réglages de Sillon et les 34 de Deep.
 
 **English** · In Sillon 89, open **Export .rdu** and choose the displayed settings, draft or a stored preset in the export dialog. Selecting a preset in Sillon’s main list changes the sound when Sillon is live. In Deep Diastema, save temporary settings first, then open **My presets**, select the preset and use **Export .rdu**. Legacy JSON remains available for Deep.
 
