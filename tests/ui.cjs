@@ -118,6 +118,32 @@ async function main(){
         const lockedChain=async()=>assert.equal(await deep.locator('#modules button:disabled').count(),6);
         await lockedChain();
         assert.equal(await editable.count(),0);
+        const lockMessage=deep.locator('#dialLock');
+        const assertLocks=async (message)=>{
+            assert.equal(await deep.locator('#controls').getAttribute('aria-disabled'),'true');
+            assert.match(await lockMessage.innerText(),message);
+            const dials=deep.locator('#controls .dial');
+            assert.ok(await dials.count()>0);
+            assert.equal(await dials.locator('svg:visible').count(),await dials.count());
+            assert.equal(await deep.locator('#controls [tabindex]').count(),0);
+            assert.equal(await dials.first().evaluate(el=>getComputedStyle(el).cursor),'not-allowed');
+        };
+        const assertUnlocked=async()=>{
+            assert.equal(await deep.locator('#controls').getAttribute('aria-disabled'),'false');
+            assert.ok(await lockMessage.isHidden());
+            assert.equal(await deep.locator('.dial svg').count(),0);
+        };
+        await assertLocks(/Cadrans verrouillés.*Activer/);
+        const lockedCount=adjustments;
+        await warmth.click();
+        await clarity.dblclick();
+        await deep.locator('#expert').click();
+        await ui('language').selectOption('en');
+        await assertLocks(/Dials locked.*Activate/);
+        await ui('language').selectOption('fr');
+        await deep.locator('#smart').click();
+        assert.equal(adjustments,lockedCount);
+        await assertSlot('sillon');
         await switchTo('deep');
         await rack.locator('#sound').filter({hasText:/dBFS/}).waitFor();
         const monitor=await ui('audio').evaluate(a=>[a.currentTime,a.paused,window.monitorStops]);
@@ -231,14 +257,17 @@ async function main(){
         await deep.locator('#restoreLive').click();
         await deep.locator('#feedback[data-tone=ok]').waitFor();
         assert.deepEqual((await ok('snapshot')).values,initialDeep.values);
+        await assertUnlocked();
         const arm=deep.locator('#arm');
         await arm.click();
+        await assertLocks(/Cadrans verrouillés.*Déverrouiller/);
         await page.waitForResponse(r=>r.url().endsWith('/snapshot'));
         await lockedChain();
         assert.equal(await editable.count(),0);
         assert.ok(await deep.locator('#liveBypass').isDisabled());
         await arm.click();
         await editable.waitFor();
+        await assertUnlocked();
         const snapshot=await ok('snapshot');
         const other={session:snapshot.session,revision:snapshot.revision,values:[...snapshot.values]};
         other.values[9]+=other.values[9]<100?1:-1;
@@ -314,6 +343,7 @@ async function main(){
         await deep.locator('body[data-deep=disabled]').waitFor();
         assert.equal(await editable.count(),0);
         await assertSlot('empty');
+        await assertLocks(/Dials locked.*Activate/);
         console.log('PASS Deep reactivation and read-only state after deactivation');
         denied=true;
         await ui('reload').click();
