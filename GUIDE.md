@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.10
+# RDU Audio · 0.1.0-beta.1-installer.11
 
 [English](GUIDE.en.md) · [Présentation](README.fr.md) · [Essais](VALIDATION.md)
 
@@ -8,12 +8,28 @@
 
 - Hôte Linux privé, Bash, Python 3.10 ou supérieur, Docker local avec Compose v2, tar et sha256sum. Utilisez un répertoire Compose fiable, accessible en écriture et hors Git. Prévoyez l’espace nécessaire pour sauvegarder tous les volumes à froid. Suspendez les mises à jour et les modifications simultanées.
 - Un seul service non privilégié nommé `web`, redémarrage automatique désactivé, volumes nommés, réseau `none` ou `bridge` avec ports limités à la boucle locale. L’image AzuraCast d’origine doit être présente localement avec g++, les en-têtes LADSPA, PHP, Python et Liquidsoap.
-- Une seule station privée démarrée, nº 1, un seul super administrateur, page et API publiques désactivées. Icecast, Liquidsoap, encodeurs partagés et point de montage MP3 AutoDJ par défaut. Aucun DJ en direct, redémarrage en attente, traitement concurrent ou autre extension. La section personnalisée avant diffusion doit être libre.
+- Une seule station privée démarrée, nº 1, un seul super administrateur, page et API publiques désactivées. Icecast, Liquidsoap, encodeurs partagés et point de montage MP3 AutoDJ par défaut. Aucun DJ en direct, redémarrage en attente, traitement personnalisé concurrent ou autre extension. La section personnalisée avant diffusion doit être libre.
 - Préparez l’accès HTTPS privé séparément. En réseau `none`, prévoyez un tunnel. L’assistant ne publie aucun port et ne configure ni DNS ni certificat.
 
 ## Installation guidée
 
 Dans un terminal interactif sur l’hôte Docker, lancez `bash rdu.sh --lang fr --help` pour afficher l’aide. L’option `--lang fr` ou `--lang en` a priorité sur `RDU_LANG`, puis sur `LC_ALL`, `LC_MESSAGES` et `LANG`. Les variantes françaises sont reconnues. Les autres langues utilisent l’anglais. Cette préférence reste indépendante de la régie.
+
+### Depuis GitHub
+
+Après sauvegarde, sur l’hôte Linux avec `curl`, cette commande exécute le fichier [install.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/install.sh) de la branche principale. Consultez-le avant exécution. Le premier téléchargement doit réussir en entier. Le script contrôle ensuite l’empreinte SHA-256 du lanceur avant de l’exécuter. Cette empreinte provient du même dépôt.
+
+```bash
+(rdu=$(curl -qfsSL --proto '=https' https://raw.githubusercontent.com/radiodeepunderground/RDU-Audio/main/install.sh) && RDU_LANG=fr bash -c "$rdu")
+```
+
+Pour contrôler sans installer, ajoutez ` -- check` après `"$rdu"` avant la parenthèse finale. Le script conserve le lanceur de cette version pour les contrôles suivants et le retour. Il refuse un fichier modifié ou un lien symbolique. Relancer la même version vérifie l’installation existante sans la mettre à niveau.
+
+```bash
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang fr check
+```
+
+**RDU Audio OFF** indique que le traitement intégré d’AzuraCast est actif. Le module RDU est alors omis de la chaîne générée et la régie refuse les commandes. Pour l’utiliser, choisissez **Aucun** dans le traitement audio AutoDJ, enregistrez, redémarrez AutoDJ et actualisez la régie. Un traitement RDU mémorisé peut reprendre. Les changements en attente verrouillent les commandes. La protection ne détecte pas tous les effets Liquidsoap personnalisés.
 
 ### Lanceur autonome
 
@@ -25,7 +41,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang fr check && bash rdu.sh --lang 
 
 ### Archive source et copie Git
 
-Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.10.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.10 dans le guide et dans les deux bandeaux. Un clone de la version publique antérieure ne contient pas ces changements.
+Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.11.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.11 dans le guide et dans les deux bandeaux. Un clone de la version publique antérieure ne contient pas ces changements.
 
 ```bash
 bash rdu.sh --lang fr check && bash rdu.sh --lang fr install
@@ -37,15 +53,15 @@ Sans action, le lanceur effectue un contrôle. Si plusieurs conteneurs sont dét
 
 Vérifiez la station, le compte et le MP3. Indiquez l’hôte HTTPS privé sans chemin. Recopiez le nom exact du conteneur pour autoriser la coupure. Entrée seule annule la confirmation.
 
-L’assistant compile dans un conteneur sans réseau, prépare un service Compose distinct, arrête l’original, vérifie la sauvegarde à froid, démarre la copie sur les mêmes volumes et insère le traitement avant encodage. Il affiche ensuite l’URL. **Gardez l’original arrêté. Ne lancez jamais les deux services sur les mêmes volumes.** Relancer `install` vérifie la copie active sans la redémarrer. Une réinstallation après retrait peut rappeler le dernier traitement mémorisé. Conservez le dossier privé.
+L’assistant compile dans un conteneur sans réseau, prépare un service Compose distinct, arrête l’original, vérifie la sauvegarde à froid, démarre la copie sur les mêmes volumes et insère RDU avant encodage si le traitement natif est désactivé. Il affiche ensuite l’URL. **Gardez l’original arrêté. Ne lancez jamais les deux services sur les mêmes volumes.** Relancer `install` vérifie la copie active sans la redémarrer. Une réinstallation après retrait peut rappeler le dernier traitement mémorisé. Conservez le dossier privé.
 
 ## Régie
 
 Ouvrez **Diffusion → Traitement audio RDU** avec le compte détecté. La régie suit la langue du tableau de bord ou du navigateur à la première visite. **FR / EN** mémorise le choix si le stockage local est disponible. La fenêtre séparée utilise la langue du navigateur en l’absence de préférence. Changer de langue conserve les valeurs et la sortie. Les marques, les noms enregistrés, les clés techniques et les unités gardent leur orthographe.
 
-Le bandeau indique **Lite · v0.1.0-beta.1-installer.10** ou **RDU Lite · v0.1.0-beta.1-installer.10** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+Le bandeau indique **Lite · v0.1.0-beta.1-installer.11** ou **RDU Lite · v0.1.0-beta.1-installer.11** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
 
-Sur une installation vierge, vérifiez **Sans traitement**. Utilisez **VU seuls** ou **Lecture** à faible volume. Sélectionnez la façade, cliquez sur **Activer** puis confirmez. Vérifiez **Sortie AutoDJ**. Le processeur choisi reste mémorisé. Dans Sillon, les valeurs activées sont également conservées. Pour garder les modifications suivantes, utilisez **Mémoriser au démarrage**. Le brouillon et les préréglages personnels sont distincts. Le contournement reste temporaire.
+Avec le traitement natif désactivé, sur une installation vierge, vérifiez **Sans traitement**. Utilisez **VU seuls** ou **Lecture** à faible volume. Sélectionnez la façade, cliquez sur **Activer** puis confirmez. Vérifiez **Sortie AutoDJ**. Le processeur choisi reste mémorisé. Dans Sillon, les valeurs activées sont également conservées. Pour garder les modifications suivantes, utilisez **Mémoriser au démarrage**. Le brouillon et les préréglages personnels sont distincts. Le contournement reste temporaire.
 
 | État de la régie | Action |
 | --- | --- |
@@ -110,7 +126,7 @@ python3 tools/install.py --lang fr check MON_CONTENEUR &&
 python3 tools/install.py --lang fr install MON_CONTENEUR --host studio.invalid --yes
 ```
 
-Pour le retour avancé, confirmez d’abord **Sans traitement**.
+Pour le retour avancé, rétablissez les réglages AutoDJ initiaux puis, si RDU est disponible, confirmez **Sans traitement**.
 
 ```bash
 python3 tools/install.py --lang fr rollback MON_CONTENEUR --yes
@@ -118,11 +134,11 @@ python3 tools/install.py --lang fr rollback MON_CONTENEUR --yes
 
 ### Retour guidé et restauration d’urgence
 
-Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
+Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Après installation depuis GitHub, ouvrir d’abord `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11"`. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
 
 | Situation | Conduite à tenir |
 | --- | --- |
-| La copie Lite fonctionne | Confirmer **Sans traitement**. Lancer `bash rdu.sh --lang fr check MON_CONTENEUR` puis `bash rdu.sh --lang fr rollback MON_CONTENEUR` avec le nom de l’original. Confirmer la coupure. Le lanceur vérifie le graphe, retire la ligne RDU, arrête la copie et démarre l’original. |
+| La copie Lite fonctionne | Rétablir les réglages AutoDJ initiaux et appliquer les changements. Si RDU est disponible, confirmer **Sans traitement**. Lancer `bash rdu.sh --lang fr check MON_CONTENEUR` puis `bash rdu.sh --lang fr rollback MON_CONTENEUR` avec le nom de l’original. Confirmer la coupure. Le lanceur vérifie le graphe, retire la ligne RDU, arrête la copie et démarre l’original. |
 | Le lanceur affiche `Démarrez le conteneur de test avant de revenir à l’origine` | Laisser l’original arrêté. Identifier la copie Lite de cette installation, vérifier qu’aucun autre service n’utilise ses volumes et redémarrer uniquement cette copie si elle peut repartir. Contrôler sa sortie avant de reprendre le retour guidé. |
 | La copie ne redémarre plus | Utiliser la sauvegarde à froid sur des volumes distincts, selon la procédure ci-dessous. |
 | Le graphe ou les montages divergent | Interrompre la procédure et comparer les configurations. Préserver toute modification concurrente. |
@@ -182,10 +198,10 @@ La commande affiche le chemin du kit privé dans `build/`. Elle attend l’ident
 
 1. Garder le kit hors du conteneur à un emplacement durable et privé. Ajouter les deux montages au service web dans un fichier complémentaire Compose. Préserver les montages existants et contrôler la configuration effective avant de recréer le conteneur de test.
 2. Dans le dossier persistant `config` de la station, créer `.rdu-beta` en mode 0700 sous le compte AzuraCast. Vérifier que Liquidsoap et PHP utilisent ce même UID. Garder ce dossier hors Git.
-3. Contrôler `liquidsoap -h ladspa.rdubeta` dans le conteneur. Utiliser les encodeurs partagés sans autre traitement. Insérer `radio = ladspa.rdubeta(radio)` une seule fois dans la section avant diffusion. Valider le graphe généré, redémarrer l’AutoDJ de test et vérifier le socket et les deux canaux.
+3. Contrôler `liquidsoap -h ladspa.rdubeta` dans le conteneur. Utiliser les encodeurs partagés sans autre traitement. Insérer `# RDU Audio Lite - managed` une seule fois dans la section avant diffusion. Valider le graphe généré, redémarrer l’AutoDJ de test et vérifier le socket et les deux canaux.
 4. Recharger le tableau de bord. Vérifier la station, le compte, la sortie, le montage MP3, les préréglages et le rappel au démarrage. La régie séparée autorisée se trouve sur `/deep-diastema/station/1/rack`.
 
-**Retour manuel.** Confirmer **Sans traitement**. Retirer uniquement la ligne du module, valider le graphe rétabli, redémarrer l’AutoDJ de test et vérifier les sorties avant de retirer les deux montages. Conserver le répertoire des réglages. Après une mise à jour AzuraCast, revérifier montages, UID, menu, session, graphe, son et rappel. Une modification de l’interface peut nécessiter une adaptation.
+**Retour manuel.** Confirmer **Sans traitement**. Retirer uniquement le commentaire de gestion RDU, valider le graphe rétabli, redémarrer l’AutoDJ de test et vérifier les sorties avant de retirer les deux montages. Conserver le répertoire des réglages. Après une mise à jour AzuraCast, revérifier montages, UID, menu, session, graphe, son et rappel. Une modification de l’interface peut nécessiter une adaptation.
 
 ## Développement
 
@@ -199,7 +215,7 @@ bash tools/verify.sh
 bash tools/sanitize.sh
 ```
 
-La commande sans navigateur est `bash tools/verify.sh --engine-only`. Le paquet provient de l’index Git. Vérifier les fichiers, indexer uniquement les sources prévues, puis lancer `python3 tools/pack.py`. Le paquet, le lanceur autonome et les empreintes arrivent dans `build/`. Comparer ou remplacer ensemble les deux fichiers de `dist/`, exclus de l’archive embarquée. Ne jamais distribuer les données de liaison de station, identifiants générés, bases, sauvegardes ou fichiers compilés des kits de développement.
+La commande sans navigateur est `bash tools/verify.sh --engine-only`. Le paquet provient de l’index Git. Vérifier les fichiers, indexer uniquement les sources prévues, puis lancer `python3 tools/pack.py`. Le paquet, le lanceur autonome et les empreintes arrivent dans `build/`. Comparer ou remplacer ensemble les deux fichiers de `dist/`, exclus de l’archive embarquée. Mettre à jour la version et le SHA-256 dans `install.sh`, également exclu, puis lancer `python3 tests/github.py` depuis la copie Git pour tester les deux commandes sans réseau. Ne jamais distribuer les données de liaison de station, identifiants générés, bases, sauvegardes ou fichiers compilés des kits de développement.
 
 ## Licence
 
