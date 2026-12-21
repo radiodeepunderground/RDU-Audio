@@ -30,7 +30,7 @@ if (($argv[1] ?? '') === 'create') {
     $out=fopen('/tmp/beta-accounts','xb');
     if (!$out || !fwrite($out,json_encode($passwords,JSON_THROW_ON_ERROR))) throw new RuntimeException();
     fclose($out);
-    $block='radio = ladspa.rdubeta(radio)';
+    $block='# RDU Audio Lite - managed';
     umask(0022);
     $s = new Station();
     $s->name = 'RDU · Audio Beta';
