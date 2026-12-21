@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 work=$(mktemp -d)
 flags=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -pthread -Idsp_core -Isillon -ffp-contract=off)
-for test in spatial bridge analyzer meters tone bass dynamics peaks lazer presence restore stress ladspa transitions sillon web_live web_meters web_startup; do
+for test in spatial bridge analyzer meters tone bass dynamics peaks protection lazer presence restore stress ladspa transitions sillon web_live web_meters web_startup; do
     options=()
     args=()
     case "$test" in
@@ -12,8 +12,8 @@ for test in spatial bridge analyzer meters tone bass dynamics peaks lazer presen
       web_startup) options=(-DRDU_METERS -DRDU_STARTUP -DRDU_SERVER "-DRDU_CONFIG_DIR=\"$work\""); args=("$work");;
     esac
     "${CXX:-c++}" "${flags[@]}" ${options[@]+"${options[@]}"} "tests/$test.cpp" -o "build/$test"
-    if [[ $test = peaks ]]; then
-        python3 tests/peaks.py
+    if [[ $test = peaks || $test = protection ]]; then
+        python3 "tests/$test.py"
     elif [[ $test = web_meters ]]; then
         "build/$test" > "$work/meters.jsonl"
         python3 - "$work/meters.jsonl" <<'PYMETERS'

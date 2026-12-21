@@ -11,7 +11,7 @@ captures = {
     'sillon-89.png': '154b98ce16db55430207a3f6e848bc69714feb9d3b3658031bcdd48085769051',
 }
 logos = ('rdu-dark.svg', 'rdu-light.svg')
-version = '0.1.0-beta.1-installer.11'
+version = '0.1.0-beta.1-installer.12'
 name_base = 'RDU-Audio-' + version
 
 
@@ -48,7 +48,7 @@ def package():
         if name in ('plugin/Binding.php','plugin/station.json'):
             raise ValueError(name)
         files[name] = data
-    for name in (*captures, *logos, *documents,'rdu.sh','tools/bootstrap.py','tests/installer.py',
+    for name in (*captures, *logos, *documents,'rdu.sh','tools/bootstrap.py','tests/installer.py','tests/protection.cpp','tests/protection.py','tests/persistence.cpp',
                  'LICENSE-DEEP','plugin/AutoDJ.php','plugin/events.php','plugins/ladspa/plugin.cpp','tests/ui.cjs','tests/preset-files.cjs','tools/install.py','tools/station.php'):
         if name not in files: raise ValueError(name)
     for name in documents:

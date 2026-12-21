@@ -88,10 +88,11 @@ def sha(path):
     return h.hexdigest()
 
 
-def station(container, mode='inspect', expected='', original=None):
+def station(container, mode='inspect', expected='', original=None, target=''):
     original = original or {}
     return json.loads(docker('exec', '-i', '-u', 'azuracast',
         '-e', 'RDU_MODE='+mode, '-e', 'RDU_EXPECT='+expected,
+        '-e', 'RDU_TARGET='+target,
         '-e', 'RDU_NULL='+str(int(original.get('null', False))),
         '-e', 'RDU_ORIGINAL='+original.get('hash', ''), container, 'php',
         data=(ROOT/'tools/station.php').read_bytes()))
@@ -270,8 +271,31 @@ def stop(cid):
 
 def save(path, state):
     tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(state))
+    with tmp.open('w') as stream:
+        json.dump(state,stream)
+        stream.flush()
+        os.fsync(stream.fileno())
     os.replace(tmp,path)
+    directory = os.open(path.parent,os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def recovery_snapshot(cid, original):
+    # PHP CLI and the database are sufficient. AutoDJ may be the failed service.
+    for attempt in range(30):
+        try:
+            current = station(cid,'recover')
+            break
+        except RuntimeError as err:
+            if attempt == 29 or str(err) in STATION_ERRORS or str(err) in STATION_ERRORS.values():
+                raise
+            time.sleep(1)
+    require(all(current[k] == original[k] for k in ('owner','slug','mount','native')),
+            message('Station binding changed', 'Les paramètres de la station ont changé'))
+    return current
 
 
 def restore(path, state):
@@ -279,14 +303,24 @@ def restore(path, state):
     info = inspect(base)
     new = inspect(cid)
     exclusive(info,[base,cid])
+    if state['phase'] in ('attaching','active') and not new['State']['Running']:
+        # A lost attach reply is ambiguous. Never boot the unmodified service
+        # on shared volumes until we have checked and detached the candidate.
+        require(not info['State']['Running'] and state.get('installed'),
+                message('Unexpected service state', 'État inattendu des services'))
+        verify_kit(Path(state['folder']))
+        exclusive(info,[])
+        docker('start',cid)
+        new = inspect(cid)
+        require(new['State']['Running'], message('Candidate unavailable', 'Copie de test indisponible'))
     if new['State']['Running']:
         require(not info['State']['Running'], message('Both containers running, manual review required', 'Les deux conteneurs fonctionnent simultanément. Vérification manuelle requise'))
-        wait_ready(cid)
-        current = station(cid)
+        current = recovery_snapshot(cid,state['original'])
         if current['on']:
             require(current['hash'] == state.get('installed'), message('Drift, rollback refused', 'Configuration modifiée. Retour à l’origine refusé'))
             station(cid,'detach',current['hash'],state['original'])
-        require(station(cid)['hash'] == state['original']['hash'], message('Rollback graph mismatch', 'La chaîne restaurée diffère de la chaîne d’origine'))
+        restored = recovery_snapshot(cid,state['original'])
+        require(not restored['on'] and restored['hash'] == state['original']['hash'], message('Rollback graph mismatch', 'La chaîne restaurée diffère de la chaîne d’origine'))
         state['phase']='detached'
         save(path,state)
         stop(cid)
@@ -447,7 +481,7 @@ def run(args, stack):
     prev = json.loads(path.read_text()) if lock and path.exists() else None
     if prev:
         require(prev['base']==base, message('Wrong state file', 'Le fichier d’état ne correspond pas au conteneur'))
-        require('native' in prev['original'], message(
+        require(prev.get('installer') == 12 and 'native' in prev['original'], message(
             'Previous Lite installation detected. Use its original launcher for rollback and a fresh test instance for this version.',
             'Ancienne installation Lite détectée. Utilisez son lanceur pour le retour et une instance vierge pour cette version.'))
     if prev and prev['phase'] != 'restored':
@@ -508,7 +542,7 @@ def run(args, stack):
     build(folder,info,spec,args.host)
     candidate = prepare(folder,info,service,volumes)
     state = dict(base=base,candidate=candidate,folder=str(folder),host=args.host,
-                 phase='prepared',original=spec)
+                 phase='prepared',original=spec,installer=12)
     require(station(base)==spec,message('Station changed during build', 'La station a changé pendant la compilation'))
     exclusive(info,[base])
     save(path,state)
@@ -520,8 +554,13 @@ def run(args, stack):
         docker('start',candidate)
         wait_ready(candidate)
         docker('exec','-u','azuracast',candidate,'liquidsoap','-h','ladspa.rdubeta')
-        state['installed']=station(candidate,'attach',spec['hash'],spec)['hash']
+        target=station(candidate,'plan',spec['hash'],spec)['hash']
+        require(re.fullmatch(r'[0-9a-f]{64}',target) and target != spec['hash'],
+                message('Invalid installation plan', 'Plan d’installation invalide'))
+        state.update(phase='attaching',installed=target)
         save(path,state)
+        result=station(candidate,'attach',spec['hash'],spec,target)
+        require(result['hash']==target,message('Unexpected graph', 'Chaîne inattendue'))
         docker('exec',candidate,'supervisorctl','restart',PROGRAMS[0])
         validate(candidate,state,True)
         state['phase']='active'
