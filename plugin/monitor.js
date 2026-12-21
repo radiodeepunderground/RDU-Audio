@@ -243,6 +243,13 @@ function stereoMeter(context,source){
      c.peak.classList.remove('over');
    }
  }
+ function showPeak(c){
+   const text=c.held<1e-5?'−∞':decimal((20*Math.log10(c.held)).toFixed(1));
+   if(c.peak.textContent!==text)c.peak.textContent=text;
+ }
+ function translatePeaks(){
+   for(const c of channels)if(c.until)showPeak(c);
+ }
  function paint(now){
    if(document.hidden || now+.5<next)return;
    const period=reduced.matches?250:1000/60;
@@ -265,15 +272,14 @@ function stereoMeter(context,source){
      c.bar.style.setProperty('--empty',Math.min(100,Math.max(0,(12-vu)*100/42))+'%');
      if(peak>=c.held || now>=c.until){
        c.held=peak;c.until=now+1000;
-       const text=peak<1e-5?'−∞':(20*Math.log10(peak)).toFixed(1);
-       if(c.peak.textContent!==text)c.peak.textContent=text;
+       showPeak(c);
        c.peak.classList.toggle('over',peak>=1);
      }
    }
    rms=10*Math.log10(Math.max(1e-12,power/(2*windowSize)));
    plots();
  }
- return {clear,paint,releasePlots,level:()=>rms,sync:()=>frame.sync};
+ return {clear,paint,translatePeaks,releasePlots,level:()=>rms,sync:()=>frame.sync};
 }
 
 // A single user-initiated stream. The selected editor never supplies audio.
@@ -344,10 +350,10 @@ function privateMonitor(){
        last=audio.currentTime;stalls=0;
        if(document.hidden)return;
        const db=meter.level(),sync=meter.sync();
-       const delay=sync?.values?' · GR '+(sync.matched?'≈':'~')+(sync.delay/1000).toFixed(2)+' s'+
+       const delay=()=>sync?.values?' · GR '+(sync.matched?'≈':'~')+decimal((sync.delay/1000).toFixed(2))+' s'+
          (sync.matched?T(' mesuré',' measured'):sync.held?T(' conservé',' held'):T(' estimé',' estimated')):'';
        quiet=db < -80 ? quiet+1 : 0;
-       report(()=>quiet>=4?T('Silence détecté','Silence detected'):(muted?T('VU seuls','Meters only'):Number(volume.value)?T('Lecture','Playing'):T('Volume nul','Volume at zero'))+' · '+Math.round(db)+' dBFS'+delay);
+       report(()=>quiet>=4?T('Silence détecté','Silence detected'):(muted?T('VU seuls','Meters only'):Number(volume.value)?T('Lecture','Playing'):T('Volume nul','Volume at zero'))+' · '+Math.round(db)+' dBFS'+delay());
      },500);
      audio.play().catch(failed);
    }catch{failed()}
@@ -364,6 +370,7 @@ function privateMonitor(){
  window.addEventListener('pagehide',()=>stop());
  function translate(){
    update();
+   meter?.translatePeaks();
    msg.textContent=message();
    if(!data?.running){
      $('source').textContent=data?T('Sortie à vérifier','Check output'):'';
