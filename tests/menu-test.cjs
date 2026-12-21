@@ -13,7 +13,7 @@ async function test(){
         headless:true,chromiumSandbox:true
     });
     try {
-        const page = await browser.newPage({serviceWorkers:'block'});
+        const page = await browser.newPage({locale:'fr-FR',serviceWorkers:'block'});
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
         const station = '/station/1?rdu=rack', rack = '/deep-diastema/station/1/rack';

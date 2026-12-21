@@ -78,11 +78,11 @@ function nativePanel(host,key,model,onEdit,onBypass){
        const value=shown?.gr?.[row-2];
        const position=displayGr[row-2];
        const available=active && Number.isFinite(value);
-       const label=available?value.toFixed(1)+' dB':'—';
+       const label=available?decimal(value.toFixed(1))+' dB':'—';
        text('GR',646,y+23,10,available?gold:dim,600);
        box(667,y+20,138,6,'#2d3031',2);
        if(available && position>0)box(667,y+20,138*Math.min(1,position/12),6,gold,2);
-       text(english?label:label.replace('.',','),838,y+23,11,available?paper:grey,550,0,true,true);
+       text(label,838,y+23,11,available?paper:grey,550,0,true,true);
      }
  }
  // Keep the controls and their hit targets intact. Only repaint the six
@@ -120,12 +120,12 @@ function nativePanel(host,key,model,onEdit,onBypass){
    dot(54,44,3,gold);
    text('SILLON',98,33,31,paper,650,3);text('89',243,33,31,gold,300,1);
    text('RESONANCE DYNAMICS UNIT',100,62,10,grey,500,1.65);
-   text('F M   /   S T E R E O',497,33,10,gold,500,1.4);
+   text(T('F M   /   S T É R É O','F M   /   S T E R E O'),497,33,10,gold,500,1.4);
    text(T('PROCESSEUR DE DIFFUSION','BROADCAST PROCESSOR'),497,52,11,grey,500,1.25);
    box(758,24,139,40,dry?gold:'#464642',6);
    if(!dry)box(759,25,137,38,'#1b1c1d',5);
    dot(783,44,3.5,dry?'#211c14':dim);
-   text('BYPASS',801,44,12,dry?'#211c14':metrics?paper:grey,650,1.5);
+   text(T('DIRECT','BYPASS'),801,44,12,dry?'#211c14':metrics?paper:grey,650,1.5);
    const desc=english?['EQUALIZATION','DYNAMIC STEREO','4-BAND DYNAMICS','2-BAND LEVELING','6-BAND LIMITER','DIGITAL PEAKS']:['ÉGALISATION','STÉRÉO DYNAMIQUE','DYNAMIQUE  4 BANDES','NIVEAU  2 BANDES','LIMITEUR  6 BANDES','CRÊTES NUMÉRIQUES'];
    for(let row=0;row<6;row++){
      const y=131+row*86, active=!dry && (row===5 || values[12+row]);
@@ -149,7 +149,7 @@ function nativePanel(host,key,model,onEdit,onBypass){
        bevel(x-21,y-21,42,42,21,'#6a6b69','#141415');bevel(x-18,y-18,36,36,18,'#373939','#202122');
        ray(x,y,angle,9,19,active?'#ffdc98':grey,2.6);
        text(model.specs[i][1],x+44,y-12,13,active?paper:grey,550);
-       text(values[i].toFixed(i>=10 || !Number.isInteger(values[i])?1:0)+' '+model.specs[i][5],x+44,y+10,13,shade,500,0,false,true);
+       text(decimal(values[i].toFixed(i>=10 || !Number.isInteger(values[i])?1:0))+' '+model.specs[i][5],x+44,y+10,13,shade,500,0,false,true);
      }
      drawMeter(row);
    }
@@ -158,10 +158,10 @@ function nativePanel(host,key,model,onEdit,onBypass){
      const title=row===5?T('Sortie','Output'):model.specs[12+row][1];
      const value=readings?.[row-2];
      const active=!dry && (row===5 || values[12+row]);
-     return title+' GR '+(active && Number.isFinite(value)?value.toFixed(1)+' dB':'—');
+     return title+' GR '+(active && Number.isFinite(value)?decimal(value.toFixed(1))+' dB':'—');
    }).join(', '));
    dot(31,634,3.5,metrics?gold:dim);
-   text(dry?T('SIGNAL DIRECT','DRY SIGNAL'):metrics?T('RACK ACTIF','RACK ACTIVE'):T('HORS SORTIE','NOT IN USE'),46,634,11,metrics?gold:grey,550,1.1);
+   text(dry?T('SIGNAL DIRECT','DRY SIGNAL'):metrics?T('RÉGIE ACTIVE','RACK ACTIVE'):T('HORS SORTIE','NOT IN USE'),46,634,11,metrics?gold:grey,550,1.1);
    text(T('Glisser verticalement    ·    Maj pour affiner    ·    Double-clic pour réinitialiser','Drag vertically    ·    Shift for fine adjustment    ·    Double-click to reset'),235,632,12,grey);
    text('LADSPA  /  TP',780,634,11,grey,500,.5,false,true);
  }
@@ -206,7 +206,7 @@ function nativePanel(host,key,model,onEdit,onBypass){
      const [name,label,lo,hi,base,unit]=model.specs[i];
      const button=hit(367+i%2*170,131+86*Math.floor(i/2),155,76,name,label,el=>{
        el.disabled=!csrf || !model.available;
-       el.setAttribute('aria-valuenow',values[i]);el.setAttribute('aria-valuetext',values[i]+' '+unit);
+       el.setAttribute('aria-valuenow',values[i]);el.setAttribute('aria-valuetext',decimal(values[i])+' '+unit);
      });
      button.setAttribute('role','slider');button.setAttribute('aria-valuemin',lo);button.setAttribute('aria-valuemax',hi);
      let drag;
@@ -246,7 +246,7 @@ function nativePanel(host,key,model,onEdit,onBypass){
        keyButton(62,131+86*r,52,54,model.specs[i][0],model.specs[i][1],()=>values[i],()=>change(i,1-values[i]));
      }
    }
-   keyButton(827,44,139,40,'bypass',T('Bypass temporaire du bloc actif','Temporarily bypass the active processor'),()=>metrics?.bypass,onBypass);
+   keyButton(827,44,139,40,'bypass',T('Contournement temporaire du bloc actif','Temporarily bypass the active processor'),()=>metrics?.bypass,onBypass);
    paint();
  }
  arrange();

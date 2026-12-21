@@ -19,7 +19,7 @@ final class Page
         } elseif ($action==='deep' && $embedded) {
             $html=strtr($read('view.html'),['%%STATION%%'=>$escape($title),'%%CSRF%%'=>$escape($token),
                 '%%LIBRARY%%'=>$read('library.html'),'%%ACTIVATION%%'=>'',
-                '%%TOOLS%%'=>'<button id="libraryBtn" data-fr="Mes presets" data-en="My presets"></button><button id="pin" disabled data-fr="Mémoriser au démarrage" data-en="Save for startup"></button>']);
+                '%%TOOLS%%'=>'<button id="libraryBtn" data-fr="Mes préréglages" data-en="My presets"></button><button id="pin" disabled data-fr="Mémoriser au démarrage" data-en="Save for startup"></button>']);
             $html=str_replace('</style>','.az{display:none}body{min-height:0;background:#111315}main.shell{width:100%;margin:0;max-width:none}#deep{border:0;border-radius:0}</style>',$html);
             if (preg_match_all('~<script>(.*?)</script>~s',$html,$matches)!==1) throw new Conflict();
             $script=$matches[1][0];

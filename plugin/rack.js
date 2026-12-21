@@ -6,6 +6,7 @@ const names={sillon:'Sillon 89',deep:'Deep Diastema',get empty(){return T('Sans 
 let data,id,values,sessionEnded=false,pending=false,plan=null,panel,observer,reading=false,epoch=0;
 let english=false;
 const T=(fr,en)=>english?en:fr;
+const decimal=value=>String(value).replace('.',T(',','.'));
 const monitor=privateMonitor();
 
 // Translate only display labels. Keys, preset names in the bank and DSP frames stay intact.
@@ -20,7 +21,7 @@ function panelSpecs(){
    [key,T(name,controlNames[key] || name),...rest]);
 }
 function programName(name){
- const labels={'Référence usine':'Factory default'};
+ const labels={'Référence usine':'Factory default','Maxximum 89 · Étude':'Maxximum 89 · Study'};
  return T(name,labels[name] || name);
 }
 const bank=()=>data?.banks[id];
@@ -75,10 +76,10 @@ function status(){
  $('selector').disabled=pending || tuning() || !data;
  $('panel').inert=pending || needsSync;
  $('help').textContent=needsSync?T('Relisez la station pour synchroniser la régie.','Refresh the station to sync the console.'):
-   canTune()?(data.bypass?T('Bypass actif · les réglages seront audibles au retour du traitement.','Bypass is on. Changes will be audible when processing resumes.'):
-    T('Réglages et presets en direct. Mémorisez pour retrouver ces valeurs au démarrage.','Settings and presets apply live. Save for startup to keep these settings after a restart.')):
+   canTune()?(data.bypass?T('Contournement actif · les réglages seront audibles au retour du traitement.','Bypass is on. Changes will be audible when processing resumes.'):
+    T('Réglages et préréglages en direct. Mémorisez pour retrouver ces valeurs au démarrage.','Settings and presets apply live. Save for startup to keep these settings after a restart.')):
    uncommitted()?T('La confirmation applique les valeurs affichées. Le brouillon reste indépendant.','Confirm to apply the displayed settings. The draft stays unchanged.'):
-   !data?'':data.bypass?T('Bypass temporaire actif. Désactivez-le avant la bascule.','Turn off temporary bypass before switching.'):
+   !data?'':data.bypass?T('Contournement temporaire actif. Désactivez-le avant la bascule.','Turn off temporary bypass before switching.'):
    id==='sillon'?T('Glisser, Maj pour affiner, double-clic pour réinitialiser. Protection de sortie permanente à −2 dBTP maximum.','Drag to adjust, hold Shift for fine control, double-click to reset. Output protection is always on, with a ceiling of −2 dBTP.'):
    T('La consultation ne modifie pas la sortie.','Viewing this panel does not change the output.');
 }
@@ -110,14 +111,14 @@ function showDeep(){
 function indicators(translateOnly=false){
  if(!data)return;
  const bypass=data.bypass;
- $('active').textContent=data.running?names[data.selected]+(bypass?' · Bypass':''):T('À vérifier','Check status');
+ $('active').textContent=data.running?names[data.selected]+(bypass?T(' · Contournement',' · Bypass'):''):T('À vérifier','Check status');
  $('active').className=data.running && !bypass?'':'warn';
  if(!translateOnly)monitor.sync();
  if(panel){
    const measured=live() && data.meter;
    panel.read(measured||null,live());
    $('mode').textContent=data.available[id]===false?T('Moteur indisponible','Engine unavailable'):
-      !live()?T('Consultation · mesures indisponibles','Preview · meters unavailable'):bypass?T('Bypass actif','Bypass on'):
+      !live()?T('Consultation · mesures indisponibles','Preview · meters unavailable'):bypass?T('Contournement actif','Bypass on'):
       !measured?T('Mesures indisponibles','Meters unavailable'):needsSync?T('À relire','Refresh required'):tuning()?T('Direct · envoi…','Live · sending…'):
       equal(values,data.values)?(canTune()?T('Direct · mesures actives','Live · meters active'):T('En sortie · mesures actives','On output · meters active')):T('Mesures du direct · aperçu distinct','Live meters · separate preview');
  }
@@ -290,7 +291,7 @@ function toggleBypass(){
    data.meter=await request({action:'toggle',target:id,session,revision});
    data.bypass=data.meter.bypass;
    indicators();const bypass=data.meter.bypass;
-   notice(()=>bypass?T('Bypass temporaire confirmé','Temporary bypass confirmed'):T('Traitement rétabli','Processing restored'));
+   notice(()=>bypass?T('Contournement temporaire confirmé','Temporary bypass confirmed'):T('Traitement rétabli','Processing restored'));
  });
 }
 $('stage').onclick=()=>run(async()=>{
@@ -314,7 +315,7 @@ function openRdu(target,file=null,source=null){
  const b=source || data.banks[target];
  transfer={target,file,version:b.version,rows:[]};
  $('rduBlock').textContent=names[target]+' · DSP '+rduVersions[target];
- $('rduTitle').textContent=importing?T('Importer un preset','Import a preset'):T('Exporter un preset','Export a preset');
+ $('rduTitle').textContent=importing?T('Importer un préréglage','Import a preset'):T('Exporter un préréglage','Export a preset');
  $('rduConfirm').textContent=importing?T('Importer','Import'):T('Télécharger .rdu','Download .rdu');
  $('rduError').textContent='';
  $('rduSource').hidden=importing;
@@ -341,7 +342,7 @@ function openRdu(target,file=null,source=null){
    Object.entries(data.programs[id]).forEach(([name,values],i)=>add({name,values},programName(name),i?'program-'+i:'factory'));
    b.items.forEach((row,i)=>add(row,row.name,String(i)));
    fillRdu(transfer.rows[rduChoice.selectedIndex]);
-   $('rduHint').textContent=T('Choisir un preset ici ne change pas le direct. Le bypass est exclu du fichier.','Choosing a preset here leaves live output unchanged. Bypass is excluded.');
+   $('rduHint').textContent=T('Choisir un préréglage ici ne change pas le direct. Le contournement est exclu du fichier.','Choosing a preset here leaves live output unchanged. Bypass is excluded.');
  }
  rduWindow.showModal();
  $('rduName').select();
@@ -366,7 +367,7 @@ async function readRdu(file){
    if(!Object.hasOwn(rduVersions,target) || (target!=='deep' && !data?.banks[target]?.available))
      return notice(()=>T('Processeur absent ou indisponible dans cette édition.','Processor missing or unavailable in this edition.'),true);
    if(item.dsp_version!==rduVersions[target] || item.schema_version!==(target==='deep'?7:1))
-     return notice(()=>T('Version de preset incompatible.','Incompatible preset version.'),true);
+     return notice(()=>T('Version de préréglage incompatible.','Incompatible preset version.'),true);
    const source=target==='deep'?await request(null,false,'bank'):data.banks[target];
    if(data && !pending && !tuning() && !needsSync && !rduWindow.open)openRdu(target,item,source);
  }catch(e){
@@ -457,7 +458,7 @@ $('saveForm').onsubmit=e=>{
        $('presets').value=String(index);
      }else display();
      saveWindow.close();
-     notice(()=>name+' · '+names[savedId]+T(' · preset enregistré, sortie inchangée',' · preset saved, output unchanged'));
+     notice(()=>name+' · '+names[savedId]+T(' · préréglage enregistré, sortie inchangée',' · preset saved, output unchanged'));
    }catch(e){
      const messages={duplicate:T('Nom déjà utilisé ou banque pleine. Choisir un autre nom.','Name in use or bank full. Choose another name.'),
        stale:T('Banque modifiée ailleurs. Relire la station avant de réessayer.','Bank changed elsewhere. Refresh the station before trying again.'),
@@ -547,7 +548,8 @@ function setLanguage(code,remember=true){
 $('language').onchange=e=>setLanguage(e.target.value);
 let preferred;
 try{preferred=localStorage.getItem('rdu.language')}catch{}
-setLanguage(preferred==='en'?'en':'fr',false);
+const inherited=window.frameElement?.closest('[lang]')?.lang || navigator.language;
+setLanguage(['en','fr'].includes(preferred)?preferred:/^fr(?:-|$)/i.test(inherited)?'fr':'en',false);
 run(refresh);
 setInterval(()=>{if(panel)poll()},400);
 setInterval(()=>{if(!panel)poll()},3500);
