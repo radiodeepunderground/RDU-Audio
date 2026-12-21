@@ -1,8 +1,14 @@
-# RDU Audio Lite · installer.10
+# RDU Audio Lite · installer.11
 
 [Français](VALIDATION.md) · [Guide](GUIDE.en.md) · [Overview](README.md)
 
-## AzuraCast 0.24.1 test on 21 December 2026
+## Installer.11 · local checks
+
+The [terminal test](tests/github.py) simulates GitHub, Linux and Docker. It covers both language commands, reuse, cancellation before shutdown, incomplete downloads, checksum failures and symbolic links. The 26 assistant tests include previous installation detection. PHP and Chrome checks cover the AutoDJ guard, both languages and control recovery after refresh.
+
+**Pending on a fresh private instance** — Installation, switching native processing, restart, MP3 output and rollback. No endurance or listening assessment for this build. The following results refer to previous versions.
+
+## Installer.10 · AzuraCast 0.24.1 test on 21 December 2026
 
 On a fresh private station with no published ports, the French launcher verified a cold backup and installed a single LADSPA insertion. Running it again in English preserved the running processes. Guided rollback in English restored the original configuration.
 
@@ -14,7 +20,7 @@ Both 44.1 kHz stereo MP3 outputs at 128 and 256 kbit/s yielded 88,200 frames eac
 
 On 20–21 December 2026, Sillon 89 ran for 12 hours and Deep Diastema for 6 hours with synthetic input. All 1,080 samples showed zero Liquidsoap catch-ups, no decoding errors and no full second with a silent channel. The requested stop at 18 hours restored direct output. The original 24-hour schedule was shortened.
 
-## Local checks of the bilingual build
+## Local checks of the bilingual installer.10 build
 
 Offline tests on macOS used Chrome, PHP and a C++ test host with synthetic signals. The browser intercepted requests. Assistant tests simulated Docker and the station.
 

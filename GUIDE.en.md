@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.10
+# RDU Audio · 0.1.0-beta.1-installer.11
 
 [Français](GUIDE.md) · [Overview](README.md) · [Test results](VALIDATION.en.md)
 
@@ -8,12 +8,28 @@
 
 - Existing private Linux test host with Bash, Python 3.10+, local Docker Compose v2, tar and sha256sum. Use a trusted writable Compose directory outside Git. Allow disk space for a full cold backup. Pause updates and concurrent edits.
 - One unprivileged service named `web`, restart disabled, named data volumes, network mode `none` or `bridge` with loopback-only ports. Use the original local AzuraCast image with g++, LADSPA headers, PHP, Python and Liquidsoap. Arrange private HTTPS access separately.
-- One running station (ID 1), one super administrator, public page and API disabled. Icecast, Liquidsoap, shared encoders and a default AutoDJ MP3 mount are required. No live DJ, pending restart, other processing, plugins or occupied pre-broadcast section.
+- One running station (ID 1), one super administrator, public page and API disabled. Icecast, Liquidsoap, shared encoders and a default AutoDJ MP3 mount are required. No live DJ, pending restart, custom processing, plugins or occupied pre-broadcast section.
 - Prepare private HTTPS access separately. Arrange a tunnel in network mode `none`. The assistant does not publish ports, configure DNS or issue certificates.
 
 ## Guided installation
 
 In an interactive terminal on the Docker host, use `bash rdu.sh --lang en --help` to see the available commands. The option `--lang en` or `--lang fr` takes precedence over `RDU_LANG`, then `LC_ALL`, `LC_MESSAGES` and `LANG`. French locales select French. All other locales select English. This preference is independent of the console.
+
+### From GitHub
+
+After backing up, run this command on the Linux host with `curl`. Review [install.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/install.sh) on the main branch first. The initial download must complete before Bash runs it. The script then verifies the standalone launcher against a SHA-256 digest from the same repository before starting it.
+
+```bash
+(rdu=$(curl -qfsSL --proto '=https' https://raw.githubusercontent.com/radiodeepunderground/RDU-Audio/main/install.sh) && RDU_LANG=en bash -c "$rdu")
+```
+
+To check without installing, add ` -- check` after `"$rdu"` before the closing parenthesis. The script retains this version’s launcher for subsequent checks and rollback. It refuses modified files and symbolic links. Running the same version again checks the installation without upgrading it.
+
+```bash
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang en check
+```
+
+**RDU Audio OFF** means AzuraCast’s built-in processing is enabled. The generated signal chain omits RDU and the console refuses commands. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume. Pending changes lock the controls. The guard cannot identify every custom Liquidsoap effect.
 
 ### Standalone launcher
 
@@ -25,7 +41,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang en check && bash rdu.sh --lang 
 
 ### Source archive and Git checkout
 
-Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.10.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.10 in the guide and in both version banners. A clone of the previous public release lacks these changes.
+Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.11.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.11 in the guide and in both version banners. A clone of the previous public release lacks these changes.
 
 ```bash
 bash rdu.sh --lang en check && bash rdu.sh --lang en install
@@ -37,15 +53,15 @@ With no action the launcher runs a check. If several containers appear, select t
 
 Verify the station, account and MP3. Enter the private HTTPS host without a path. Type the exact container name to authorize the interruption. Press Enter at confirmation to cancel.
 
-The assistant builds in a networkless container, prepares a separate Compose service, stops the original, verifies a cold backup, starts the copy on the same volumes and inserts processing before encoding. It then displays the URL. **Keep the original stopped. Never run both services on the same volumes.** Repeating `install` checks the active copy without restarting it. Reinstalling after rollback can recall saved processing. Keep the private directory.
+The assistant builds in a networkless container, prepares a separate Compose service, stops the original, verifies a cold backup, starts the copy on the same volumes and inserts RDU before encoding if native processing is disabled. It then displays the URL. **Keep the original stopped. Never run both services on the same volumes.** Repeating `install` checks the active copy without restarting it. Reinstalling after rollback can recall saved processing. Keep the private directory.
 
 ## Console
 
 Open **Broadcasting → RDU audio processing** with the detected account. The console follows the dashboard or browser language on first use. **FR / EN** saves your selection when local storage is available. The separate window uses the browser language in the absence of a saved preference. Changing language keeps settings and output intact. Brands, saved names, technical keys and units retain their spelling.
 
-The banner shows **Lite · v0.1.0-beta.1-installer.10** or **RDU Lite · v0.1.0-beta.1-installer.10** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
+The banner shows **Lite · v0.1.0-beta.1-installer.11** or **RDU Lite · v0.1.0-beta.1-installer.11** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
 
-On a fresh installation check **No processing**. Use **Meters only** or **Play** at low volume. Select a panel, click **Activate** and confirm. Check **AutoDJ output**. The selected processor is saved. Activating Sillon also saves the selected settings. Use **Save for startup** to keep subsequent changes. The draft and personal presets are separate. Bypass remains temporary.
+With native processing disabled on a fresh installation, check **No processing**. Use **Meters only** or **Play** at low volume. Select a panel, click **Activate** and confirm. Check **AutoDJ output**. The selected processor is saved. Activating Sillon also saves the selected settings. Use **Save for startup** to keep subsequent changes. The draft and personal presets are separate. Bypass remains temporary.
 
 | Console state | Action |
 | --- | --- |
@@ -110,7 +126,7 @@ python3 tools/install.py --lang en check CONTAINER &&
 python3 tools/install.py --lang en install CONTAINER --host studio.invalid --yes
 ```
 
-For advanced rollback first confirm **No processing**.
+For advanced rollback restore the initial AutoDJ settings and, if RDU is available, confirm **No processing**.
 
 ```bash
 python3 tools/install.py --lang en rollback CONTAINER --yes
@@ -118,11 +134,13 @@ python3 tools/install.py --lang en rollback CONTAINER --yes
 
 ### Rollback and emergency recovery
 
+For a GitHub installation, first run `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11"`.
+
 The Compose project’s hidden `.rdu-audio-…` directory holds the private installation directory, cold backup and configuration. Keep them confidential and outside the repository. Export current `.rdu` presets and back up recent settings separately because the initial archive predates later imports.
 
 | Situation | Action |
 | --- | --- |
-| Lite is running | Confirm **No processing**. Run `bash rdu.sh --lang en check CONTAINER` and `bash rdu.sh --lang en rollback CONTAINER` using the original name. Confirm the interruption. The assistant checks the graph, removes RDU, stops the copy and starts the original. |
+| Lite is running | Restore and apply the original AutoDJ settings. If RDU is available, confirm **No processing**. Run `bash rdu.sh --lang en check CONTAINER` and `bash rdu.sh --lang en rollback CONTAINER` using the original name. Confirm the interruption. The assistant checks the graph, removes RDU, stops the copy and starts the original. |
 | The launcher reports `Start the test candidate before rollback` | Keep the original stopped. Identify this installation’s copy and check that no other service uses its volumes. If possible start just that copy. Check its output before resuming guided rollback. |
 | The copy cannot start | Use the cold backup on separate volumes as described below. |
 | Graph or mounts differ | Stop and compare configurations. Preserve any concurrent changes. |
@@ -182,10 +200,10 @@ The command prints the path to a private kit in `build/`. Its arguments are the 
 
 1. Keep the kit outside the container in a durable, private location. Add the two mounts to the web service in a Compose override. Preserve all existing mounts. Check the effective Compose configuration before recreating the test web container.
 2. In the station's persistent `config` directory, create `.rdu-beta` with mode 0700 owned by the AzuraCast account. Verify that Liquidsoap and PHP run under that UID. Do not copy this directory into Git.
-3. Check `liquidsoap -h ladspa.rdubeta` in the container. Use shared encoders and disable other processing for this test. Insert `radio = ladspa.rdubeta(radio)` exactly once in the station's pre-broadcast section. Validate the generated graph and restart the test AutoDJ. Confirm the socket and both audio channels.
+3. Check `liquidsoap -h ladspa.rdubeta` in the container. Use shared encoders and disable other processing for this test. Insert `# RDU Audio Lite - managed` exactly once in the station's pre-broadcast section. Validate the generated graph and restart the test AutoDJ. Confirm the socket and both audio channels.
 4. Reload the dashboard. Verify the station, account and output before enabling a processor. Verify the selected mount, presets and startup recall. The direct authorized view is `/deep-diastema/station/1/rack`.
 
-**Rollback.** Select dry and confirm it. Remove only the module line, validate the restored graph, restart the test AutoDJ and verify the outputs before removing the two mounts. Preserve the settings directory. After an AzuraCast upgrade check mounts, UID, menu, session, graph, audio and recall again. A plugin interface or markup change can require an adaptation.
+**Rollback.** Select dry and confirm it. Remove only the RDU marker comment, validate the restored graph, restart the test AutoDJ and verify the outputs before removing the two mounts. Preserve the settings directory. After an AzuraCast upgrade check mounts, UID, menu, session, graph, audio and recall again. A plugin interface or markup change can require an adaptation.
 
 ## Development
 
@@ -199,7 +217,7 @@ bash tools/verify.sh
 bash tools/sanitize.sh
 ```
 
-The engine-only command is `bash tools/verify.sh --engine-only`. Packaging uses the Git index. Review it, stage only intended sources, then run `python3 tools/pack.py`. The packer also writes the standalone Bash installer and checksums to `build/`. Compare or replace both files in `dist/` together after rebuilding. They are excluded from the embedded archive. Do not distribute kit bindings, generated credentials, databases, station archives or compiled SDK files.
+The engine-only command is `bash tools/verify.sh --engine-only`. Packaging uses the Git index. Review it, stage only intended sources, then run `python3 tools/pack.py`. The packer also writes the standalone Bash installer and checksums to `build/`. Compare or replace both files in `dist/` together after rebuilding. They are excluded from the embedded archive. Update the version and SHA-256 in `install.sh`, also excluded, then run `python3 tests/github.py` from the Git checkout to test both commands offline. Do not distribute kit bindings, generated credentials, databases, station archives or compiled SDK files.
 
 ## License
 

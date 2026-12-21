@@ -14,6 +14,7 @@ import install
 
 
 actual_docker = install.docker
+actual_validate = install.validate
 
 
 class Assistant(unittest.TestCase):
@@ -34,7 +35,7 @@ class Assistant(unittest.TestCase):
                          Config={'Labels': {'com.docker.compose.project.working_dir':str(self.parent)}},
                          State={'Running':True}, HostConfig=dict(Privileged=False,
                          RestartPolicy={'Name':'no'}, NetworkMode='none'))
-        self.spec = dict(slug='test', owner=1, mount='test.mp3', on=False, settings=False, hash='dry')
+        self.spec = dict(slug='test', owner=1, mount='test.mp3', on=False, native=False, settings=False, hash='dry')
         self.root = self.parent/('.rdu-audio-'+'a'*12)
         for key in ('docker','inspect','plan','station','build','prepare','stop','backup','validate','wait_ready'):
             setattr(self, key, stack.enter_context(patch.object(install, key)))
@@ -48,6 +49,48 @@ class Assistant(unittest.TestCase):
     def invoke(self, *args, answers=()):
         with patch.object(sys, 'argv', ['install.py','--guided',*args]), patch('builtins.input', side_effect=answers):
             install.main()
+
+    def test_native_preflight(self):
+        self.spec['native'] = True
+        with self.assertRaisesRegex(RuntimeError, install.message('Cancelled', 'Annulé')):
+            self.invoke('install', answers=['studio.invalid',''])
+        self.assertIn(install.message('will stay OFF', 'restera OFF'), self.output.getvalue())
+        self.stop.assert_not_called()
+        self.build.assert_not_called()
+
+    def test_guard_validation(self):
+        state = dict(original=self.spec, installed='new', folder=str(self.parent))
+        with patch.object(install, 'verify_kit') as kit:
+            for native in (True, False):
+                self.station.return_value = dict(self.spec, native=native, on=True, hash='new')
+                self.docker.reset_mock()
+                actual_validate('mock', state, True)
+                commands = str(self.docker.call_args_list)
+                self.assertIn('liquidsoap', commands)
+                self.assertEqual('control.sock' in commands, not native)
+            self.assertEqual(kit.call_count, 2)
+            self.assertIn('RDU Audio OFF', self.output.getvalue())
+            self.station.return_value = dict(self.spec, native=True, on=True, hash='drift')
+            with self.assertRaisesRegex(RuntimeError, 'AutoDJ'):
+                actual_validate('mock', state, True)
+            self.station.return_value = dict(self.spec, native=None, on=True, hash='new')
+            with self.assertRaisesRegex(RuntimeError, 'AutoDJ'):
+                actual_validate('mock', state, True)
+
+    def test_native_install_recheck_and_rollback(self):
+        self.spec['native'] = True
+        self.test_install_recheck_and_rollback()
+
+    def test_previous_version(self):
+        self.invoke('install',answers=['studio.invalid','studio'])
+        path = self.root/'state.json'
+        old = install.json.loads(path.read_text())
+        del old['original']['native']
+        path.write_text(install.json.dumps(old))
+        self.stop.reset_mock()
+        with self.assertRaisesRegex(RuntimeError, 'Lite'):
+            self.invoke('rollback')
+        self.stop.assert_not_called()
 
     def test_check_default(self):
         self.invoke()
@@ -99,7 +142,7 @@ class Assistant(unittest.TestCase):
 
     def test_install_recheck_and_rollback(self):
         self.invoke('install',answers=['https://STUDIO.invalid:8443/','studio'])
-        self.assertIn(install.message('Active', 'Actif'), self.output.getvalue())
+        self.assertIn('RDU Audio OFF' if self.spec['native'] else install.message('Active', 'Actif'), self.output.getvalue())
         self.build.assert_called_once()
         self.assertEqual(self.build.call_args.args[-1],'studio.invalid:8443')
         self.stop.assert_called_once_with(self.info['Id'])

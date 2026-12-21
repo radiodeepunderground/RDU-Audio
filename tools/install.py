@@ -30,8 +30,8 @@ STATION_ERRORS = {
         'Utilisez la ligne de commande dans Docker avec un compte non privilégié',
     'Require one started private Icecast/Liquidsoap station #1, no pending changes or live DJ':
         'Une seule station privée Icecast/Liquidsoap nº 1 doit être démarrée, sans modification en attente ni DJ en direct',
-    'Require shared encoders and no other processing':
-        'Activez les encodeurs partagés et désactivez les autres traitements',
+    'Require shared encoders':
+        'Activez les encodeurs partagés',
     'Require exactly one super administrator':
         'Un seul super administrateur est requis',
     'Require one default AutoDJ MP3 mount':
@@ -186,7 +186,7 @@ def build(folder, info, spec, host):
            '--user', f'{os.getuid()}:{os.getgid()}', '--entrypoint','bash',
            '-v',f'{src}:/src','-v',f'{kit}:/out','-w','/src',info['Image'],
            '-ec',script,'build',spec['slug'],host,spec['owner'],spec['mount'])
-    require((kit/'processor.liq').read_text().strip() == 'radio = ladspa.rdubeta(radio)', message('Unexpected kit', 'Contenu du kit inattendu'))
+    require((kit/'processor.liq').read_text().strip() == '# RDU Audio Lite - managed', message('Unexpected kit', 'Contenu du kit inattendu'))
     verify_kit(folder)
 
 
@@ -242,17 +242,25 @@ def prepare(folder, info, service, volumes):
 def validate(cid, state, active):
     wait_ready(cid)
     spec = station(cid)
+    native = spec.get('native')
+    require(type(native) is bool, message('Cannot verify AutoDJ processing', 'Traitement AutoDJ indéterminé'))
+    if native and active and spec['on']:
+        print(message('RDU Audio OFF. AutoDJ processing is enabled.', 'RDU Audio OFF. Le traitement AutoDJ est activé.'))
     expected = state['installed'] if active else state['original']['hash']
     require(all(spec[k]==state['original'][k] for k in ('owner','slug','mount')), message('Station binding changed', 'Les paramètres d’identification de la station ont changé'))
-    require(spec['on'] == active and spec['hash'] == expected, message('Unexpected station graph', 'Chaîne de traitement de la station inattendue'))
+    require(spec['on'] == active and spec['hash'] == expected, message(
+        'Station graph changed. Restore the initial AutoDJ settings before checking or rolling back.',
+        'Chaîne modifiée. Rétablissez les réglages AutoDJ initiaux avant le contrôle ou le retour.'))
     root = '/var/azuracast/stations/'+spec['slug']+'/config'
     docker('exec','-u','azuracast',cid,'liquidsoap','--check',root+'/liquidsoap.liq')
     if active:
         verify_kit(Path(state['folder']))
+    if active and not native:
         docker('exec','-u','azuracast',cid,'python3','-c',
                'import socket,sys; s=socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET); '
                's.settimeout(4); s.connect(sys.argv[1])',root+'/.rdu-beta/control.sock')
-    print('OK · station 1 ·',spec['slug'],spec['mount'],'·', 'RDU Audio' if active else message('original configuration', 'configuration initiale'))
+    label = 'RDU Audio OFF' if native else 'RDU Audio'
+    print('OK · station 1 ·',spec['slug'],spec['mount'],'·', label if active else message('original configuration', 'configuration initiale'))
 
 
 def stop(cid):
@@ -340,7 +348,7 @@ def confirm(args, spec, host):
     if args.action == 'install':
         print(message('Cold backup, then switch to RDU on the same volumes. Keep the original stopped.',
                       'Sauvegarde à froid puis bascule sur les mêmes volumes. Garder l’original arrêté.'))
-        if spec['settings']:
+        if spec['settings'] and not spec['native']:
             print(message('Saved processing may resume.', 'Le traitement mémorisé peut reprendre.'))
     else:
         print(message('Return to the original container. Settings and backups are kept.',
@@ -439,6 +447,9 @@ def run(args, stack):
     prev = json.loads(path.read_text()) if lock and path.exists() else None
     if prev:
         require(prev['base']==base, message('Wrong state file', 'Le fichier d’état ne correspond pas au conteneur'))
+        require('native' in prev['original'], message(
+            'Previous Lite installation detected. Use its original launcher for rollback and a fresh test instance for this version.',
+            'Ancienne installation Lite détectée. Utilisez son lanceur pour le retour et une instance vierge pour cette version.'))
     if prev and prev['phase'] != 'restored':
         print(message('Private directory', 'Dossier privé'),prev['folder'])
         new = inspect(prev['candidate'])
@@ -469,6 +480,9 @@ def run(args, stack):
     require('5391458/' not in plugins and '/rdubeta)' not in plugins, message('LADSPA collision', 'Conflit d’identifiant LADSPA'))
     validate(base,{'original':spec},False)
     print(message('Super administrator', 'Super administrateur'),spec['owner'],'· image',info['Image'][:19])
+    if spec['native']:
+        print(message('AutoDJ processing is enabled. RDU Audio will stay OFF. Your settings will be preserved.',
+                      'Le traitement AutoDJ est actif. RDU Audio restera OFF. Vos réglages seront conservés.'))
     if args.action != 'install':
         print(message('Original configuration active.', 'Configuration d’origine active.'))
         return
@@ -512,7 +526,8 @@ def run(args, stack):
         validate(candidate,state,True)
         state['phase']='active'
         save(path,state)
-        print(message('Active', 'Actif'),inspect(candidate)['Name'][1:],'· https://'+args.host+'/station/1?rdu=rack')
+        label = 'RDU Audio OFF' if spec['native'] else message('Active', 'Actif')
+        print(label,inspect(candidate)['Name'][1:],'· https://'+args.host+'/station/1?rdu=rack')
     except (Exception, KeyboardInterrupt):
         print(message('Operation failed. Checking recovery of the original configuration.', 'Échec. Vérification du retour à la configuration initiale.'),file=sys.stderr)
         restore(path,state)

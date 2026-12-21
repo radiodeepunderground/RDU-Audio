@@ -7,7 +7,7 @@
 
 <h1 align="center">RDU Audio for AzuraCast</h1>
 
-<p align="center"><strong>Lite · v0.1.0-beta.1-installer.10</strong><br>
+<p align="center"><strong>Lite · v0.1.0-beta.1-installer.11</strong><br>
 <a href="README.fr.md">Français</a> · <a href="GUIDE.en.md">Operator guide</a> · <a href="VALIDATION.en.md">Test results</a></p>
 
 RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://azuracast.com/) for web radio stations playing deep house and electronic music. Inspect either processor while the other keeps running. The AutoDJ output changes after confirmation.
@@ -16,25 +16,25 @@ RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://az
 
 ## Installation
 
-[Download the bilingual Lite package](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.10/RDU-Audio-Lite-installer.10-FR-EN.zip) and extract it. Open `Documentation.html` for the offline guide.
-
-Use an existing isolated Linux copy with Docker Compose, private station ID 1, Liquidsoap, Icecast, a default MP3 mount and private HTTPS access. Check the [requirements](GUIDE.en.md#requirements) first. [Installing AzuraCast](https://azuracast.com/docs/getting-started/installation/docker/) is a separate step.
-
-In an interactive terminal on the Docker host, open the folder containing the standalone launcher and its matching checksum. Verify the source of the checksum file.
+Open an interactive terminal on the Linux host of an [existing AzuraCast installation](https://azuracast.com/docs/getting-started/installation/docker/). Check the [requirements](GUIDE.en.md#requirements) and back up private station ID 1. You need local Docker access, `curl` and Python 3.10+.
 
 ```bash
-sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang en check && bash rdu.sh --lang en install
+(rdu=$(curl -qfsSL --proto '=https' https://raw.githubusercontent.com/radiodeepunderground/RDU-Audio/main/install.sh) && RDU_LANG=en bash -c "$rdu")
 ```
 
-For extracted sources, verify the archive before extraction, then run both Bash commands without the standalone checksum step. Select the **original** web container. Check the station and host, then type the exact container name to confirm the interruption. Press Enter at confirmation to cancel.
+1. The GitHub script downloads the standalone launcher, verifies its SHA-256 and keeps it in your home directory. No Git clone or manual extraction required.
+2. Choose the **original** web container and enter the private HTTPS host. Verify the station and account. **Press Enter to cancel** at confirmation. Type the exact container name to authorize the interruption.
+3. The assistant builds offline, stops the original, verifies a cold backup and starts a copy on the same volumes. **Keep the original stopped** and retain the private backup directory.
 
-The assistant builds offline, verifies a cold backup and starts a copy on the same volumes. **Keep the original stopped** and retain the private backup directory. Running the command again checks an existing installation without upgrading it.
+**New in installer.11** — If AzuraCast’s built-in AutoDJ audio processing is enabled, RDU stays **OFF** and the console locks its controls. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume.
+
+See the [guide](GUIDE.en.md#guided-installation) to check without installing or use offline sources. The previous [installer.10 bilingual package](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.10) remains available with its original documentation.
 
 ## Inside AzuraCast
 
 Open **Broadcasting → RDU audio processing**. The **FR / EN** selector saves your choice in the browser independently of the installer language.
 
-1. Verify **No processing** on a fresh install. **Meters only** measures the decoded MP3 with playback muted.
+1. Verify **No processing** on a fresh install with native processing disabled. **Meters only** measures the decoded MP3 with playback muted.
 2. Select the processor, click **Activate** and confirm. Check **AutoDJ output** before making live adjustments.
 3. Use **Save for startup** before switching. Reinstalling can recall previously saved processing.
 
@@ -50,11 +50,15 @@ Open **Broadcasting → RDU audio processing**. The **FR / EN** selector saves y
 
 Use **Export .rdu** in Sillon or **My presets** in Deep. Each file contains settings for one processor. Names, authors and descriptions are readable. Importing adds a bank entry without changing live output. The main Sillon selector applies a preset immediately if the processor is active.
 
-To restore the original, confirm **No processing** and run `bash rdu.sh --lang en rollback` with the same original container. If this fails, follow the [recovery guide](GUIDE.en.md#rollback-and-emergency-recovery).
+Restore the initial AutoDJ settings. If RDU is available, confirm **No processing**. For a terminal installation, use the same original container and follow the [recovery guide](GUIDE.en.md#rollback-and-emergency-recovery).
+
+```bash
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang en rollback
+```
 
 ## Beta status
 
-The [test report](VALIDATION.en.md) covers an isolated installation on AzuraCast 0.24.1. The 18-hour test used installer.9. Test your own station offline before considering any broadcast use.
+The [installer.11 tests](VALIDATION.en.md) run locally with simulated Docker. The AzuraCast 0.24.1 installation test covered installer.10. The 18-hour test covered installer.9.
 
 To [report a problem](https://github.com/radiodeepunderground/RDU-Audio/issues), include the Lite and AzuraCast versions, language, installation method and steps to reproduce. Remove secrets, private addresses and station data. Never attach backups or complete configuration files.
 

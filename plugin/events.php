@@ -20,11 +20,12 @@ use Slim\Routing\RouteCollectorProxy;
 if (!is_file(__DIR__.'/Binding.php')) {
     return static function (CallableEventDispatcherInterface $events): void {};
 }
-foreach (['Binding','Transport','Reader','Bank','Rack','Console','Page'] as $name) {
+foreach (['Binding','AutoDJ','Transport','Reader','Bank','Rack','Console','Page'] as $name) {
     require_once __DIR__.'/'.$name.'.php';
 }
 
 return static function (CallableEventDispatcherInterface $events): void {
+    $events->addListener(\App\Event\Radio\WriteLiquidsoapConfiguration::class, AutoDJ::render(...), 9);
     $profile=['host'=>Binding::HOST,'owner'=>Binding::OWNER,'station'=>Binding::STATION];
     $allowed = static function (ServerRequest $r) use ($profile): bool {
         try {
@@ -134,6 +135,10 @@ return static function (CallableEventDispatcherInterface $events): void {
                         return $res->withHeader('Content-Type','text/html; charset=utf-8')
                             ->withHeader('Content-Security-Policy',$policy)
                             ->withHeader('X-Frame-Options',$embedded || $action==='deep'?'SAMEORIGIN':'DENY');
+                    }
+                    $reason = AutoDJ::lockReason($station);
+                    if ($reason !== null) {
+                        return $res->withJson(['status'=>'autodj_locked', 'reason'=>$reason], 409);
                     }
                     return $res->withJson(Console::api($action,$post?$body:null,$r->getHeaderLine('X-RDU-Levels')==='1'));
                 } catch (BadFrame | \JsonException) {

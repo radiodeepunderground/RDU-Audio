@@ -1,8 +1,14 @@
-# RDU Audio Lite · installer.10
+# RDU Audio Lite · installer.11
 
 [English](VALIDATION.en.md) · [Guide](GUIDE.md) · [Présentation](README.fr.md)
 
-## Essai sur AzuraCast 0.24.1 du 21 décembre 2026
+## Installer.11 · contrôles locaux
+
+Le [test du terminal](tests/github.py) simule GitHub, Linux et Docker. Il couvre la commande en français et en anglais, la réutilisation, l’annulation avant tout arrêt, les téléchargements incomplets, les empreintes incorrectes et le refus des liens symboliques. Les 26 tests de l’assistant incluent la détection des anciennes installations. Les tests PHP et Chrome vérifient le verrou AutoDJ, son message dans les deux langues et la réouverture des commandes après actualisation.
+
+**À vérifier sur une instance privée vierge** — Installation, changement de traitement natif, redémarrage, sortie MP3 et restauration. Aucun essai d’endurance ni validation à l’écoute de cette version. Les résultats suivants concernent les versions précédentes.
+
+## Installer.10 · Essai sur AzuraCast 0.24.1 du 21 décembre 2026
 
 Sur une station privée neuve, sans port publié, le lanceur français a vérifié la sauvegarde à froid et installé une seule insertion LADSPA. La réexécution anglaise a conservé les processus. Le retour guidé en anglais a rétabli la configuration d’origine.
 
@@ -14,7 +20,7 @@ Les deux sorties MP3 stéréo à 44,1 kHz, 128 et 256 kbit/s ont chacune fourni 
 
 Du 20 au 21 décembre 2026, 12 h de Sillon 89 puis 6 h de Deep Diastema sur signal synthétique. Les 1 080 relevés ne montrent aucun rattrapage Liquidsoap, aucune erreur de décodage et aucune seconde entière avec un canal nul. L’arrêt demandé à 18 h a rétabli la sortie directe. La durée initialement prévue de 24 h n’a pas été atteinte.
 
-## Contrôle local de la version bilingue
+## Contrôle local de la version bilingue installer.10
 
 Essais hors ligne sur macOS avec Chrome, PHP et un moteur de test C++ sur signaux synthétiques. Le navigateur intercepte les requêtes. Les essais de l’assistant simulent Docker et la station.
 
