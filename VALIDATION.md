@@ -1,4 +1,33 @@
-# RDU Audio 0.1.0-beta.1 · validation des 19 et 20 décembre 2026
+# RDU Audio Lite · installer.10
+
+[English](VALIDATION.en.md) · [Guide](GUIDE.md) · [Présentation](README.fr.md)
+
+## Essai sur AzuraCast 0.24.1 du 21 décembre 2026
+
+Sur une station privée neuve, sans port publié, le lanceur français a vérifié la sauvegarde à froid et installé une seule insertion LADSPA. La réexécution anglaise a conservé les processus. Le retour guidé en anglais a rétabli la configuration d’origine.
+
+Dans Chrome, les deux langues ont été contrôlées dans la régie intégrée et séparée, en plein écran et à des largeurs mobiles simulées. Les essais ont couvert la mémorisation de la langue, les mesures MP3, les droits, la protection CSRF, les 17 réglages Sillon et le contournement, les 35 valeurs Deep et les six modules. Les échanges `.rdu` et JSON ont conservé les paramètres. Les banques et le démarrage ont gardé leurs empreintes après redémarrage. Quatorze opérations de fichier ou de banque invalides ont été refusées.
+
+Les deux sorties MP3 stéréo à 44,1 kHz, 128 et 256 kbit/s ont chacune fourni 88 200 trames en deux secondes, avec un signal non nul sur chaque canal. **La station utilise un bruit synthétique fixe sans liste musicale.** AzuraCast signale l’attente du prochain titre après environ 100 secondes. La même alerte a été reproduite sur la station d’origine sans Lite. Ce test ne couvre ni l’enchaînement réel des titres, ni l’endurance de cette version, ni la qualité à l’écoute.
+
+## Endurance distincte sur installer.9
+
+Du 20 au 21 décembre 2026, 12 h de Sillon 89 puis 6 h de Deep Diastema sur signal synthétique. Les 1 080 relevés ne montrent aucun rattrapage Liquidsoap, aucune erreur de décodage et aucune seconde entière avec un canal nul. L’arrêt demandé à 18 h a rétabli la sortie directe. La durée initialement prévue de 24 h n’a pas été atteinte.
+
+## Contrôle local de la version bilingue
+
+Essais hors ligne sur macOS avec Chrome, PHP et un moteur de test C++ sur signaux synthétiques. Le navigateur intercepte les requêtes. Les essais de l’assistant simulent Docker et la station.
+
+- Les deux langues ont été vérifiées dans la régie, y compris les six boutons de chaîne, les infobulles, les canaux, les décimales et le basculement pendant les mesures MP3. Les commandes de chaîne tiennent dans les largeurs testées de 320, 390, 768 et 1 400 pixels.
+- Après changement de langue, une erreur simulée HTTP 503 masque les anciennes valeurs de la bibliothèque. L’actualisation rétablit les textes dans la bonne langue. Le moteur conserve ses valeurs sans envoi de réglage pendant le changement.
+- Les 18 tests de l’assistant couvrent les deux langues, la confirmation, les refus, la nouvelle exécution et le retour. Les 17 diagnostics de station sont recensés dans le dictionnaire bilingue.
+- Les suites locales ont vérifié les 17 commandes de Sillon et son contournement, les 35 paramètres de Deep, les échanges de fichiers, les transitions, la synchronisation, les contrôles mémoire et les comportements sur quatre fréquences et huit tailles de bloc.
+
+Les résultats suivants concernent les versions indiquées. Les anciens noms de commandes et messages sont conservés à titre historique.
+
+---
+
+# RDU Audio 0.1.0-beta.1 · historique de validation des 19 et 20 décembre 2026
 
 **Bêta pour stations de test isolées.** Deux traitements dans la régie, avec un chemin direct. La bêta produit un module Linux et une extension AzuraCast. La configuration et les enregistrements des radios sont exclus. Les résultats ci-dessous concernent cette bêta sauf mention explicite.
 
@@ -35,7 +64,7 @@ Les essais d’endurance, de restauration et de charge portent sur le code de la
 - Dernier essai, `39a14ee` · `f8bd807c6888333c75327455614783617ff55d281e8cc678bc872922a823133e`
 - Premier essai, `1d32fda` · `80916c2c99dbf83924e154b2620a372e803fbd2097003bd146b3d5685376f096`
 
-**[Téléchargement de la bêta publique](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.9/RDU-Audio-Lite-installer.9-public.zip)** · `RDU-Audio-Lite-installer.9-public.zip` contient le lanceur avec le guide public. La version `RDU-Audio-Lite-installer.9-docs-2.zip` conserve le bilan précédent. Depuis l’essai de `39a14ee`, seuls le README, le guide et le rapport ont changé dans les archives embarquées. Les essais sur AzuraCast concernent les deux scripts identifiés ci-dessus. Voir le [guide du script autonome](GUIDE.md#script-autonome).
+**[Téléchargement de la bêta publique](https://github.com/radiodeepunderground/RDU-Audio/releases/download/v0.1.0-beta.1-installer.9/RDU-Audio-Lite-installer.9-public.zip)** · `RDU-Audio-Lite-installer.9-public.zip` contient le lanceur avec le guide public. La version `RDU-Audio-Lite-installer.9-docs-2.zip` conserve le bilan précédent. Depuis l’essai de `39a14ee`, seuls le README, le guide et le rapport ont changé dans les archives embarquées. Les essais sur AzuraCast concernent les deux scripts identifiés ci-dessus. Voir le [guide du script autonome](GUIDE.md#lanceur-autonome).
 
 ## Cadenas Deep
 
@@ -88,7 +117,7 @@ La suite locale couvre le menu, les deux processeurs, les fichiers `.rdu` et les
 
 **Installation complète réussie avec les deux pièces jointes de la [préversion installer.8](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.8), commit [8795b72](https://github.com/radiodeepunderground/RDU-Audio/commit/8795b72680a1544aa2f1f11cae36c3fbd6268c45).** Les quatre imports `.rdu` ont réussi. Les deux originaux et leurs copies ont été retrouvés après redémarrage. Chacun des quatre exports correspond à son équivalent sur huit installations.
 
-**Identifier le script testé.** Le fichier `rdu.sh` d’origine pèse 826 805 octets. Son empreinte SHA-256 est `4acce8cd6199907b90ed0a83a6a5607c78519f0f5f75ccd228bb50daaae01353`. Le lanceur qui embarque ce rapport a été reconstruit après l’essai. Seuls les trois documents ont changé dans son archive interne. Vérifier chaque téléchargement avec le fichier `rdu.sh.sha256` fourni à ses côtés.
+**Identifier le script testé.** Le fichier `rdu.sh` d’origine pèse 826 805 octets. Son empreinte SHA-256 est `4acce8cd6199907b90ed0a83a6a5607c78519f0f5f75ccd228bb50daaae01353`. Le lanceur documentaire de cette révision a été reconstruit après l’essai. Seuls les trois documents ont changé dans son archive interne. Vérifier chaque téléchargement avec le fichier `rdu.sh.sha256` fourni à ses côtés.
 
 ### Du téléchargement au premier démarrage
 
@@ -344,4 +373,4 @@ Sur une exécution Linux ARM64 de la boucle synthétique, les facteurs de vitess
 - Écouter à niveau égal des titres autorisés, tester le mono et mesurer les crêtes après les codecs utilisés. La source silencieuse valide le routage et les réponses du moteur. Les tests de signal sont réalisés séparément.
 - Vérifier le retour MP3 choisi et l’intégration graphique sur la version de destination. Tester de nouveau après toute mise à jour des routes ou du menu.
 
-[Retour au guide](README.md)
+[Retour au guide](GUIDE.md)
