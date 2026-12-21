@@ -24,12 +24,55 @@ def require(ok, message):
         raise RuntimeError(message)
 
 
+# Only known PHP diagnostics are safe to display. Never forward raw container output.
+STATION_ERRORS = {
+    'Docker CLI only':
+        'Utilisez la ligne de commande dans Docker avec un compte non privilégié',
+    'Require one started private Icecast/Liquidsoap station #1, no pending changes or live DJ':
+        'Une seule station privée Icecast/Liquidsoap nº 1 doit être démarrée, sans modification en attente ni DJ en direct',
+    'Require shared encoders and no other processing':
+        'Activez les encodeurs partagés et désactivez les autres traitements',
+    'Require exactly one super administrator':
+        'Un seul super administrateur est requis',
+    'Require one default AutoDJ MP3 mount':
+        'Un point de montage MP3 AutoDJ par défaut est requis',
+    'Unsafe station paths or ownership':
+        'Chemins ou propriétaire de la station non sécurisés',
+    'Occupied custom section or unexpected LADSPA graph':
+        'Section personnalisée occupée ou chaîne LADSPA inattendue',
+    'Graph differs from native rendering':
+        'La chaîne diffère de la configuration générée par AzuraCast',
+    'State changed':
+        'L’état de la station a changé',
+    'Graph changed since preflight':
+        'La chaîne a changé depuis le contrôle préalable',
+    'Unexpected output graph':
+        'Chaîne de sortie inattendue',
+    'Original graph no longer matches':
+        'La chaîne d’origine ne correspond plus',
+    'Cannot create private settings':
+        'Impossible de créer le répertoire privé des réglages',
+    'Liquidsoap rejected proposed graph':
+        'Liquidsoap a refusé la chaîne proposée',
+    'Concurrent change':
+        'Modification simultanée détectée',
+    'Persistence conflict':
+        'Conflit lors de l’enregistrement',
+    'Write failed':
+        'Échec de l’écriture',
+}
+
+
 def docker(*args, data=None, timeout=120, out=sp.PIPE):
     p = sp.run(['docker', *map(str, args)], input=data, stdout=out, stderr=sp.PIPE, timeout=timeout)
     if p.returncode:
         # Never echo Compose output, environment, passwords or station graphs.
         reason = re.search(rb'^RDU: ([a-zA-Z0-9 ,.#/()-]+)$', p.stderr, re.M)
-        raise RuntimeError(reason[1].decode() if reason else f'Docker {args[0]} failed ({p.returncode})')
+        key = reason[1].decode() if reason else ''
+        if key in STATION_ERRORS:
+            raise RuntimeError(message(key, STATION_ERRORS[key]))
+        raise RuntimeError(message(f'Docker {args[0]} failed ({p.returncode})',
+                                   f'Échec de Docker {args[0]} ({p.returncode})'))
     return (p.stdout or b'').decode().strip()
 
 
@@ -63,19 +106,19 @@ def wait_ready(cid):
         except RuntimeError:
             pass
         time.sleep(1)
-    raise RuntimeError('PHP, AutoDJ or Icecast unavailable')
+    raise RuntimeError(message('PHP, AutoDJ or Icecast unavailable', 'PHP, AutoDJ ou Icecast indisponible'))
 
 
 def isolation(info):
     host = info['HostConfig']
     require(not host['Privileged'] and host['RestartPolicy']['Name'] in ('no', ''),
-            'Require unprivileged private lab with restart disabled')
+            message('Require unprivileged private lab with restart disabled', 'Utilisez un banc privé sans privilèges ni redémarrage automatique'))
     ports = host.get('PortBindings') or {}
     network = host['NetworkMode']
     require((network == 'none' and not ports) or
             (network == 'bridge' and ports and all(v and all(b['HostIp'] in ('127.0.0.1', '::1')
-                for b in v) for v in ports.values())), 'Require network none or bridge with loopback only')
-    require(not host.get('PublishAllPorts') and not host.get('VolumesFrom'), 'Unsafe port or volume inheritance')
+                for b in v) for v in ports.values())), message('Require network none or bridge with loopback only', 'Le réseau doit être en mode none ou bridge avec des ports limités à la boucle locale'))
+    require(not host.get('PublishAllPorts') and not host.get('VolumesFrom'), message('Unsafe port or volume inheritance', 'Publication de ports ou héritage de volumes non sécurisé'))
 
 
 def plan(info):
@@ -83,19 +126,19 @@ def plan(info):
     labels = info['Config']['Labels']
     project = labels['com.docker.compose.project']
     files = [Path(p) for p in labels['com.docker.compose.project.config_files'].split(',')]
-    require(all(p.is_absolute() and p.is_file() for p in files), 'Local Compose files required')
+    require(all(p.is_absolute() and p.is_file() for p in files), message('Local Compose files required', 'Fichiers Compose locaux requis'))
     model = json.loads(docker('compose', '-p', project, *[x for f in files for x in ('-f', f)],
                               'config', '--format', 'json'))
-    require(list(model['services']) == ['web'], 'Require a dedicated web-only Compose project')
+    require(list(model['services']) == ['web'], message('Require a dedicated web-only Compose project', 'Le projet Compose dédié doit contenir uniquement le service web'))
     service = model['services']['web']
     require(not set(service).intersection({'build','depends_on','volumes_from','extends','devices',
         'secrets','configs','links','privileged','deploy','profiles'}),
-        'Unsupported service options')
+        message('Unsupported service options', 'Options de service non prises en charge'))
     require(service.get('network_mode') == info['HostConfig']['NetworkMode'] and
-            service.get('restart', 'no') == 'no', 'Compose network or restart drift')
+            service.get('restart', 'no') == 'no', message('Compose network or restart drift', 'Le réseau ou le redémarrage automatique diffère de la configuration Compose'))
     require(service.get('image','').startswith('ghcr.io/azuracast/azuracast:') and
             docker('image','inspect','-f','{{.Id}}',service['image']) == info['Image'],
-            'Require original local AzuraCast image, no tag drift')
+            message('Require original local AzuraCast image, no tag drift', 'Utilisez l’image AzuraCast locale d’origine avec une étiquette inchangée'))
     paths = {}
     volumes = {}
     for item in service['volumes']:
@@ -108,12 +151,12 @@ def plan(info):
         else:
             require(item['type'] == 'bind' and item['source'].startswith('/') and
                     target.startswith('/opt/') and not Path(item['source']).is_socket(),
-                    'Only additional /opt lab binds supported')
+                    message('Only additional /opt lab binds supported', 'Seuls les montages de test supplémentaires sous /opt sont acceptés'))
             paths[target] = item['source']
     data = {m['target'] for m in service['volumes'] if m['type']=='volume'}
     require({'/var/lib/mysql','/var/azuracast/stations'} <= data and
-            all(t.startswith('/var/') for t in data), 'Require persistent named data volumes')
-    require(paths == mounts(info), 'Compose and running volumes differ')
+            all(t.startswith('/var/') for t in data), message('Require persistent named data volumes', 'Des volumes de données nommés et persistants sont requis'))
+    require(paths == mounts(info), message('Compose and running volumes differ', 'Les volumes actifs diffèrent de ceux de Compose'))
     return service, volumes, files
 
 
@@ -125,11 +168,11 @@ def exclusive(info, allowed):
     for m in info['Mounts']:
         if m['Type'] == 'volume':
             ids = docker('ps','-q','--no-trunc','--filter','volume='+m['Name']).splitlines()
-            require(set(ids) <= set(allowed), 'Another container is using these volumes')
+            require(set(ids) <= set(allowed), message('Another container is using these volumes', 'Un autre conteneur utilise ces volumes'))
 
 
 def build(folder, info, spec, host):
-    print('Compilation hors réseau…', flush=True)
+    print(message('Building offline…', 'Compilation hors réseau…'), flush=True)
     kit = folder/'kit'
     kit.mkdir()
     # Only public build inputs are exposed to the compiler, never the station backup.
@@ -143,7 +186,7 @@ def build(folder, info, spec, host):
            '--user', f'{os.getuid()}:{os.getgid()}', '--entrypoint','bash',
            '-v',f'{src}:/src','-v',f'{kit}:/out','-w','/src',info['Image'],
            '-ec',script,'build',spec['slug'],host,spec['owner'],spec['mount'])
-    require((kit/'processor.liq').read_text().strip() == 'radio = ladspa.rdubeta(radio)', 'Unexpected kit')
+    require((kit/'processor.liq').read_text().strip() == 'radio = ladspa.rdubeta(radio)', message('Unexpected kit', 'Contenu du kit inattendu'))
     verify_kit(folder)
 
 
@@ -152,7 +195,7 @@ def verify_kit(folder):
 
 
 def backup(folder, info, files):
-    print('Sauvegarde à froid des volumes…', flush=True)
+    print(message('Backing up stopped volumes…', 'Sauvegarde à froid des volumes…'), flush=True)
     for i, path in enumerate(files):
         shutil.copyfile(path, folder/f'compose-{i}.bak')
     targets = [m['Destination'].lstrip('/') for m in info['Mounts'] if m['Type']=='volume']
@@ -184,24 +227,24 @@ def prepare(folder, info, service, volumes):
     require(not new['State']['Running'] and new['Image'] == info['Image'] and
             mounts(new) == {**mounts(info), PLUGIN:str(folder/'kit/plugin'), SO:str(folder/'kit/rdubeta.so')}
             and all(not m['RW'] for m in new['Mounts'] if m['Destination'] in (PLUGIN,SO)),
-            'Unexpected candidate mounts or image')
+            message('Unexpected candidate mounts or image', 'Montages ou image inattendus pour le conteneur de test'))
     for key in ('Env','Cmd','Entrypoint','User','Hostname'):
         a,b = (i['Config'][key] for i in (info,new))
         if key == 'Env':
             a,b = sorted(a),sorted(b)
         if key == 'Hostname' and 'hostname' not in service:
             continue
-        require(a == b, 'Compose drift: '+key)
+        require(a == b, message('Compose drift: ', 'Écart de configuration Compose pour ')+key)
     for key in ('Memory','NanoCpus','PidsLimit','PortBindings','NetworkMode'):
-        require(info['HostConfig'][key] == new['HostConfig'][key], 'Resource or port drift: '+key)
+        require(info['HostConfig'][key] == new['HostConfig'][key], message('Resource or port drift: ', 'Écart de ressources ou de ports pour ')+key)
     return new['Id']
 
 def validate(cid, state, active):
     wait_ready(cid)
     spec = station(cid)
     expected = state['installed'] if active else state['original']['hash']
-    require(all(spec[k]==state['original'][k] for k in ('owner','slug','mount')), 'Station binding changed')
-    require(spec['on'] == active and spec['hash'] == expected, 'Unexpected station graph')
+    require(all(spec[k]==state['original'][k] for k in ('owner','slug','mount')), message('Station binding changed', 'Les paramètres d’identification de la station ont changé'))
+    require(spec['on'] == active and spec['hash'] == expected, message('Unexpected station graph', 'Chaîne de traitement de la station inattendue'))
     root = '/var/azuracast/stations/'+spec['slug']+'/config'
     docker('exec','-u','azuracast',cid,'liquidsoap','--check',root+'/liquidsoap.liq')
     if active:
@@ -209,12 +252,12 @@ def validate(cid, state, active):
         docker('exec','-u','azuracast',cid,'python3','-c',
                'import socket,sys; s=socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET); '
                's.settimeout(4); s.connect(sys.argv[1])',root+'/.rdu-beta/control.sock')
-    print('OK · station 1 ·',spec['slug'],spec['mount'],'·', 'RDU Audio' if active else 'configuration initiale')
+    print('OK · station 1 ·',spec['slug'],spec['mount'],'·', 'RDU Audio' if active else message('original configuration', 'configuration initiale'))
 
 
 def stop(cid):
     docker('stop','-t','60',cid)
-    require(inspect(cid)['State']['ExitCode'] == 0, 'Unclean shutdown')
+    require(inspect(cid)['State']['ExitCode'] == 0, message('Unclean shutdown', 'Arrêt anormal du conteneur'))
 
 
 def save(path, state):
@@ -229,30 +272,43 @@ def restore(path, state):
     new = inspect(cid)
     exclusive(info,[base,cid])
     if new['State']['Running']:
-        require(not info['State']['Running'], 'Both containers running, manual review required')
+        require(not info['State']['Running'], message('Both containers running, manual review required', 'Les deux conteneurs fonctionnent simultanément. Vérification manuelle requise'))
         wait_ready(cid)
         current = station(cid)
         if current['on']:
-            require(current['hash'] == state.get('installed'), 'Drift, rollback refused')
+            require(current['hash'] == state.get('installed'), message('Drift, rollback refused', 'Configuration modifiée. Retour à l’origine refusé'))
             station(cid,'detach',current['hash'],state['original'])
-        require(station(cid)['hash'] == state['original']['hash'], 'Rollback graph mismatch')
+        require(station(cid)['hash'] == state['original']['hash'], message('Rollback graph mismatch', 'La chaîne restaurée diffère de la chaîne d’origine'))
         state['phase']='detached'
         save(path,state)
         stop(cid)
     elif state.get('installed') and not info['State']['Running'] and state['phase'] != 'detached':
-        raise RuntimeError('Start the test candidate before rollback')
+        raise RuntimeError(message('Start the test candidate before rollback', 'Démarrez le conteneur de test avant de revenir à l’origine'))
     exclusive(info,[base])
     if not inspect(base)['State']['Running']:
         docker('start',base)
     validate(base,state,False)
     state['phase']='restored'
     save(path,state)
-    print('Retour terminé. Volumes, sauvegarde et réglages conservés.')
+    print(message('Rollback complete. Volumes, backup and settings retained.', 'Retour terminé. Volumes, sauvegarde et réglages conservés.'))
+
+
+def language():
+    args = sys.argv[1:]
+    locale = (os.getenv('RDU_LANG') or os.getenv('LC_ALL') or
+              os.getenv('LC_MESSAGES') or os.getenv('LANG', ''))
+    for i, arg in enumerate(args):
+        if arg == '--':
+            break
+        if arg == '--lang' and i+1 < len(args):
+            locale = args[i+1]
+        elif arg.startswith('--lang='):
+            locale = arg[7:]
+    return 'fr' if locale.lower().startswith('fr') else 'en'
 
 
 def message(en, fr):
-    locale = os.getenv('LC_ALL') or os.getenv('LC_MESSAGES') or os.getenv('LANG', '')
-    return fr if locale.lower().startswith('fr') else en
+    return fr if language() == 'fr' else en
 
 
 def choose_container():
@@ -264,22 +320,23 @@ def choose_container():
         if (image.startswith('ghcr.io/azuracast/azuracast:') and
                 not re.fullmatch(r'rdu-audio-[0-9a-f]{12}', name)):
             choices.append((name, image.split(':')[-1]))
-    require(choices, message('No original AzuraCast web container found. See GUIDE.md.',
+    require(choices, message('No original AzuraCast web container found. See GUIDE.en.md.',
                              'Aucun conteneur web AzuraCast d’origine trouvé. Voir GUIDE.md.'))
     for i, (name, tag) in enumerate(choices, 1):
         print(f'  {i}. {name}  ·  AzuraCast {tag}')
     if len(choices) == 1:
         return choices[0][0]
     number = input(message('Original test container number > ', 'Numéro du conteneur de test original > ')).strip()
-    require(number in {str(i) for i in range(1, len(choices)+1)}, 'Invalid selection')
+    require(number in {str(i) for i in range(1, len(choices)+1)}, message('Invalid selection', 'Sélection invalide'))
     return choices[int(number)-1][0]
 
 
 def confirm(args, spec, host):
     if not args.guided:
-        require(args.yes, 'Confirm interruption with --yes')
+        require(args.yes, message('Confirm interruption with --yes', 'Confirmez l’interruption avec --yes'))
         return
-    print(f"\n{args.action} · {args.container} · station 1 ({spec['slug']}) · https://{host}")
+    action = message(args.action, 'Installation' if args.action == 'install' else 'Retour à l’origine')
+    print(f"\n{action} · {args.container} · station 1 ({spec['slug']}) · https://{host}")
     if args.action == 'install':
         print(message('Cold backup, then switch to RDU on the same volumes. Keep the original stopped.',
                       'Sauvegarde à froid puis bascule sur les mêmes volumes. Garder l’original arrêté.'))
@@ -297,35 +354,72 @@ def confirm(args, spec, host):
 
 def lock_state(root, stack):
     require(not root.is_symlink() and root.stat().st_uid == os.getuid() and
-            root.stat().st_mode & 0o077 == 0, 'Unsafe state directory')
+            root.stat().st_mode & 0o077 == 0, message('Unsafe state directory', 'Répertoire d’état non sécurisé'))
     lock = stack.enter_context((root/'lock').open('a'))
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     return lock
 
 
+class AssistantParser(argparse.ArgumentParser):
+    def format_help(self):
+        return message(
+            f"""RDU Audio Lite · Private offline test station only
+Usage: {self.prog} [--lang en|fr] [check|install|rollback] [container] [--host HOST]
+
+  check     Check the private station without installing (default)
+  install   Back up the volumes and switch to RDU
+  rollback  Return to the original service
+  container  Exact name of the original Compose web container
+  --host     Private HTTPS host, without scheme or path
+  --lang     Set the language for this run (otherwise RDU_LANG or locale)
+  -h, --help Show this help and exit
+
+Install and rollback interrupt the station. Never use on air.
+""",
+            f"""RDU Audio Lite · Station de test privée hors antenne uniquement
+Utilisation de {self.prog} [--lang fr|en] [check|install|rollback] [conteneur] [--host HÔTE]
+
+  check     Vérifier la station privée sans installer (par défaut)
+  install   Sauvegarder les volumes et passer à RDU
+  rollback  Revenir au service d’origine
+  conteneur  Nom exact du conteneur web Compose d’origine
+  --host     Hôte HTTPS privé, sans protocole ni chemin
+  --lang     Langue de cette exécution (sinon RDU_LANG ou langue du système)
+  -h, --help Afficher cette aide et quitter
+
+L’installation et le retour à l’origine interrompent la station. Gardez-la hors antenne.
+""")
+
+    def error(self, detail):
+        self.print_help(sys.stderr)
+        self.exit(2, message('Invalid arguments. Check the command and use --lang en or --lang fr.',
+                             'Arguments invalides. Vérifiez la commande et utilisez --lang fr ou --lang en.')+'\n')
+
+
 def main():
-    parser = argparse.ArgumentParser(prog='rdu.sh' if '--guided' in sys.argv else 'install.py',
-                                     description=__doc__)
+    parser = AssistantParser(prog='rdu.sh' if '--guided' in sys.argv else 'install.py',
+                             allow_abbrev=False)
+    parser.add_argument('--lang', choices=('fr', 'en'))
     parser.add_argument('--guided', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('action', choices=['check', 'install', 'rollback'], nargs='?', default='check')
-    parser.add_argument('container', nargs='?', help='Original private Compose web container name')
-    parser.add_argument('--host', help='Exact HTTPS host, without scheme or path')
+    parser.add_argument('container', nargs='?')
+    parser.add_argument('--host')
     parser.add_argument('--yes', action='store_true', help=argparse.SUPPRESS)
-    args = parser.parse_args()
-    require(not (args.guided and args.yes), 'Interactive confirmation required')
+    args = parser.parse_intermixed_args()
+    require(not (args.guided and args.yes), message('Interactive confirmation required', 'Confirmation interactive requise'))
     if args.guided:
         print('RDU Audio · AzuraCast ·', message('Private test only', 'Test privé uniquement'))
-        require(sys.stdin.isatty(), 'Run in an interactive terminal')
-    require(sys.platform=='linux' and not os.getenv('DOCKER_HOST'), 'Require local Linux Docker socket')
-    require(sys.version_info >= (3, 10), 'Python 3.10+ required')
+        require(sys.stdin.isatty(), message('Run in an interactive terminal', 'Exécutez cette commande dans un terminal interactif'))
+    require(sys.platform=='linux' and not os.getenv('DOCKER_HOST'), message('Require local Linux Docker socket', 'Un socket Docker local sous Linux est requis'))
+    require(sys.version_info >= (3, 10), message('Python 3.10+ required', 'Python 3.10 ou supérieur requis'))
     for tool in ('docker', 'tar', 'sha256sum'):
-        require(shutil.which(tool), 'Missing command: '+tool)
+        require(shutil.which(tool), message('Missing command: ', 'Commande manquante — ')+tool)
     require(docker('context','inspect','--format','{{.Endpoints.docker.Host}}').startswith('unix://'),
-            'Require local Linux Docker socket')
+            message('Require local Linux Docker socket', 'Un socket Docker local sous Linux est requis'))
     os.umask(0o077)
     if args.guided and not args.container:
         args.container = choose_container()
-    require(args.container and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',args.container), 'Invalid name')
+    require(args.container and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',args.container), message('Invalid name', 'Nom de conteneur invalide'))
     print('AzuraCast ·', args.container)
     with ExitStack() as stack:
         run(args, stack)
@@ -333,75 +427,75 @@ def main():
 
 def run(args, stack):
     info = inspect(args.container)
-    require(info['Name']=='/'+args.container, 'Use the exact original container name')
+    require(info['Name']=='/'+args.container, message('Use the exact original container name', 'Indiquez le nom exact du conteneur d’origine'))
     isolation(info)
     base = info['Id']
     parent = Path(info['Config']['Labels']['com.docker.compose.project.working_dir'])
-    require(parent.is_absolute() and parent.resolve()==parent and os.access(parent,os.W_OK), 'Local Compose directory required')
-    require(not set(parent.parts).intersection({'.git'}), 'Unsafe Compose directory')
+    require(parent.is_absolute() and parent.resolve()==parent and os.access(parent,os.W_OK), message('Local Compose directory required', 'Répertoire Compose local accessible en écriture requis'))
+    require(not set(parent.parts).intersection({'.git'}), message('Unsafe Compose directory', 'Répertoire Compose non sécurisé'))
     root = parent/('.rdu-audio-'+base[:12])
     path = root/'state.json'
     lock = lock_state(root, stack) if root.exists() else None
     prev = json.loads(path.read_text()) if lock and path.exists() else None
     if prev:
-        require(prev['base']==base, 'Wrong state file')
+        require(prev['base']==base, message('Wrong state file', 'Le fichier d’état ne correspond pas au conteneur'))
     if prev and prev['phase'] != 'restored':
-        print('Dossier privé',prev['folder'])
+        print(message('Private directory', 'Dossier privé'),prev['folder'])
         new = inspect(prev['candidate'])
         isolation(new)
         expected = {**mounts(info), PLUGIN:prev['folder']+'/kit/plugin', SO:prev['folder']+'/kit/rdubeta.so'}
         require(mounts(new) == expected and new['Image'] == info['Image'] and
                 all(not m['RW'] for m in new['Mounts'] if m['Destination'] in (PLUGIN,SO)),
-                'Candidate mounts changed')
+                message('Candidate mounts changed', 'Les montages du conteneur de test ont changé'))
         if args.action=='rollback':
             confirm(args, prev['original'], prev['host'])
             return restore(path,prev)
-        require(prev['phase']=='active', 'Installation interrupted. Review and use rollback')
-        require(not args.host or args.host==prev['host'], 'Host changed, rollback first')
+        require(prev['phase']=='active', message('Installation interrupted. Review and use rollback', 'Installation interrompue. Vérifiez l’état avant d’utiliser rollback'))
+        require(not args.host or args.host==prev['host'], message('Host changed, rollback first', 'Hôte modifié. Revenez d’abord à la configuration d’origine avec rollback'))
         require(not info['State']['Running'] and inspect(prev['candidate'])['State']['Running'],
-                'Unexpected service state')
+                message('Unexpected service state', 'État inattendu des services'))
         exclusive(info,[prev['candidate']])
         validate(prev['candidate'],prev,True)
-        print('Déjà installé. Aucun redémarrage.')
+        print(message('Already installed. No restart.', 'Déjà installé. Aucun redémarrage.'))
         return
-    require(info['State']['Running'], 'Original test instance must be running')
+    require(info['State']['Running'], message('Original test instance must be running', 'L’instance de test d’origine doit être en marche'))
     exclusive(info,[base])
     service, volumes, files = plan(info)
     spec = station(base)
-    require(not spec['on'] and (not spec['settings'] or (prev and spec['hash']==prev['original']['hash'])), 'Unknown existing installation')
+    require(not spec['on'] and (not spec['settings'] or (prev and spec['hash']==prev['original']['hash'])), message('Unknown existing installation', 'Installation existante non reconnue'))
     entries = docker('exec',base,'ls','-A1','/var/azuracast/www/plugins').splitlines()
-    require(set(entries) <= {'.gitkeep'}, 'Other extensions present')
+    require(set(entries) <= {'.gitkeep'}, message('Other extensions present', 'D’autres extensions sont déjà installées'))
     plugins = docker('exec','-e','LADSPA_PATH=/usr/lib/ladspa',base,'listplugins')
-    require('5391458/' not in plugins and '/rdubeta)' not in plugins, 'LADSPA collision')
+    require('5391458/' not in plugins and '/rdubeta)' not in plugins, message('LADSPA collision', 'Conflit d’identifiant LADSPA'))
     validate(base,{'original':spec},False)
-    print('Super administrateur',spec['owner'],'· image',info['Image'][:19])
+    print(message('Super administrator', 'Super administrateur'),spec['owner'],'· image',info['Image'][:19])
     if args.action != 'install':
         print(message('Original configuration active.', 'Configuration d’origine active.'))
         return
     require(not any((d/'.git').exists() for d in (parent, *parent.parents)),
-            'Use a private Compose directory outside Git')
+            message('Use a private Compose directory outside Git', 'Utilisez un répertoire Compose privé hors de tout dépôt Git'))
     if args.guided and not args.host:
         value = input(message('Private HTTPS host > ', 'Hôte HTTPS privé > ')).strip().lower()
         args.host = value.removeprefix('https://').removesuffix('/')
     require(args.host and re.fullmatch(r'[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?',args.host),
-            'Set --host to the private HTTPS hostname')
+            message('Set --host to the private HTTPS hostname', 'Indiquez le nom d’hôte HTTPS privé avec --host'))
     name, _, port = args.host.partition(':')
     require(len(name) <= 253 and all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label)
-            for label in name.split('.')) and (not port or 1 <= int(port) <= 65535), 'Invalid HTTPS host')
+            for label in name.split('.')) and (not port or 1 <= int(port) <= 65535), message('Invalid HTTPS host', 'Hôte HTTPS invalide'))
     if spec['settings']:
-        require(args.host==prev['host'], 'Settings bound to another host')
+        require(args.host==prev['host'], message('Settings bound to another host', 'Ces réglages sont associés à un autre hôte'))
     confirm(args, spec, args.host)
     if lock is None:
         root.mkdir(mode=0o700)
         lock = lock_state(root, stack)
     folder = root/secrets.token_hex(6)
     folder.mkdir()
-    print('Dossier privé',folder,flush=True)
+    print(message('Private directory', 'Dossier privé'),folder,flush=True)
     build(folder,info,spec,args.host)
     candidate = prepare(folder,info,service,volumes)
     state = dict(base=base,candidate=candidate,folder=str(folder),host=args.host,
                  phase='prepared',original=spec)
-    require(station(base)==spec,'Station changed during build')
+    require(station(base)==spec,message('Station changed during build', 'La station a changé pendant la compilation'))
     exclusive(info,[base])
     save(path,state)
     try:
@@ -418,9 +512,9 @@ def run(args, stack):
         validate(candidate,state,True)
         state['phase']='active'
         save(path,state)
-        print('Actif',inspect(candidate)['Name'][1:],'· https://'+args.host+'/station/1?rdu=rack')
+        print(message('Active', 'Actif'),inspect(candidate)['Name'][1:],'· https://'+args.host+'/station/1?rdu=rack')
     except (Exception, KeyboardInterrupt):
-        print('Échec. Vérification du retour à la configuration initiale.',file=sys.stderr)
+        print(message('Operation failed. Checking recovery of the original configuration.', 'Échec. Vérification du retour à la configuration initiale.'),file=sys.stderr)
         restore(path,state)
         raise
 
@@ -429,5 +523,17 @@ if __name__ == '__main__':
     try:
         main()
     except (Exception, KeyboardInterrupt) as e:
-        print('RDU:',str(e) if isinstance(e,RuntimeError) else type(e).__name__,file=sys.stderr)
+        if isinstance(e, RuntimeError):
+            reason = str(e)
+        elif isinstance(e, (KeyboardInterrupt, EOFError)):
+            reason = message('Interrupted', 'Interruption de la commande')
+        elif isinstance(e, sp.TimeoutExpired):
+            reason = message('Command timed out', 'Délai de commande dépassé')
+        elif isinstance(e, BlockingIOError):
+            reason = message('State directory locked', 'Répertoire d’état verrouillé')
+        elif isinstance(e, sp.CalledProcessError):
+            reason = message('Backup or checksum verification failed', 'Échec du contrôle de la sauvegarde ou de son empreinte')
+        else:
+            reason = message('Operation failed', 'Échec de l’opération') + ' (' + type(e).__name__ + ')'
+        print('RDU:', reason, file=sys.stderr)
         sys.exit(1)

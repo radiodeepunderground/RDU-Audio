@@ -3,12 +3,18 @@
 set -euo pipefail
 # The private kit directory stays 0700. Its two bind mounts must be readable by the container UID.
 umask 022
+diagnostic() {
+    case "${RDU_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}" in
+        [fF][rR]*) echo "$2" >&2 ;;
+        *) echo "$1" >&2 ;;
+    esac
+}
 cd "$(dirname "$0")/.."
-[[ $(uname -s) = Linux ]] || { echo "Build on Linux with ladspa-sdk" >&2; exit 2; }
-if (( $# != 4 )); then echo 'Usage: bash tools/build-linux.sh station_slug https_host owner_id mount.mp3' >&2; exit 2; fi
+[[ $(uname -s) = Linux ]] || { diagnostic "Build on Linux with ladspa-sdk" "Compilez sous Linux avec ladspa-sdk"; exit 2; }
+if (( $# != 4 )); then diagnostic 'Usage: bash tools/build-linux.sh station_slug https_host owner_id mount.mp3' 'Utilisation de bash tools/build-linux.sh identifiant_station hôte_https numéro_compte montage.mp3'; exit 2; fi
 slug=$1; host=$2; owner=$3; mount=$4
 [[ $slug =~ ^[a-z][a-z0-9_]{0,39}$ && $host =~ ^[a-z0-9][a-z0-9.-]*(:[0-9]{1,5})?$ &&
-   $owner =~ ^[1-9][0-9]{0,8}$ && $mount =~ ^[a-zA-Z0-9_-]+\.mp3$ ]] || { echo 'Invalid station binding' >&2; exit 2; }
+   $owner =~ ^[1-9][0-9]{0,8}$ && $mount =~ ^[a-zA-Z0-9_-]+\.mp3$ ]] || { diagnostic 'Invalid station binding' 'Paramètres de station invalides'; exit 2; }
 root=/var/azuracast/stations/$slug/config
 source tools/flags.sh
 mkdir -p build
