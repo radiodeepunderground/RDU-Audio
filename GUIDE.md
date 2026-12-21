@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.11
+# RDU Audio · 0.1.0-beta.1-installer.12
 
 [English](GUIDE.en.md) · [Présentation](README.fr.md) · [Essais](VALIDATION.md)
 
@@ -15,6 +15,8 @@
 
 Dans un terminal interactif sur l’hôte Docker, lancez `bash rdu.sh --lang fr --help` pour afficher l’aide. L’option `--lang fr` ou `--lang en` a priorité sur `RDU_LANG`, puis sur `LC_ALL`, `LC_MESSAGES` et `LANG`. Les variantes françaises sont reconnues. Les autres langues utilisent l’anglais. Cette préférence reste indépendante de la régie.
 
+La commande ci-dessous suit la branche `main`. Pour conserver cette version, utilisez le [lanceur autonome](GUIDE.md#lanceur-autonome) de la préversion installer.12.
+
 ### Depuis GitHub
 
 Après sauvegarde, sur l’hôte Linux avec `curl`, cette commande exécute le fichier [install.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/install.sh) de la branche principale. Consultez-le avant exécution. Le premier téléchargement doit réussir en entier. Le script contrôle ensuite l’empreinte SHA-256 du lanceur avant de l’exécuter. Cette empreinte provient du même dépôt.
@@ -26,7 +28,7 @@ Après sauvegarde, sur l’hôte Linux avec `curl`, cette commande exécute le f
 Pour contrôler sans installer, ajoutez ` -- check` après `"$rdu"` avant la parenthèse finale. Le script conserve le lanceur de cette version pour les contrôles suivants et le retour. Il refuse un fichier modifié ou un lien symbolique. Relancer la même version vérifie l’installation existante sans la mettre à niveau.
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang fr check
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang fr check
 ```
 
 **RDU Audio OFF** indique que le traitement intégré d’AzuraCast est actif. Le module RDU est alors omis de la chaîne générée et la régie refuse les commandes. Pour l’utiliser, choisissez **Aucun** dans le traitement audio AutoDJ, enregistrez, redémarrez AutoDJ et actualisez la régie. Un traitement RDU mémorisé peut reprendre. Les changements en attente verrouillent les commandes. La protection ne détecte pas tous les effets Liquidsoap personnalisés.
@@ -41,7 +43,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang fr check && bash rdu.sh --lang 
 
 ### Archive source et copie Git
 
-Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.11.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.11 dans le guide et dans les deux bandeaux. Un clone de la version publique antérieure ne contient pas ces changements.
+Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.12.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.12 dans le guide et dans les deux bandeaux.
 
 ```bash
 bash rdu.sh --lang fr check && bash rdu.sh --lang fr install
@@ -59,9 +61,13 @@ L’assistant compile dans un conteneur sans réseau, prépare un service Compos
 
 Ouvrez **Diffusion → Traitement audio RDU** avec le compte détecté. La régie suit la langue du tableau de bord ou du navigateur à la première visite. **FR / EN** mémorise le choix si le stockage local est disponible. La fenêtre séparée utilise la langue du navigateur en l’absence de préférence. Changer de langue conserve les valeurs et la sortie. Les marques, les noms enregistrés, les clés techniques et les unités gardent leur orthographe.
 
-Le bandeau indique **Lite · v0.1.0-beta.1-installer.11** ou **RDU Lite · v0.1.0-beta.1-installer.11** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+Le bandeau indique **Lite · v0.1.0-beta.1-installer.12** ou **RDU Lite · v0.1.0-beta.1-installer.12** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
 
 Avec le traitement natif désactivé, sur une installation vierge, vérifiez **Sans traitement**. Utilisez **VU seuls** ou **Lecture** à faible volume. Sélectionnez la façade, cliquez sur **Activer** puis confirmez. Vérifiez **Sortie AutoDJ**. Le processeur choisi reste mémorisé. Dans Sillon, les valeurs activées sont également conservées. Pour garder les modifications suivantes, utilisez **Mémoriser au démarrage**. Le brouillon et les préréglages personnels sont distincts. Le contournement reste temporaire.
+
+**Avant de réactiver Deep**, vérifiez le gain et le limiteur dans la confirmation. Pendant une même session, les réglages temporaires restent en mémoire, même après un détour par Sillon ou Sans traitement. L’aperçu montre les valeurs que Deep utilisera. Si une autre régie modifie le traitement entre-temps, relisez la station. Un redémarrage rappelle les réglages mémorisés ou les valeurs par défaut.
+
+La régie vérifie que le moteur tourne, puis enregistre le processeur choisi avant de demander la bascule audio. En cas d’échec d’écriture, la sortie reste inchangée. Si la réponse se perd après l’écriture, relisez la station avant de réessayer.
 
 | État de la régie | Action |
 | --- | --- |
@@ -134,12 +140,12 @@ python3 tools/install.py --lang fr rollback MON_CONTENEUR --yes
 
 ### Retour guidé et restauration d’urgence
 
-Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Après installation depuis GitHub, ouvrir d’abord `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11"`. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
+Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Après installation depuis GitHub, ouvrir d’abord `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12"`. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
 
 | Situation | Conduite à tenir |
 | --- | --- |
 | La copie Lite fonctionne | Rétablir les réglages AutoDJ initiaux et appliquer les changements. Si RDU est disponible, confirmer **Sans traitement**. Lancer `bash rdu.sh --lang fr check MON_CONTENEUR` puis `bash rdu.sh --lang fr rollback MON_CONTENEUR` avec le nom de l’original. Confirmer la coupure. Le lanceur vérifie le graphe, retire la ligne RDU, arrête la copie et démarre l’original. |
-| Le lanceur affiche `Démarrez le conteneur de test avant de revenir à l’origine` | Laisser l’original arrêté. Identifier la copie Lite de cette installation, vérifier qu’aucun autre service n’utilise ses volumes et redémarrer uniquement cette copie si elle peut repartir. Contrôler sa sortie avant de reprendre le retour guidé. |
+| Installation interrompue ou AutoDJ en panne | Garder l’original arrêté. Lancer `bash rdu.sh --lang fr rollback MON_CONTENEUR` avec le lanceur de cette installation. La récupération vérifie la chaîne via PHP et la base. Elle peut redémarrer la copie pour vérifier et retirer RDU avant de relancer l’original. Si le contrôle échoue, ne pas forcer le démarrage. |
 | La copie ne redémarre plus | Utiliser la sauvegarde à froid sur des volumes distincts, selon la procédure ci-dessous. |
 | Le graphe ou les montages divergent | Interrompre la procédure et comparer les configurations. Préserver toute modification concurrente. |
 

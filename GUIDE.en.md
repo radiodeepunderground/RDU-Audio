@@ -1,4 +1,4 @@
-# RDU Audio · 0.1.0-beta.1-installer.11
+# RDU Audio · 0.1.0-beta.1-installer.12
 
 [Français](GUIDE.md) · [Overview](README.md) · [Test results](VALIDATION.en.md)
 
@@ -15,6 +15,8 @@
 
 In an interactive terminal on the Docker host, use `bash rdu.sh --lang en --help` to see the available commands. The option `--lang en` or `--lang fr` takes precedence over `RDU_LANG`, then `LC_ALL`, `LC_MESSAGES` and `LANG`. French locales select French. All other locales select English. This preference is independent of the console.
 
+The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.12 pre-release.
+
 ### From GitHub
 
 After backing up, run this command on the Linux host with `curl`. Review [install.sh](https://github.com/radiodeepunderground/RDU-Audio/blob/main/install.sh) on the main branch first. The initial download must complete before Bash runs it. The script then verifies the standalone launcher against a SHA-256 digest from the same repository before starting it.
@@ -26,7 +28,7 @@ After backing up, run this command on the Linux host with `curl`. Review [instal
 To check without installing, add ` -- check` after `"$rdu"` before the closing parenthesis. The script retains this version’s launcher for subsequent checks and rollback. It refuses modified files and symbolic links. Running the same version again checks the installation without upgrading it.
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang en check
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang en check
 ```
 
 **RDU Audio OFF** means AzuraCast’s built-in processing is enabled. The generated signal chain omits RDU and the console refuses commands. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume. Pending changes lock the controls. The guard cannot identify every custom Liquidsoap effect.
@@ -41,7 +43,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang en check && bash rdu.sh --lang 
 
 ### Source archive and Git checkout
 
-Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.11.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.11 in the guide and in both version banners. A clone of the previous public release lacks these changes.
+Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.12.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.12 in the guide and in both version banners.
 
 ```bash
 bash rdu.sh --lang en check && bash rdu.sh --lang en install
@@ -59,9 +61,13 @@ The assistant builds in a networkless container, prepares a separate Compose ser
 
 Open **Broadcasting → RDU audio processing** with the detected account. The console follows the dashboard or browser language on first use. **FR / EN** saves your selection when local storage is available. The separate window uses the browser language in the absence of a saved preference. Changing language keeps settings and output intact. Brands, saved names, technical keys and units retain their spelling.
 
-The banner shows **Lite · v0.1.0-beta.1-installer.11** or **RDU Lite · v0.1.0-beta.1-installer.11** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
+The banner shows **Lite · v0.1.0-beta.1-installer.12** or **RDU Lite · v0.1.0-beta.1-installer.12** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
 
 With native processing disabled on a fresh installation, check **No processing**. Use **Meters only** or **Play** at low volume. Select a panel, click **Activate** and confirm. Check **AutoDJ output**. The selected processor is saved. Activating Sillon also saves the selected settings. Use **Save for startup** to keep subsequent changes. The draft and personal presets are separate. Bypass remains temporary.
+
+**Before reactivating Deep**, check gain and limiter status in the confirmation dialog. Temporary edits remain in memory during the same session, including after switching to Sillon or No processing. The preview shows what Deep will use. If another console changes the settings, refresh the station. Restarting recalls saved settings or defaults.
+
+The console checks engine activity and saves the route before requesting the audio switch. A failed write leaves output unchanged. If confirmation is lost after the write, refresh the station before trying again.
 
 | Console state | Action |
 | --- | --- |
@@ -134,14 +140,14 @@ python3 tools/install.py --lang en rollback CONTAINER --yes
 
 ### Rollback and emergency recovery
 
-For a GitHub installation, first run `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11"`.
+For a GitHub installation, first run `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12"`.
 
 The Compose project’s hidden `.rdu-audio-…` directory holds the private installation directory, cold backup and configuration. Keep them confidential and outside the repository. Export current `.rdu` presets and back up recent settings separately because the initial archive predates later imports.
 
 | Situation | Action |
 | --- | --- |
 | Lite is running | Restore and apply the original AutoDJ settings. If RDU is available, confirm **No processing**. Run `bash rdu.sh --lang en check CONTAINER` and `bash rdu.sh --lang en rollback CONTAINER` using the original name. Confirm the interruption. The assistant checks the graph, removes RDU, stops the copy and starts the original. |
-| The launcher reports `Start the test candidate before rollback` | Keep the original stopped. Identify this installation’s copy and check that no other service uses its volumes. If possible start just that copy. Check its output before resuming guided rollback. |
+| Installation interrupted or AutoDJ unavailable | Keep the original stopped. Run `bash rdu.sh --lang en rollback CONTAINER` with the matching launcher. Recovery checks the graph through PHP and the database. It may restart the copy to verify and detach RDU before starting the original. If verification fails, do not force a restart. |
 | The copy cannot start | Use the cold backup on separate volumes as described below. |
 | Graph or mounts differ | Stop and compare configurations. Preserve any concurrent changes. |
 

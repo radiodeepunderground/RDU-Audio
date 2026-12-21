@@ -7,7 +7,7 @@
 
 <h1 align="center">RDU Audio for AzuraCast</h1>
 
-<p align="center"><strong>Lite · v0.1.0-beta.1-installer.11</strong><br>
+<p align="center"><strong>Lite · v0.1.0-beta.1-installer.12</strong><br>
 <a href="README.fr.md">Français</a> · <a href="GUIDE.en.md">Operator guide</a> · <a href="VALIDATION.en.md">Test results</a></p>
 
 RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://azuracast.com/) for web radio stations playing deep house and electronic music. Inspect either processor while the other keeps running. The AutoDJ output changes after confirmation.
@@ -15,6 +15,8 @@ RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://az
 **Beta for a private, off-air test station only.** Installation and rollback interrupt the station. Use a fresh test instance. The launcher does not upgrade an existing installation.
 
 ## Installation
+
+The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.12 pre-release.
 
 Open an interactive terminal on the Linux host of an [existing AzuraCast installation](https://azuracast.com/docs/getting-started/installation/docker/). Check the [requirements](GUIDE.en.md#requirements) and back up private station ID 1. You need local Docker access, `curl` and Python 3.10+.
 
@@ -26,7 +28,9 @@ Open an interactive terminal on the Linux host of an [existing AzuraCast install
 2. Choose the **original** web container and enter the private HTTPS host. Verify the station and account. **Press Enter to cancel** at confirmation. Type the exact container name to authorize the interruption.
 3. The assistant builds offline, stops the original, verifies a cold backup and starts a copy on the same volumes. **Keep the original stopped** and retain the private backup directory.
 
-**New in installer.11** — If AzuraCast’s built-in AutoDJ audio processing is enabled, RDU stays **OFF** and the console locks its controls. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume.
+**New in installer.12** — Deep shows output gain and limiter status before activation. Switching processors requires a successful startup file write. Peak protection covers live limiter activation. Recovery can work even when AutoDJ fails to start.
+
+If AzuraCast’s built-in AutoDJ audio processing is enabled, RDU stays **OFF** and the console locks its controls. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume.
 
 See the [guide](GUIDE.en.md#guided-installation) to check without installing or use offline sources. The previous [installer.10 bilingual package](https://github.com/radiodeepunderground/RDU-Audio/releases/tag/v0.1.0-beta.1-installer.10) remains available with its original documentation.
 
@@ -53,12 +57,12 @@ Use **Export .rdu** in Sillon or **My presets** in Deep. Each file contains sett
 Restore the initial AutoDJ settings. If RDU is available, confirm **No processing**. For a terminal installation, use the same original container and follow the [recovery guide](GUIDE.en.md#rollback-and-emergency-recovery).
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.11/rdu.sh" --lang en rollback
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang en rollback
 ```
 
 ## Beta status
 
-The [installer.11 tests](VALIDATION.en.md) run locally with simulated Docker. The AzuraCast 0.24.1 installation test covered installer.10. The 18-hour test covered installer.9.
+In a [two-hour AzuraCast trial](VALIDATION.en.md), both MP3 outputs decoded without errors and all 120 checks showed zero Liquidsoap catch-ups. This off-air trial used synthetic pink noise. The 18-hour test covered installer.9.
 
 To [report a problem](https://github.com/radiodeepunderground/RDU-Audio/issues), include the Lite and AzuraCast versions, language, installation method and steps to reproduce. Remove secrets, private addresses and station data. Never attach backups or complete configuration files.
 
