@@ -53,6 +53,8 @@ std::string Console::command(const std::string& line) {
     auto seq=requested.load();
     const auto beat=blocks.load();
     if(acknowledged.load()!=seq || !beat || deepEngine.sent.load()!=deepEngine.done.load()) return "offline";
+    // Read the exact next Deep frame without enabling edits on an inactive path.
+    if(line=="preview" && pending.path!=Path::Deep) return deepEngine.command("get");
     const auto& deep=deepEngine.sent.load()?deepEngine.pending:deepEngine.initial;
     if(line=="get" || line=="meters" || line.starts_with("set ") || line.starts_with("pin ")) {
         if(pending.path!=Path::Deep) return "stale";
@@ -80,8 +82,6 @@ std::string Console::command(const std::string& line) {
             else if(which=="empty") next.path=Path::Dry;
             else return "invalid";
             if(next.path==pending.path) return "stale";
-            // Invalidate pending browser commands when Deep is re-selected.
-            if (next.path==Path::Deep) ++deepEngine.session;
             write=true;
         } else if(next.path!=Path::Sillon) return "stale";
         else if(verb=="toggle") next.bypass=!next.bypass;
@@ -90,17 +90,23 @@ std::string Console::command(const std::string& line) {
         } else if(verb=="remember" && !next.bypass) write=true;
         else return "invalid";
         if(stream>>extra) return "invalid";
+        if(write) {
+            // Only publish after the atomic startup-file replacement succeeds.
+            // Refuse to persist a new route if audio is already stalled.
+            for(int i=0;i<100 && blocks.load()==beat && !deepEngine.stop.load();++i)
+                std::this_thread::sleep_for(5ms);
+            if(blocks.load()==beat || deepEngine.stop.load())return "offline";
+            const auto& k=next.path==Path::Sillon?next.knobs:saved;
+            if(!save(next.path,k))return "write_failed";
+            saved=k;
+            if(next.path==Path::Deep) ++deepEngine.session;
+        }
         pending=next;
         seq+=verb=="toggle"?1:2;
         requested.store(seq,std::memory_order_release);
     }
     for(int i=0;i<150 && !deepEngine.stop.load();++i) {
         if(blocks.load()!=beat && acknowledged.load()==seq) {
-            if(write) {
-                auto k=pending.path==Path::Sillon?pending.knobs:saved;
-                if(!save(pending.path,k))return "write_failed";
-                saved=k;
-            }
             std::ostringstream out;
             out.imbue(std::locale::classic());
             out<<names[int(pending.path)]<<" "<<routeSession<<" "<<seq<<" "<<deepEngine.sent.load()
