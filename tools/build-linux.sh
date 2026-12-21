@@ -20,7 +20,7 @@ source tools/flags.sh
 mkdir -p build
 out=$(mktemp -d "$PWD/build/kit-XXXXXXXX")
 mkdir "$out/plugin"
-for file in Bank.php Console.php Page.php Rack.php Reader.php Transport.php events.php factory.json library.html monitor.js panels.js ports.json rack.css rack.html rack.js studies.json view.html workspace.html; do
+for file in AutoDJ.php Bank.php Console.php Page.php Rack.php Reader.php Transport.php events.php factory.json library.html monitor.js panels.js ports.json rack.css rack.html rack.js studies.json view.html workspace.html; do
     install -m 644 "plugin/$file" "$out/plugin/$file"
 done
 cat > "$out/plugin/Binding.php" <<PHP
@@ -39,6 +39,6 @@ PHP
     plugins/ladspa/{plugin,control}.cpp -o "$out/rdubeta.so"
 chmod 755 "$out/plugin"
 chmod 644 "$out/plugin/"* "$out/rdubeta.so"
-printf '%s\n' 'radio = ladspa.rdubeta(radio)' > "$out/processor.liq"
+printf '%s\n' '# RDU Audio Lite - managed' > "$out/processor.liq"
 (cd "$out"; sha256sum plugin/* processor.liq rdubeta.so > SHA256SUMS; sha256sum --quiet -c SHA256SUMS)
 echo "$out"

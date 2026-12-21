@@ -14,6 +14,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
+const MARKER = '# RDU Audio Lite - managed';
+const OFF = '# RDU Audio Lite - OFF';
 const LINE = 'radio = ladspa.rdubeta(radio)';
 function need(bool $ok, string $reason): void {
     if (!$ok) {
@@ -46,7 +48,10 @@ need($s && $em->getRepository(Station::class)->count([]) === 1 && $s->is_enabled
     $s->backend_type === BackendAdapters::Liquidsoap && $s->frontend_type === FrontendAdapters::Icecast,
     'Require one started private Icecast/Liquidsoap station #1, no pending changes or live DJ');
 $b = $s->backend_config;
-need($b->share_encoders && !$b->isAudioProcessingEnabled(), 'Require shared encoders and no other processing');
+need($b->share_encoders, 'Require shared encoders');
+$native = $b->isAudioProcessingEnabled();
+// AzuraCast itself emits exactly one LADSPA call when master_me is selected.
+$master = (int)($b->getAudioProcessingMethodEnum() === \App\Radio\Enums\AudioProcessingMethods::MasterMe);
 $owners = [];
 foreach ($em->getRepository(User::class)->findAll() as $user) {
     foreach ($user->roles as $role) {
@@ -73,25 +78,32 @@ need(realpath($file) === $file && dirname($file) === '/var/azuracast/stations/'.
         && (fileperms($dir) & 0777) === 0700)), 'Unsafe station paths or ownership');
 $before = file_get_contents($file);
 $old = $b->custom_config;
-$on = $old === LINE;
-need(($on || $old === null || $old === '') && substr_count($before,'ladspa.') === (int)$on &&
-    substr_count($before, LINE) === (int)$on, 'Occupied custom section or unexpected LADSPA graph');
+// The marker identifies an installation. The executable line identifies DSP.
+$on = $old === MARKER;
+$inserted = $on && !$native;
+need(($on || $old === null || $old === '') && substr_count($before, 'radio = ladspa.master_me(') === $master &&
+    substr_count($before,'ladspa.') === $master + (int)$inserted &&
+    substr_count($before, LINE) === (int)$inserted &&
+    substr_count($before, OFF) === (int)($on && $native), 'Occupied custom section or unexpected LADSPA graph');
 $em->detach($s);
 need(normalize(render($s, $c)) === normalize($before), 'Graph differs from native rendering');
 $mode = getenv('RDU_MODE');
 $info = ['slug'=>$s->short_name, 'owner'=>array_key_first($owners), 'mount'=>$mounts[0],
-    'on'=>$on, 'null'=>$old===null, 'settings'=>is_dir($dir), 'hash'=>hash('sha256', normalize($before))];
+    'on'=>$on, 'native'=>$native, 'null'=>$old===null, 'settings'=>is_dir($dir), 'hash'=>hash('sha256', normalize($before))];
 if ($mode === 'inspect') {
     echo json_encode($info, JSON_THROW_ON_ERROR);
     exit;
 }
 need(($mode === 'attach' && !$on) || ($mode === 'detach' && $on), 'State changed');
 need(hash_equals($info['hash'], getenv('RDU_EXPECT')), 'Graph changed since preflight');
-$value = $on ? (getenv('RDU_NULL') === '1' ? null : '') : LINE;
+$value = $on ? (getenv('RDU_NULL') === '1' ? null : '') : MARKER;
 setSection($s, $value);
 $after = render($s, $c);
-need(substr_count($after, LINE) === (int)!$on && str_contains($after, 'output.icecast(') &&
-    ($on || strpos($after, LINE) < strpos($after, 'output.icecast(')), 'Unexpected output graph');
+$nextDsp = !$on && !$native;
+need(substr_count($after, LINE) === (int)$nextDsp && substr_count($after, 'radio = ladspa.master_me(') === $master &&
+    substr_count($after, 'ladspa.') === $master + (int)$nextDsp &&
+    substr_count($after, OFF) === (int)(!$on && $native) && str_contains($after, 'output.icecast(') &&
+    (!$nextDsp || strpos($after, LINE) < strpos($after, 'output.icecast(')), 'Unexpected output graph');
 if ($on) {
     need(hash_equals(getenv('RDU_ORIGINAL'), hash('sha256',normalize($after))), 'Original graph no longer matches');
 } elseif (!is_dir($dir)) {
@@ -108,7 +120,8 @@ $written = false;
 try {
     $station = $em->find(Station::class,1);
     $em->refresh($station, LockMode::PESSIMISTIC_WRITE);
-    need(!$station->needs_restart && !$station->is_streamer_live && $station->backend_config->custom_config === $old
+    need($station->backend_config->isAudioProcessingEnabled() === $native &&
+        !$station->needs_restart && !$station->is_streamer_live && $station->backend_config->custom_config === $old
         && file_get_contents($file) === $before && normalize(render($station,$c)) === normalize($before),
         'Concurrent change');
     setSection($station,$value);
