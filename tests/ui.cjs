@@ -17,10 +17,10 @@ async function main(){
         chromiumSandbox:true,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
     const errors=[];
     try {
-        const page=await browser.newPage({viewport:{width:1440,height:950},serviceWorkers:'block'});
+        const page=await browser.newPage({locale:'fr-FR',viewport:{width:1440,height:950},serviceWorkers:'block'});
         page.setDefaultTimeout(5000);
         page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
-        let audioRequests=0,adjustments=0,denied=false;
+        let failBank=false,audioRequests=0,adjustments=0,denied=false;
         await page.route('**/*',async r=>{
             const req=r.request(),url=new URL(req.url());
             if(url.origin!==origin)return r.abort();
@@ -36,6 +36,7 @@ async function main(){
                 const [body,policy]=await ok(name);
                 return r.fulfill({body,contentType:'text/html; charset=utf-8',headers:{'Content-Security-Policy':policy}});
             }
+            if(failBank && name==='bank')return r.fulfill({status:503,json:{status:'busy'}});
             if(denied)return r.fulfill({status:403,body:''});
             const post=req.method()==='POST';
             if(name==='adjust' && post)adjustments++;
@@ -73,7 +74,7 @@ async function main(){
         await panel.waitFor();
         if(process.env.RDU_PREVIEW)await page.locator('#rdu-console iframe').screenshot({path:'build/rdu-rack.png'});
         const gr=await panel.getAttribute('aria-label');
-        assert.equal((gr.match(/GR [0-9]+[.]\d dB/g)||[]).length,4,gr);
+        assert.equal((gr.match(/GR [0-9]+,\d dB/g)||[]).length,4,gr);
         const knobs=initial.specs.sillon;
         for(const [i,[key,,lo,hi]] of knobs.entries()){
             const el=ui('ctl-'+key);
@@ -101,6 +102,12 @@ async function main(){
         await panel.evaluate(el=>{
             if(!/GR [0-9]/.test(el.getAttribute('aria-label')))throw Error('Missing aligned Sillon reductions');
         });
+        for(const code of ['en','fr']){
+            await ui('language').selectOption(code);
+            const peaks=await rack.locator('.channel span').allTextContents();
+            assert.ok(peaks.length===2 && peaks.every(v=>(code==='fr'?/\d,\d$/:/\d\.\d$/).test(v)),peaks);
+            assert.match((await rack.locator('#presets option[value="program-1"]').textContent()),code==='fr'?/Étude/:/Study/);
+        }
         const beforeSwitch=await ui('audio').evaluate(a=>a.currentTime);
         await ui('audio').evaluate(a=>{
             window.monitorStops=0;
@@ -114,7 +121,7 @@ async function main(){
         await deep.locator('body[data-deep=disabled]').waitFor();
         assert.ok(await deep.locator('#liveBypass').isDisabled());
         const modules=deep.locator('#modules button');
-        const moduleButton=name=>deep.locator('#modules').getByRole('button',{name,exact:true});
+        const moduleButton=name=>deep.locator('#modules button[data-module="'+name+'"]');
         const lockedChain=async()=>assert.equal(await deep.locator('#modules button:disabled').count(),6);
         await lockedChain();
         assert.equal(await editable.count(),0);
@@ -166,8 +173,8 @@ async function main(){
                 const expected=d.peaks.map(v=>100*Math.max(0,Math.min(1,1+20*Math.log10(v)/48)));
                 const aligned=d.sync?.values;
                 const correct=levels.length===2 && levels.every((v,i)=>Math.abs(v-expected[i])<.001)
-                    && aligned && document.querySelector('#val_compGr').textContent===aligned.compGr.toFixed(1)
-                    && document.querySelector('#val_gr').textContent===aligned.gr.toFixed(1);
+                    && aligned && document.querySelector('#val_compGr').textContent===aligned.compGr.toFixed(1).replace('.',',')
+                    && document.querySelector('#val_gr').textContent===aligned.gr.toFixed(1).replace('.',',');
                 resolve([d.fft.length,d.scope.length,d.scope.some(v=>v>0),Math.abs(d.corr)<.5,correct]);
             }
             document.addEventListener('rdu-monitor',receive);
@@ -184,7 +191,7 @@ async function main(){
         assert.equal(adjustments,0);
         for (const id of ['val_compGr','val_gr']) {
             const meter=deep.locator('#'+id);
-            await meter.filter({hasText:/^\d+\.\d$/}).waitFor();
+            await meter.filter({hasText:/^\d+,\d$/}).waitFor();
             assert.ok(await meter.isVisible());
         }
         const initialDeep=await ok('snapshot');
@@ -192,7 +199,12 @@ async function main(){
             INPUT:[2], TONE:[6,7,8,9,15,16,23], SPACE:[0,1,4,10],
             DYNAMICS:[11,21,22,24,27,28,34], LIMITER:[12], RESTORE:[29]
         };
-        assert.deepEqual(await modules.allTextContents(),Object.keys(stages));
+        const frenchNames=['ENTRÉE','TONALITÉ','ESPACE','DYNAMIQUE','LIMITEUR','RESTAURATION'];
+        assert.deepEqual(await modules.allTextContents(),frenchNames);
+        assert.equal(await moduleButton('TONE').getAttribute('title'),'Désactiver TONALITÉ');
+        assert.equal(await deep.locator('[data-tip=lim]').getAttribute('title'),'Limiteur · réduction de gain');
+        assert.match(await deep.locator('.pair b').first().textContent(),/^G /);
+        assert.match(await deep.locator('#val_compGr').textContent(),/^\d+,\d$/);
         const neutral=JSON.parse(read('factory.json')).Neutral;
         const apply=async(action,expected)=>{
             const response=page.waitForResponse(r=>r.url().endsWith('/adjust'));
@@ -221,7 +233,12 @@ async function main(){
         await apply(()=>moduleButton('SPACE').click(),off(noTone,stages.SPACE));
         await deep.locator('#expert').click();
         await ui('language').selectOption('en');
+        assert.deepEqual(await modules.allTextContents(),Object.keys(stages));
         assert.equal(await moduleButton('TONE').getAttribute('title'),'Enable TONE');
+        assert.equal(await deep.locator('[data-tip=lim]').getAttribute('title'),'Limiter · gain reduction');
+        assert.match(await deep.locator('[data-tip=comp]').getAttribute('title'),/maximum gain reduction/);
+        assert.equal(await deep.locator('[data-tip=tp]').getAttribute('title'),'DSP · before encoding');
+        assert.match(await deep.locator('.pair b').first().textContent(),/^L /);
         await apply(()=>moduleButton('TONE').click(),noSpace);
         await ui('language').selectOption('fr');
         await deep.locator('#smart').click();
@@ -314,12 +331,37 @@ async function main(){
         await deep.locator('#feedback[data-tone=ok]').waitFor();
         await ui('language').selectOption('en');
         assert.equal(await deep.locator('html').getAttribute('lang'),'en');
-        for(const width of [390,768,1400]){
+        const beforeLanguage=await ok('snapshot'),adjustmentCount=adjustments;
+        const library=deep.locator('#library');
+        for(const lang of ['fr','en']){
+          await ui('language').selectOption(lang);
+          await deep.locator('#libraryBtn').click();
+          await deep.locator('#leaveBank:enabled').waitFor();
+          assert.match(await library.innerText(),lang==='fr'?/USINE/:/FACTORY/);
+          await deep.locator('#leaveBank').click();
+          await ui('language').selectOption(lang==='fr'?'en':'fr');
+          failBank=true;
+          await deep.locator('#libraryBtn').click();
+          await deep.locator('#bankMessage').filter({hasText:lang==='fr'?/Unconfirmed/:/Résultat incertain/}).waitFor();
+          assert.ok(await deep.locator('.libGrid').isHidden());
+          failBank=false;
+          await deep.locator('#reloadBank').click();
+          await deep.locator('#leaveBank:enabled').waitFor();
+          assert.match(await library.innerText(),lang==='fr'?/FACTORY/:/USINE/);
+          await deep.locator('#leaveBank').click();
+        }
+        assert.equal(adjustments,adjustmentCount);
+        assert.deepEqual((await ok('snapshot')).values,beforeLanguage.values);
+        for(const lang of ['fr','en']){
+          await ui('language').selectOption(lang);
+          assert.deepEqual(await modules.allTextContents(),lang==='fr'?frenchNames:Object.keys(stages));
+          for(const width of [320,390,768,1400]){
             await page.setViewportSize({width,height:920});
             assert.ok(await modules.evaluateAll(buttons=>buttons.length===6 && buttons.every(button=>{
                 const r=button.getBoundingClientRect();
                 return r.left>=0 && r.right<=innerWidth && r.height>0 && button.scrollWidth<=button.clientWidth;
-            })), 'Deep chain width '+width);
+            })), 'Deep chain width '+width+' '+lang);
+          }
         }
         await page.getByRole('button',{name:'Full screen',exact:true}).click();
         await page.getByRole('button',{name:'Exit full screen'}).click();

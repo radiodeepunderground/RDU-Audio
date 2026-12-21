@@ -1,6 +1,7 @@
 """Offline assistant checks. No Docker socket, station or network required."""
 from contextlib import ExitStack, redirect_stdout
 import io
+import re
 import os
 from pathlib import Path
 import sys
@@ -12,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 import install
 
 
+actual_docker = install.docker
+
+
 class Assistant(unittest.TestCase):
     def setUp(self):
         stack = ExitStack()
@@ -19,7 +23,7 @@ class Assistant(unittest.TestCase):
         self.parent = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.output = stack.enter_context(redirect_stdout(io.StringIO()))
         self.addCleanup(os.umask, os.umask(0o077))
-        stack.enter_context(patch.dict(os.environ, {'DOCKER_HOST': '', 'LC_ALL': 'en'}))
+        stack.enter_context(patch.dict(os.environ, {'DOCKER_HOST': '', 'LC_ALL': 'en', 'RDU_LANG': ''}))
         stack.enter_context(patch.object(sys, 'platform', 'linux'))
         stack.enter_context(patch.object(sys, 'version_info', (3, 11)))
         stack.enter_context(patch.object(sys.stdin, 'isatty', return_value=True))
@@ -54,7 +58,7 @@ class Assistant(unittest.TestCase):
 
     def test_multiple_containers(self):
         self.rows += '\nother\t'+self.image
-        with self.assertRaisesRegex(RuntimeError,'Invalid selection'):
+        with self.assertRaisesRegex(RuntimeError, install.message('Invalid selection', 'Sélection invalide')):
             self.invoke('check', answers=[''])
         self.inspect.assert_not_called()
         self.info['Name'] = '/other'
@@ -63,13 +67,13 @@ class Assistant(unittest.TestCase):
 
     def test_no_candidate(self):
         self.rows = 'other\tunrelated:1'
-        with self.assertRaisesRegex(RuntimeError, 'No original'):
+        with self.assertRaisesRegex(RuntimeError, install.message('No original', 'Aucun conteneur')):
             self.invoke()
         self.inspect.assert_not_called()
 
     def test_refuse_public_ports(self):
         self.info['HostConfig'].update(NetworkMode='bridge',PortBindings={'80/tcp':[{'HostIp':'0.0.0.0'}]})
-        with self.assertRaisesRegex(RuntimeError, 'loopback'):
+        with self.assertRaisesRegex(RuntimeError, install.message('loopback', 'boucle locale')):
             self.invoke('install')
         self.station.assert_not_called()
 
@@ -82,19 +86,20 @@ class Assistant(unittest.TestCase):
 
     def test_cancellation(self):
         for answer in ('','yes','other'):
-            with self.assertRaisesRegex(RuntimeError, 'Cancelled'):
+            with self.assertRaisesRegex(RuntimeError, install.message('Cancelled', 'Annulé')):
                 self.invoke('install', answers=['studio.invalid',answer])
         self.build.assert_not_called()
         self.stop.assert_not_called()
         self.assertFalse(self.root.exists())
 
     def test_refuse_automatic_confirmation(self):
-        with self.assertRaisesRegex(RuntimeError,'Interactive'):
+        with self.assertRaisesRegex(RuntimeError, install.message('Interactive', 'Confirmation interactive')):
             self.invoke('install','studio','--yes')
         self.docker.assert_not_called()
 
     def test_install_recheck_and_rollback(self):
         self.invoke('install',answers=['https://STUDIO.invalid:8443/','studio'])
+        self.assertIn(install.message('Active', 'Actif'), self.output.getvalue())
         self.build.assert_called_once()
         self.assertEqual(self.build.call_args.args[-1],'studio.invalid:8443')
         self.stop.assert_called_once_with(self.info['Id'])
@@ -109,14 +114,46 @@ class Assistant(unittest.TestCase):
         self.inspect.side_effect = lambda cid: candidate if cid=='candidate' else self.info
         self.invoke('install')
         self.stop.assert_called_once()
-        with self.assertRaisesRegex(RuntimeError, 'Cancelled'):
+        with self.assertRaisesRegex(RuntimeError, install.message('Cancelled', 'Annulé')):
             self.invoke('rollback', answers=[''])
         self.stop.assert_called_once()
         self.station.side_effect = [dict(self.spec,on=True), {}, self.spec]
         self.invoke('rollback', answers=['studio'])
         self.stop.assert_called_with('candidate')
         self.assertEqual(install.json.loads(state.read_text())['phase'],'restored')
+        self.assertIn(install.message('Rollback complete', 'Retour terminé'), self.output.getvalue())
         self.docker.assert_called_with('start',self.info['Id'])
+
+
+class AssistantFrench(Assistant):
+    # Exercise the same installation, refusal and rollback branches in both languages.
+    def setUp(self):
+        super().setUp()
+        os.environ['LC_ALL'] = 'fr_CA.UTF-8'
+
+    def test_explicit_language(self):
+        self.invoke('--lang', 'en')
+        self.assertIn('Private test only', self.output.getvalue())
+        self.invoke('check', '--lang=fr')
+        self.assertIn('Test privé uniquement', self.output.getvalue())
+
+    def test_station_messages(self):
+        reasons = re.findall(r"need\(.*?,\s*'([^']+)'\);", (install.ROOT/'tools/station.php').read_text(), re.S)
+        self.assertEqual(set(reasons), set(install.STATION_ERRORS))
+        # Use the actual diagnostic parser with simulated subprocess output.
+        docker = actual_docker
+        with patch.object(install.sp, 'run') as command:
+            command.return_value.returncode = 1
+            for key, translation in install.STATION_ERRORS.items():
+                command.return_value.stderr = ('RDU: '+key+'\n').encode()
+                for code, expected in [('fr', translation), ('en', key)]:
+                    with self.subTest(key=key, lang=code), patch.object(sys, 'argv', ['install.py','--lang',code]):
+                        with self.assertRaises(RuntimeError) as raised:
+                            docker('exec')
+                        self.assertEqual(str(raised.exception), expected)
+            command.return_value.stderr = b'RDU: unexpected private data\n'
+            with self.assertRaisesRegex(RuntimeError,'Échec de Docker exec'):
+                docker('exec')
 
 
 if __name__ == '__main__':
