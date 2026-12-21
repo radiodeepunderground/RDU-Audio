@@ -50,6 +50,15 @@ final class Console
         return implode(' ',array_map(static fn($x)=>(int)round(10*$x),Rack::values('sillon',$values)));
     }
 
+    private static function previewDeep(array $s): array
+    {
+        $frame=Reader::parseState(Transport::packet('preview'));
+        if ((int)$frame['revision']!==$s['deepRevision']) throw new Conflict();
+        $values=Reader::presetValues($frame['values']);
+        $token=hash('sha256',json_encode([$s['session'],$s['revision'],$frame],JSON_THROW_ON_ERROR));
+        return ['stored'=>$values,'token'=>$token];
+    }
+
     public static function slot(?string $body,bool $levels=false): array
     {
         $s=self::status();
@@ -84,8 +93,9 @@ final class Console
             if (($op['draft']??null)!==$bank['version']) throw new Conflict();
             $command.=' '.self::encode($op['settings']??$bank['draft']);
         }
-        $version=hash('sha256',$command);
-        if ($verb==='preview') return ['status'=>'ready','version'=>$version];
+        $preview=$id==='deep'?self::previewDeep($s):[];
+        $version=hash('sha256',$command.($preview['token']??''));
+        if ($verb==='preview') return ['status'=>'ready','version'=>$version]+$preview;
         if (($op['version']??null)!==$version) throw new Conflict();
         $after=self::status($command);
         if ($after['selected']!==$id || $after['session']!==$s['session']) throw new Conflict();
@@ -108,14 +118,7 @@ final class Console
             $s=self::status();
             if ($s['selected']!=='deep') {
                 if ($action!=='snapshot') throw new Conflict();
-                $file=Reader::DIR.'/startup-016';
-                $values=json_decode(file_get_contents(__DIR__.'/factory.json'),true,flags:JSON_THROW_ON_ERROR)['RDU Signature Deep Punch'];
-                if (is_file($file) && realpath($file)===$file && filesize($file)<2048) {
-                    $fields=explode(' ',trim(file_get_contents($file)));
-                    if (array_shift($fields)!=='RDU015' || array_filter($fields,static fn($v)=>!is_numeric($v))) throw new Conflict();
-                    $values=Reader::presetValues(array_map('floatval',$fields));
-                }
-                return ['status'=>'disabled','stored'=>$values];
+                return ['status'=>'disabled']+self::previewDeep($s);
             }
             return match($action) {
                 'snapshot'=>Reader::read(),

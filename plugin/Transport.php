@@ -25,7 +25,7 @@ final class Transport
             }
             $r = [$s];
             $w = $e = null;
-            $wait = $command === 'meters' ? 150000 : (str_starts_with($command,'pin ') ? 1800000 : 850000);
+            $wait = $command === 'meters' ? 150000 : (preg_match('/^(pin|select|remember) /',$command) ? 1800000 : 850000);
             if (@socket_select($r, $w, $e, intdiv($wait,1000000), $wait%1000000) !== 1) {
                 throw new RuntimeException();
             }
