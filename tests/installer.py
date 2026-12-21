@@ -41,7 +41,9 @@ class Assistant(unittest.TestCase):
             setattr(self, key, stack.enter_context(patch.object(install, key)))
         self.inspect.return_value = self.info
         self.plan.return_value = ({},{},[])
-        self.station.return_value = self.spec
+        self.target = 'b'*64
+        self.station.side_effect = lambda cid,mode='inspect',*args: (
+            dict(self.spec,hash=self.target,on=True) if mode in ('plan','attach') else self.spec)
         self.prepare.return_value = 'candidate'
         self.docker.side_effect = lambda cmd,*a,**kw: {'context':'unix://local','ps':self.rows,
                                                        'exec':'','start':''}[cmd]
@@ -61,6 +63,7 @@ class Assistant(unittest.TestCase):
     def test_guard_validation(self):
         state = dict(original=self.spec, installed='new', folder=str(self.parent))
         with patch.object(install, 'verify_kit') as kit:
+            self.station.side_effect = None
             for native in (True, False):
                 self.station.return_value = dict(self.spec, native=native, on=True, hash='new')
                 self.docker.reset_mock()
@@ -160,12 +163,77 @@ class Assistant(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, install.message('Cancelled', 'Annulé')):
             self.invoke('rollback', answers=[''])
         self.stop.assert_called_once()
-        self.station.side_effect = [dict(self.spec,on=True), {}, self.spec]
+        self.station.side_effect = [dict(self.spec,on=True,hash=self.target), {}, self.spec]
         self.invoke('rollback', answers=['studio'])
         self.stop.assert_called_with('candidate')
         self.assertEqual(install.json.loads(state.read_text())['phase'],'restored')
         self.assertIn(install.message('Rollback complete', 'Retour terminé'), self.output.getvalue())
         self.docker.assert_called_with('start',self.info['Id'])
+
+
+    def test_interrupted_attach(self):
+        statefile = self.root/'state.json'
+        current = self.spec
+        candidate = dict(self.info, Name='/rdu-audio-123456789abc', State={'Running':False})
+        self.inspect.side_effect = lambda cid: candidate if cid=='candidate' else self.info
+        def docker(cmd,*args,**kwargs):
+            if cmd=='start':
+                (candidate if args[0]=='candidate' else self.info)['State']['Running']=True
+                return ''
+            return {'context':'unix://local','ps':self.rows,'exec':''}[cmd]
+        self.docker.side_effect=docker
+        def stop(cid):
+            (candidate if cid=='candidate' else self.info)['State']['Running']=False
+        self.stop.side_effect=stop
+        def station(cid,mode='inspect',*args):
+            nonlocal current
+            if mode=='plan': return {'hash':self.target}
+            if mode=='attach':
+                journal=install.json.loads(statefile.read_text())
+                self.assertEqual((journal['phase'],journal['installed']),('attaching',self.target))
+                self.assertEqual(args[-1],self.target)
+                current=dict(self.spec,on=True,hash=self.target)
+                raise RuntimeError('lost reply')
+            if mode=='detach':
+                self.assertEqual(args[0],self.target)
+                current=self.spec
+            return current
+        self.station.side_effect=station
+        with self.assertRaisesRegex(RuntimeError,'lost reply'):
+            self.invoke('install',answers=['studio.invalid','studio'])
+        self.assertEqual(install.json.loads(statefile.read_text())['phase'],'restored')
+        self.assertTrue(self.info['State']['Running'])
+        self.assertFalse(candidate['State']['Running'])
+        self.assertFalse(current['on'])
+
+    def test_recover_stopped_candidate_without_autodj(self):
+        self.info['State']['Running']=False
+        candidate=dict(self.info,State={'Running':True})
+        self.inspect.side_effect=[self.info,self.info,candidate,self.info]
+        self.wait_ready.side_effect=RuntimeError('backend unavailable')
+        self.station.side_effect=[dict(self.spec,on=True,hash=self.target),{},self.spec]
+        state=dict(base='base',candidate='copy',original=self.spec,installed=self.target,
+                   phase='attaching',folder=str(self.parent))
+        with patch.object(install,'verify_kit'):
+            install.restore(self.parent/'state.json',state)
+        self.wait_ready.assert_not_called()
+        self.assertEqual([x.args for x in self.docker.call_args_list],[('start','copy'),('start','base')])
+        self.assertEqual(self.station.call_args_list[1].args[1],'detach')
+        self.stop.assert_called_once_with('copy')
+        self.validate.assert_called_once_with('base',state,False)
+        self.assertEqual(state['phase'],'restored')
+
+    def test_recovery_refuses_drift(self):
+        candidate=dict(self.info,State={'Running':True})
+        self.info['State']['Running']=False
+        self.inspect.side_effect=lambda cid: candidate if cid=='copy' else self.info
+        state=dict(base='base',candidate='copy',original=self.spec,installed=self.target,phase='active')
+        for change in (dict(hash='other'),dict(owner=99),dict(native=True)):
+            self.station.side_effect=[{**self.spec,'on':True,'hash':self.target,**change}]
+            with self.assertRaises(RuntimeError):
+                install.restore(self.parent/'state.json',state)
+        self.docker.assert_not_called()
+        self.stop.assert_not_called()
 
 
 class AssistantFrench(Assistant):
