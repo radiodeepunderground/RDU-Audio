@@ -42,15 +42,41 @@ function notice(text,warning=false){
  $('notice').textContent=noticeText();
  $('notice').className=warning?'warn':'';
 }
+let lockReason=null;
+function showLock(){
+ const native=lockReason==='native';
+ $('active').textContent=native?'RDU Audio OFF':T('Verrouillé','Locked');
+ $('active').className='warn';
+ $('autodjLock').hidden=false;
+ $('autodjLock').textContent=native?
+   T('AzuraCast traite déjà le son. Pour utiliser RDU, choisissez « Aucun » dans le traitement audio AutoDJ, enregistrez et redémarrez AutoDJ. Un traitement RDU mémorisé peut reprendre.',
+     'AzuraCast is processing the audio. To use RDU, set AutoDJ audio processing to None, save and restart AutoDJ. Saved RDU processing may resume.'):
+   lockReason==='pending'?T('Appliquez les modifications en attente et redémarrez AutoDJ.','Apply pending changes and restart AutoDJ.'):
+   T('Vérifiez la configuration AutoDJ et les encodeurs partagés.','Check AutoDJ settings and shared encoders.');
+ notice(()=>T('Actualisez la régie après vérification.','Refresh the console after checking the station.'),true);
+}
 async function request(op,levels=false,endpoint='slot'){
  const response=await fetch(endpoint==='bank'?url.replace(/slot$/,'bank'):url,{method:op?'POST':'GET',credentials:'same-origin',mode:'same-origin',cache:'no-store',
    redirect:'manual',signal:AbortSignal.timeout(levels || op?.action==='tune'?3500:85000),headers:op?{'Content-Type':'application/json','X-Deep-CSRF':csrf,Accept:'application/json'}:
     {'X-Deep-View':'1',Accept:'application/json',...(levels?{'X-RDU-Levels':'1'}:{})},body:op?JSON.stringify(op):undefined});
  if([0,401,403,404].includes(response.status)){
+   lockReason=null; $('autodjLock').hidden=true;
    data=null; sessionEnded=true; monitor.stop(()=>T('Session interrompue','Session ended')); $('source').textContent=''; $('panel').hidden=true; $('mount').replaceChildren(); $('active').textContent=T('Session interrompue','Session ended');
    throw Error('auth');
  }
  const json=await response.json();
+ if(response.status===409 && json.status==='autodj_locked'){
+   ++epoch;
+   lockReason=json.reason || 'configuration';
+   data=plan=queued=null;
+   panel?.dispose();panel=null;observer?.disconnect();
+   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+   monitor.stop();monitor.sync();
+   $('panel').hidden=true;
+   $('mount').replaceChildren();
+   showLock();status();
+   throw Error('autodj_locked');
+ }
  if(!response.ok)throw Error(json.status);
  return json;
 }
@@ -167,6 +193,7 @@ async function flushLive(){
    data.bypass=ack.bypass;
    if(!queued)notice(()=>frame.label()+T(' · direct confirmé',' · live settings confirmed'));
  }catch(e){
+   if(e.message==='autodj_locked')return;
    queued=null;
    needsSync=true;
    if(data)values=data.values.slice();
@@ -236,6 +263,7 @@ function display(prepared=false,translateOnly=false){
 }
 async function refresh(){
  data=await request();
+ lockReason=null;$('autodjLock').hidden=true;
  sessionEnded=false;
  needsSync=false;
  id=id || (data.selected==='empty'?'sillon':data.selected);
@@ -248,6 +276,7 @@ async function run(fn){
  ++epoch;pending=true;status();
  try{await fn()}
  catch(e){
+    if(e.message==='autodj_locked')return;
     plan=null;
     $('confirm').close();
     const reason=()=>({auth:T('Session interrompue. Reconnectez-vous.','Session ended. Sign in again.'),stale:T('État modifié ou non reconnu. Relisez la station.','State changed or unknown. Refresh the station.'),
@@ -536,7 +565,8 @@ function setLanguage(code,remember=true){
  if(data && id && panel)display(false,true);
  else if(data)indicators(true);
  else {
-   $('active').textContent=sessionEnded?T('Session interrompue','Session ended'):
+   if(lockReason)showLock();
+   else $('active').textContent=sessionEnded?T('Session interrompue','Session ended'):
      $('active').classList.contains('warn')?T('À vérifier','Check status'):T('Vérification…','Checking…');
    status();
  }
