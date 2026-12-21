@@ -6,8 +6,8 @@ set -euo pipefail
 umask 077
 unset CDPATH
 
-release='v0.1.0-beta.1-installer.11'
-rdu_sha='7681ba631df78b3a5c7203dea30e3741e67039bf80f3d707560a6f7566125b5e'
+release='v0.1.0-beta.1-installer.12'
+rdu_sha='5f70ab292e56e3ff11dae9dbb77b866a9d245748f6b4e9e5961a422794c8c83e'
 url='https://raw.githubusercontent.com/radiodeepunderground/RDU-Audio/main/dist/rdu.sh'
 
 locale_name=${RDU_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}

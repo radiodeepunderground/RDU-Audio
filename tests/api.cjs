@@ -74,7 +74,24 @@ async function run(){
     await ok('adjust',{...meta(ack),values:edit.values},409);
     await ok('restart');
     assert.equal((await ok('snapshot')).values[9],edit.values[9]);
+    const baseline=await ok('snapshot');
+    const changed=[...baseline.values];
+    changed[3]=6;changed[12]=0;
+    await ok('adjust',{...meta(baseline),values:changed});
     await select('empty');
+    const preview=await ok('snapshot');
+    assert.deepEqual(preview.stored,changed);
+    const plan2=await slot({action:'preview',source:'empty',target:'deep'});
+    assert.equal(plan2.token,preview.token);
+    assert.deepEqual(plan2.stored,changed);
+    await ok('adjust',{...meta(baseline),values:changed},409);
+    await select('deep');
+    assert.deepEqual((await ok('snapshot')).values,preview.stored);
+    await ok('restart');
+    assert.deepEqual((await ok('snapshot')).values,baseline.values);
+    await select('empty');
+    await ok('slot',{action:'apply',source:'empty',target:'deep',version:plan2.version},409);
+    console.log('PASS inactive preview, temporary +6 dB / limiter OFF, matching activation, restart and stale preview');
     console.log('PASS selection, replay, stale controls, bounds, duplicate names, bypass, pins, banks and two engine restarts');
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>client.close());

@@ -63,7 +63,7 @@ else:
     sys.exit(99)
 ''')
     good=root/'test home'
-    folder=good/'RDU-Audio-Lite-v0.1.0-beta.1-installer.11'
+    folder=good/'RDU-Audio-Lite-v0.1.0-beta.1-installer.12'
     def test(name,expected,rc=1,home=None,mode='',command=cmd,terminal=True,**kw):
         home=home or root/name
         home.mkdir(exist_ok=True)

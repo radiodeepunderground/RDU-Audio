@@ -1,12 +1,28 @@
-# RDU Audio Lite · installer.11
+# RDU Audio Lite · installer.12
 
 [English](VALIDATION.en.md) · [Guide](GUIDE.md) · [Présentation](README.fr.md)
 
-## Installer.11 · contrôles locaux
+## Installer.12 · essais locaux
 
-Le [test du terminal](tests/github.py) simule GitHub, Linux et Docker. Il couvre la commande en français et en anglais, la réutilisation, l’annulation avant tout arrêt, les téléchargements incomplets, les empreintes incorrectes et le refus des liens symboliques. Les 26 tests de l’assistant incluent la détection des anciennes installations. Les tests PHP et Chrome vérifient le verrou AutoDJ, son message dans les deux langues et la réouverture des commandes après actualisation.
+- Les 32 tests de l’assistant simulent Docker. Ils couvrent notamment une réponse perdue après écriture, un redémarrage de la copie sans AutoDJ et le refus de restaurer une chaîne modifiée. Les 14 essais du terminal utilisent des téléchargements simulés.
+- L’aperçu de Deep indique bien une sortie temporaire à +6 dB et un limiteur coupé, puis le moteur reprend les mêmes réglages. Le test vérifie aussi le rappel des valeurs enregistrées après redémarrage et le rejet d’une ancienne confirmation.
+- Les essais du moteur simulent une écriture impossible à l’activation et au retrait, puis vérifient la reprise. La régie et le verrou AutoDJ ont été testés dans Chrome, avec des requêtes interceptées.
+- À 44,1 et 48 kHz, le test [protection](tests/protection.py) mesure le signal PCM reconstruit par FFmpeg ×8 dès le premier échantillon de l’activation ou de l’abaissement du plafond. Avec un signal au quart de la fréquence d’échantillonnage et une anticipation de 0, 3 ou 10 ms, le maximum observé est de −6,256 dBTP pour −6 dBTP demandés.
 
-**À vérifier sur une instance privée vierge** — Installation, changement de traitement natif, redémarrage, sortie MP3 et restauration. Aucun essai d’endurance ni validation à l’écoute de cette version. Les résultats suivants concernent les versions précédentes.
+## Installer.12 · Deux heures sur AzuraCast le 21 décembre 2026
+
+Le lanceur a installé Lite sur une station privée neuve, sans réseau externe ni port publié. La sauvegarde à froid a été vérifiée. Le second contrôle a reconnu l’installation sans redémarrage. AzuraCast 0.24.1 et Liquidsoap 2.4.6 ont traité du bruit rose à 44,1 kHz.
+
+| Traitement | Relevés espacés d’une minute | CPU moyen / maximum | Rattrapages Liquidsoap |
+| --- | --- | --- | --- |
+| Sillon 89 | 60 sur 60 | 21,32 % / 23,63 % | 0 |
+| Deep Diastema · RDU Signature Deep Punch | 60 sur 60 | 21,60 % / 23,68 % | 0 |
+
+Les sorties MP3 à 256 et 128 kbit/s ont été décodées en continu, sans erreur ni seconde entière de silence détectée. Les compteurs DSP ont progressé à chaque relevé. Après retour sans traitement, les banques et les fichiers de démarrage correspondaient à l’état initial. Liquidsoap, Icecast et PHP-FPM ont conservé leurs processus.
+
+Le CPU couvre tout le conteneur, décodeurs compris. 100 % représente un cœur. Le maximum est une moyenne sur une minute. La mémoire résidente de Liquidsoap a augmenté de 824 Kio. Seule la documentation embarquée a changé depuis cet essai.
+
+**Limites** — Essai synthétique hors antenne sans métadonnées ICY. Il ne permet pas d’exclure des microcoupures ni de juger la qualité à l’écoute. La récupération après panne AutoDJ et la désinstallation restent à vérifier sur cette version en conditions réelles. Les sections suivantes concernent les versions antérieures.
 
 ## Installer.10 · Essai sur AzuraCast 0.24.1 du 21 décembre 2026
 

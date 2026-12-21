@@ -1,12 +1,28 @@
-# RDU Audio Lite · installer.11
+# RDU Audio Lite · installer.12
 
 [Français](VALIDATION.md) · [Guide](GUIDE.en.md) · [Overview](README.md)
 
-## Installer.11 · local checks
+## Installer.12 · local checks
 
-The [terminal test](tests/github.py) simulates GitHub, Linux and Docker. It covers both language commands, reuse, cancellation before shutdown, incomplete downloads, checksum failures and symbolic links. The 26 assistant tests include previous installation detection. PHP and Chrome checks cover the AutoDJ guard, both languages and control recovery after refresh.
+- The 32 assistant tests simulate Docker. They cover a lost reply after attachment, recovery with a stopped copy and unavailable AutoDJ, and refusal to restore a changed graph. The 14 terminal scenarios use simulated downloads.
+- The inactive Deep preview shows temporary +6 dB output with the limiter off. Reactivation matches that preview. The test checks startup recall after restart and rejection of an obsolete confirmation.
+- Engine tests simulate failed writes on activation and removal, then verify recovery. Chrome exercises the console and AutoDJ lock with intercepted requests.
+- At 44.1 and 48 kHz the [protection test](tests/protection.py) measures FFmpeg 8× reconstructed PCM from the first sample of limiter activation or ceiling reduction. On a quarter-rate signal with 0, 3 or 10 ms lookahead, the highest observed peak was −6.256 dBTP for a −6 dBTP setting.
 
-**Pending on a fresh private instance** — Installation, switching native processing, restart, MP3 output and rollback. No endurance or listening assessment for this build. The following results refer to previous versions.
+## Installer.12 · Two hours on AzuraCast on 21 December 2026
+
+The launcher installed Lite on a fresh private station with no external network or published ports. It verified the cold backup. A second check detected the installation without restarting services. AzuraCast 0.24.1 and Liquidsoap 2.4.6 processed synthetic pink noise at 44.1 kHz.
+
+| Processor | One-minute checks | Mean / maximum CPU | Liquidsoap catch-ups |
+| --- | --- | --- | --- |
+| Sillon 89 | 60 of 60 | 21.32% / 23.63% | 0 |
+| Deep Diastema · RDU Signature Deep Punch | 60 of 60 | 21.60% / 23.68% | 0 |
+
+Both MP3 outputs, 256 and 128 kbit/s, decoded continuously with no errors or full seconds of silence detected. DSP counters advanced at every check. The station returned to unprocessed output with the original banks and startup files intact. Liquidsoap, Icecast and PHP-FPM kept their process identities.
+
+CPU covers the entire container including the decoders. One core equals 100%. The maximum is a one-minute average. Liquidsoap resident memory grew by 824 KiB. Only the embedded documentation changed after this trial.
+
+**Limits** — The off-air test used synthetic audio with ICY metadata disabled. It cannot rule out brief glitches or establish listening quality. Live AutoDJ failure recovery and uninstallation remain unverified for this version. The sections below cover earlier releases.
 
 ## Installer.10 · AzuraCast 0.24.1 test on 21 December 2026
 

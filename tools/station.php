@@ -42,8 +42,10 @@ require '/var/azuracast/www/vendor/autoload.php';
 $c = App\AppFactory::createApp()->getContainer();
 $em = $c->get(EntityManagerInterface::class);
 $s = $em->find(Station::class, 1);
+$mode = getenv('RDU_MODE');
+$recovering = in_array($mode, ['recover','detach'], true);
 need($s && $em->getRepository(Station::class)->count([]) === 1 && $s->is_enabled &&
-    $s->has_started && !$s->is_streamer_live && !$s->needs_restart &&
+    ($s->has_started || $recovering) && !$s->is_streamer_live && !$s->needs_restart &&
     !$s->enable_public_page && !$s->enable_public_api &&
     $s->backend_type === BackendAdapters::Liquidsoap && $s->frontend_type === FrontendAdapters::Icecast,
     'Require one started private Icecast/Liquidsoap station #1, no pending changes or live DJ');
@@ -87,14 +89,13 @@ need(($on || $old === null || $old === '') && substr_count($before, 'radio = lad
     substr_count($before, OFF) === (int)($on && $native), 'Occupied custom section or unexpected LADSPA graph');
 $em->detach($s);
 need(normalize(render($s, $c)) === normalize($before), 'Graph differs from native rendering');
-$mode = getenv('RDU_MODE');
 $info = ['slug'=>$s->short_name, 'owner'=>array_key_first($owners), 'mount'=>$mounts[0],
     'on'=>$on, 'native'=>$native, 'null'=>$old===null, 'settings'=>is_dir($dir), 'hash'=>hash('sha256', normalize($before))];
-if ($mode === 'inspect') {
+if ($mode === 'inspect' || $mode === 'recover') {
     echo json_encode($info, JSON_THROW_ON_ERROR);
     exit;
 }
-need(($mode === 'attach' && !$on) || ($mode === 'detach' && $on), 'State changed');
+need((in_array($mode, ['plan','attach'], true) && !$on) || ($mode === 'detach' && $on), 'State changed');
 need(hash_equals($info['hash'], getenv('RDU_EXPECT')), 'Graph changed since preflight');
 $value = $on ? (getenv('RDU_NULL') === '1' ? null : '') : MARKER;
 setSection($s, $value);
@@ -104,6 +105,15 @@ need(substr_count($after, LINE) === (int)$nextDsp && substr_count($after, 'radio
     substr_count($after, 'ladspa.') === $master + (int)$nextDsp &&
     substr_count($after, OFF) === (int)(!$on && $native) && str_contains($after, 'output.icecast(') &&
     (!$nextDsp || strpos($after, LINE) < strpos($after, 'output.icecast(')), 'Unexpected output graph');
+// Render only. The installer durably journals this exact post-image before attach.
+$target = hash('sha256', normalize($after));
+if ($mode === 'plan') {
+    echo json_encode(['hash'=>$target], JSON_THROW_ON_ERROR);
+    exit;
+}
+if (!$on) {
+    need(hash_equals($target, getenv('RDU_TARGET')), 'Graph changed since preflight');
+}
 if ($on) {
     need(hash_equals(getenv('RDU_ORIGINAL'), hash('sha256',normalize($after))), 'Original graph no longer matches');
 } elseif (!is_dir($dir)) {

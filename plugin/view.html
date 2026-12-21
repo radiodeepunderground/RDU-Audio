@@ -1116,6 +1116,7 @@ function paint() {
 function render(keepDials=false) {
   showDialLock();
   statusLine();
+  document.body.dataset.preview=deactivated && current ? current.token || '' : '';
   document.body.dataset.deep=deactivated?'disabled':online?'active':'unavailable';
   document.body.dataset.state = online ? current.startup : 'offline';
   $('#engine').textContent = online ? T('Moteur connecté','Engine connected') : T('Moteur hors ligne','Engine offline');
@@ -1128,7 +1129,7 @@ function render(keepDials=false) {
   }[current.startup] : blocked ? T('Accès interrompu · retour au tableau de bord','Access ended · return to dashboard')
     : current ? T('Valeurs figées','Frozen values') : T('Moteur indisponible','Engine unavailable');
   $('#presetLabel').textContent = online ? T('Profil','Profile') : T('Dernier profil','Last profile');
-  if(deactivated && current)$('#presetLabel').textContent=T('Mémoire','Memory');
+  if(deactivated && current)$('#presetLabel').textContent=T('À l’activation','On activation');
   if(deactivated){
     $('#bootLabel').textContent='AutoDJ';
     $('#boot').textContent=T('Sans traitement DEEP','Without DEEP processing');
@@ -1238,7 +1239,7 @@ async function poll(){
       confirmedModules=null;
       resetDirect();
       enableOnSnapshot=true;
-      current=data.stored?.length===35 && data.stored.every(Number.isFinite) ? {values:data.stored} : null;
+      current=data.stored?.length===35 && data.stored.every(Number.isFinite) ? {values:data.stored,token:data.token} : null;
       meterFrame=null;
       online=false;
       deactivated=true;

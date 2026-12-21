@@ -30,8 +30,11 @@ class Dynamics {
     static constexpr int radius = 64;
     double fine[7][radius * 2]{};
     double bandGain[size]{}, compressor = 1;
+    double envelope[size]{};
     double attack = 0, release = 0, smooth = 0, lo = 0, hi = 0;
-    bool first = true, limiting = false;
+    bool first = true;
+    int transition = 0;
+    double previousCeiling = 0;
     static double clean(double x) noexcept { return std::abs(x) < 1e-28 ? 0 : x; }
     static Frame split(Frame x, Frame& s, double k) noexcept {
         s.l = clean(s.l + k * (x.l - s.l));
@@ -82,6 +85,8 @@ class Dynamics {
         for (auto& event : pending)
             event = {};
         compressor = 1;
+        for (auto& p : envelope)
+            p = 0;
         for (auto& g : bandGain)
             g = 1;
         head = hold = 0;
@@ -90,7 +95,8 @@ class Dynamics {
         slope = 0;
         amount = 0;
         first = true;
-        limiting = false;
+        transition = 0;
+        previousCeiling = 0;
     }
     void prepare(double rate) noexcept {
         reset();
@@ -124,12 +130,10 @@ class Dynamics {
         const int early = std::max(ahead, 8);
         const double reserve = .10 + .08 * std::max(0., 1. - early / double(radius));
         double target = compression;
-        if (limiting && !limit) {
-            // Invalidate queued gain events on disable, including quick off/on.
-            for (auto& slot : pending)
-                slot = {};
-        }
-        limiting = limit;
+        // Allow 0.3 dB for interpolation across an abrupt change of gain.
+        if (!first && limit && ceiling < previousCeiling)
+            transition = radius;
+        previousCeiling = limit ? ceiling : 2.;
         if (first) {
             amount = target;
             wet = targetWet;
@@ -160,11 +164,13 @@ class Dynamics {
             // Output trim follows compression but never bypasses peak protection.
             outputGain += smooth * (trim - outputGain);
             line[head] = {x.l * outputGain, x.r * outputGain};
-            if (limit) {
-                schedule(peak(line[(head + size - 12) % size]), 12, early);
-                schedule(detect(fir, reserve), 16, std::min(early, delay - 16));
-                schedule(detect(fine, reserve), radius, std::min(early, delay - radius));
-            }
+            // Keep the delayed true-peak estimate valid across live enable
+            // and ceiling changes, even when the detectors ran before the edit.
+            const double high = detect(fine, reserve);
+            envelope[(head + size - radius) % size] = high;
+            schedule(peak(line[(head + size - 12) % size]), 12, early);
+            schedule(detect(fir, reserve), 16, std::min(early, delay - 16));
+            schedule(high, radius, std::min(early, delay - radius));
             auto event = pending[head];
             pending[head] = {};
             if (limit) {
@@ -193,8 +199,14 @@ class Dynamics {
             auto delayed = line[(head + size - delay) % size];
             // Also cover samples already in the delay when the limiter was
             // enabled or its ceiling lowered after detection.
-            if (limiting && peak(delayed) * gain > ceiling) {
-                gain = ceiling / peak(delayed);
+            const int out = (head + size - delay) % size;
+            double bound = std::max({peak(delayed), envelope[out], envelope[(out + size - 1) % size]});
+            if (transition > 0) {
+                bound *= 1.03514216668;
+                --transition;
+            }
+            if (limit && bound * gain > ceiling) {
+                gain = ceiling / bound;
                 goal = std::min(goal, gain);
                 hold = std::max(hold, 24);
             }

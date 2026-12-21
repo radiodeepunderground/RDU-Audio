@@ -506,6 +506,16 @@ $('review').onclick=()=>run(async()=>{
  const result=await request({...action,action:'preview'});
  if(result.status==='unchanged'){await refresh();return}
  if(result.status!=='ready' || !result.version)throw Error();
+ const summary=$('deepSummary');
+ summary.hidden=dest!=='deep';
+ if(dest==='deep'){
+   const shown=$('deepFrame')?.contentDocument?.body?.dataset.preview;
+   if(!shown || shown!==result.token || result.stored?.length!==35)throw Error('stale');
+   const frame=result.stored;
+   const limit=frame[12]?frame[13].toFixed(2)+' dBTP':T('DÉSACTIVÉ','OFF');
+   summary.textContent=T('Sortie ','Output ')+frame[3].toFixed(2)+' dB · '+T('Limiteur ','Limiter ')+limit;
+   summary.className=frame[12]?'':'warn';
+ }
  plan={...action,action:'apply',version:result.version};
  updateSummary();
  $('agree').checked=false;

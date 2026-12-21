@@ -63,6 +63,13 @@ async function main(){
             await ui('review').click();
             await ui('confirm[open]').waitFor();
             assert.ok(await ui('apply').isDisabled());
+            if(target==='deep'){
+                const frame=(await ok('snapshot')).stored;
+                assert.ok(await ui('deepSummary').isVisible());
+                const text=await ui('deepSummary').innerText();
+                assert.ok(text.includes(frame[3].toFixed(2)+' dB'));
+                assert.ok(frame[12]?text.includes(frame[13].toFixed(2)+' dBTP'):/OFF|DÉSACTIVÉ/.test(text));
+            }
             await ui('agree').check();
             await ui('apply').click();
             await ui('selector:enabled').waitFor();
