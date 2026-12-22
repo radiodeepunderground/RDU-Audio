@@ -24,11 +24,12 @@ class Dynamics {
     Frame dry[size]{};
     double wet = 1, fadeStep = 0, outputGain = 1;
     int head = 0, hold = 0;
-    double env[3]{}, fir[3][32]{}, gain = 1, goal = 1, slope = 0, amount = 0;
+    double env[3]{}, fir[32][3]{}, gain = 1, goal = 1, slope = 0, amount = 0;
     // The early detector preserves the full lookahead. A second, longer
     // interpolation catches peaks near Nyquist before the same delay expires.
     static constexpr int radius = 64;
-    double fine[7][radius * 2]{};
+    double fine[radius * 2][7]{};
+    rdu::peak::Silence<radius * 2> silence;
     double bandGain[size]{}, compressor = 1;
     double envelope[size]{};
     double attack = 0, release = 0, smooth = 0, lo = 0, hi = 0;
@@ -42,25 +43,11 @@ class Dynamics {
         return s;
     }
     static double peak(Frame x) noexcept { return std::max(std::abs(x.l), std::abs(x.r)); }
-    template<int phases, int taps>
-    double detect(const double (&filter)[phases][taps], double reserve) const noexcept {
-        Frame y[phases]{};
-        for (int j = 0; j < taps; ++j) {
-            const auto x = line[(head + size - j) % size];
-            for (int k = 0; k < phases; ++k) {
-                y[k].l += filter[k][j] * x.l;
-                y[k].r += filter[k][j] * x.r;
-            }
-        }
-        double p = 0;
-        for (const auto& f : y)
-            p = std::max(p, peak(f));
-        // Allow for differences between reconstruction filters. At very short
-        // lookahead the gain can also change inside the FIR window.
-        // Reserve headroom only for the excess between sample instants.
-        const int at = (head + size - taps / 2) % size;
-        const double adjacent = std::max(peak(line[at]), peak(line[(at + 1) % size]));
-        return p + reserve * std::max(0., p - adjacent);
+    template<int taps, int phases>
+    double detect(const double (&filter)[taps][phases], double reserve) const noexcept {
+        static_assert((size & (size - 1)) == 0);
+        auto sample = [this](int j) noexcept { return line[(head + size - j) & (size - 1)]; };
+        return rdu::peak::detect(filter, sample, reserve);
     }
     void schedule(double detected, int centre, int advance) noexcept {
         auto& slot = pending[(head + delay - centre - advance) % size];
@@ -90,6 +77,7 @@ class Dynamics {
         for (auto& g : bandGain)
             g = 1;
         head = hold = 0;
+        silence = {};
         low = body = {};
         gain = goal = 1;
         slope = 0;
@@ -166,10 +154,11 @@ class Dynamics {
             line[head] = {x.l * outputGain, x.r * outputGain};
             // Keep the delayed true-peak estimate valid across live enable
             // and ceiling changes, even when the detectors ran before the edit.
-            const double high = detect(fine, reserve);
+            const bool silent = silence.push(line[head].l, line[head].r);
+            const double high = silent ? 0. : detect(fine, reserve);
             envelope[(head + size - radius) % size] = high;
             schedule(peak(line[(head + size - 12) % size]), 12, early);
-            schedule(detect(fir, reserve), 16, std::min(early, delay - 16));
+            schedule(silent ? 0. : detect(fir, reserve), 16, std::min(early, delay - 16));
             schedule(high, radius, std::min(early, delay - radius));
             auto event = pending[head];
             pending[head] = {};
