@@ -18,5 +18,6 @@ node tests/api.cjs
 if [[ ${1:-} != --engine-only ]]; then
     node tests/menu-test.cjs
     node tests/autodj.cjs
+    node tests/updates.cjs
     node tests/ui.cjs
 fi
