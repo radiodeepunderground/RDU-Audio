@@ -552,6 +552,90 @@ function syncDeep(){
  frame.title=T('Deep Diastema · Régie V1','Deep Diastema · V1 console');
  frame.contentDocument.dispatchEvent(new CustomEvent('rdu-language',{detail:document.documentElement.lang}));
 }
+// The browser alone checks public GitHub releases. No station API or audio state.
+function releaseNotice(){
+ const repo='radiodeepunderground/RDU-Audio';
+ const installed=document.querySelector('.rdu-version').textContent.split(' · ').pop();
+ $('installedVersion').textContent='Lite · '+installed;
+ const opt=$('autoUpdates'),button=$('checkUpdates'),link=$('releaseLink');
+ const key='rdu.lite.releases.',day=86400000;
+ function read(name){try{return localStorage.getItem(key+name)}catch{return null}}
+ function write(name,value){try{localStorage.setItem(key+name,value)}catch{}}
+ function parts(tag){
+   const m=typeof tag==='string' && /^v(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:-beta\.(\d{1,6}))?(?:-installer\.(\d{1,6}))?$/.exec(tag);
+   return m && [+m[1],+m[2],+m[3],m[4]===undefined?Infinity:+m[4],+(m[5]||0)];
+ }
+ function newer(a,b){
+   const x=parts(a),y=parts(b);
+   if(!x||!y)return false;
+   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]>y[i];
+   return false;
+ }
+ let latest=null,state='idle',last=0;
+ opt.checked=read('enabled')==='1';
+ function draw(){
+   const available=newer(latest,installed);
+   link.hidden=!available;
+   if(available){
+     link.href='https://github.com/'+repo+'/releases/tag/'+latest;
+     link.textContent=T('Nouvelle version disponible','New version available')+' · '+latest;
+   }
+   $('updateStatus').textContent={
+     idle:'',checking:T('Vérification…','Checking…'),
+     failed:T('Vérification indisponible. Réessayer plus tard.','Check unavailable. Try again later.'),
+     ready:available?'':T('Aucune version plus récente détectée.','No newer version found.')
+   }[state];
+   button.disabled=state==='checking';
+ }
+ async function check(){
+   if(state==='checking')return;
+   last=Date.now();state='checking';draw();
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+   try{
+     const response=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=30',{
+       credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal
+     });
+     if(!response.ok)throw Error();
+     const releases=await response.json();
+     if(!Array.isArray(releases))throw Error();
+     let best=null;
+     for(const r of releases){
+       if(r?.draft!==false || !r.published_at || !parts(r.tag_name))continue;
+       if(!best || newer(r.tag_name,best))best=r.tag_name;
+     }
+     if(!best)throw Error();
+     latest=best;state='ready';
+   }catch{state='failed'}
+   finally{
+     clearTimeout(timer);
+     if(opt.checked)write('cache',JSON.stringify({last,latest,state}));
+     draw();
+   }
+ }
+ function daily(){
+   if(!opt.checked||document.hidden||state==='checking')return;
+   let cached;
+   try{cached=JSON.parse(read('cache'))}catch{}
+   if(cached && Number.isFinite(cached.last) && cached.last>=last && cached.last<=Date.now()
+      && ['ready','failed'].includes(cached.state) && (parts(cached.latest)||cached.state==='failed')){
+     last=cached.last;latest=parts(cached.latest)?cached.latest:null;state=cached.state;draw();
+   }
+   if(Date.now()-last>=day || Date.now()<last)check();
+ }
+ opt.onchange=()=>{
+   write('enabled',opt.checked?'1':'0');
+   if(opt.checked)check();else write('cache','');
+ };
+ button.onclick=check;
+ document.addEventListener('visibilitychange',daily);
+ window.addEventListener('storage',e=>{
+   if(e.key===key+'enabled'||e.key===null)opt.checked=read('enabled')==='1';
+ });
+ setInterval(daily,3600000);
+ return {draw,daily};
+}
+const updates=releaseNotice();
+
 const staticLabels=[...document.querySelectorAll('[data-en],[data-aria-en],[data-title-en]')].map(node=>{
  const {textContent,title}=node,ariaLabel=node.getAttribute('aria-label');
  return ()=>{
@@ -583,6 +667,7 @@ function setLanguage(code,remember=true){
  if(focus==='ctl-fr' || focus==='ctl-en')$(focus)?.focus({preventScroll:true});
  syncDeep();
  monitor.translate();
+ updates.draw();
  window.frameElement?.dispatchEvent(new CustomEvent('rdu-language',{detail:code}));
 }
 $('language').onchange=e=>setLanguage(e.target.value);
@@ -591,6 +676,7 @@ try{preferred=localStorage.getItem('rdu.language')}catch{}
 const inherited=window.frameElement?.closest('[lang]')?.lang || navigator.language;
 setLanguage(['en','fr'].includes(preferred)?preferred:/^fr(?:-|$)/i.test(inherited)?'fr':'en',false);
 run(refresh);
+updates.daily();
 setInterval(()=>{if(panel)poll()},400);
 setInterval(()=>{if(!panel)poll()},3500);
 window.addEventListener('pageshow',poll);

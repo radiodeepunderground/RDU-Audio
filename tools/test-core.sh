@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 work=$(mktemp -d)
 flags=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -pthread -Idsp_core -Isillon -ffp-contract=off)
-for test in spatial bridge analyzer meters tone bass dynamics peaks protection lazer presence restore stress ladspa transitions sillon web_live web_meters web_startup; do
+for test in spatial bridge analyzer meters tone bass dynamics fir peaks protection lazer presence restore stress ladspa transitions sillon web_live web_meters web_startup; do
     options=()
     args=()
     case "$test" in

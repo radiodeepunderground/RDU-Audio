@@ -7,7 +7,7 @@
 
 <h1 align="center">RDU Audio pour AzuraCast</h1>
 
-<p align="center"><strong>Lite · v0.1.0-beta.1-installer.12</strong><br>
+<p align="center"><strong>Lite · v0.1.0-beta.1-installer.13</strong><br>
 <a href="README.md">English</a> · <a href="GUIDE.md">Guide complet</a> · <a href="VALIDATION.md">Résultats des essais</a></p>
 
 RDU Audio réunit **Deep Diastema** et **Sillon 89** dans [AzuraCast](https://azuracast.com/) pour les webradios de deep house et de musique électronique. Vous pouvez examiner un processeur pendant que l’autre reste actif. La sortie AutoDJ change après confirmation.
@@ -16,7 +16,7 @@ RDU Audio réunit **Deep Diastema** et **Sillon 89** dans [AzuraCast](https://az
 
 ## Installation
 
-La commande ci-dessous suit la branche `main`. Pour conserver cette version, utilisez le [lanceur autonome](GUIDE.md#lanceur-autonome) de la préversion installer.12.
+La commande ci-dessous suit la branche `main`. Pour conserver cette version, utilisez le [lanceur autonome](GUIDE.md#lanceur-autonome) de la préversion installer.13.
 
 Sur l’hôte Linux d’un [AzuraCast déjà installé](https://azuracast.com/docs/getting-started/installation/docker/), ouvrez un terminal interactif avec accès à Docker local. Vérifiez les [prérequis](GUIDE.md#prérequis) et sauvegardez la station privée nº 1. La commande nécessite `curl` et Python 3.10 ou supérieur.
 
@@ -28,7 +28,7 @@ Sur l’hôte Linux d’un [AzuraCast déjà installé](https://azuracast.com/do
 2. Choisissez le conteneur web **d’origine** et indiquez l’hôte HTTPS privé. Vérifiez la station et le compte. **Entrée annule** à la demande de confirmation. Recopier le nom exact du conteneur autorise la coupure.
 3. L’assistant compile hors réseau, arrête l’original, vérifie la sauvegarde à froid et démarre la copie sur les mêmes volumes. **Gardez l’original arrêté** et conservez le dossier privé de sauvegarde.
 
-**Nouveautés d’installer.12** — La confirmation de Deep affiche le gain de sortie et l’état du limiteur. Les changements de processeur exigent une écriture réussie des réglages de démarrage. La protection des crêtes couvre désormais la transition à l’activation du limiteur. La récupération peut fonctionner même si AutoDJ ne répond plus.
+**Nouveautés d’installer.13** — Calcul des crêtes optimisé pour les deux moteurs. La régie peut signaler une nouvelle version, y compris les bêtas. Ouvrez **Mises à jour** pour activer la vérification quotidienne facultative. Sur une ancienne version, abonnez-vous aux [publications GitHub](https://github.com/radiodeepunderground/RDU-Audio/releases) via **Watch → Custom → Releases**.
 
 Si le traitement audio intégré à AutoDJ est actif, RDU reste **OFF** et la régie verrouille les commandes. Pour utiliser RDU, choisissez **Aucun** dans le traitement audio AutoDJ, enregistrez, redémarrez AutoDJ puis actualisez la régie. Un traitement RDU mémorisé peut reprendre.
 
@@ -57,7 +57,7 @@ Utilisez **Exporter .rdu** dans Sillon ou **Mes préréglages** dans Deep. Chaqu
 Pour revenir à l’original, rétablissez les réglages AutoDJ initiaux. Si RDU est disponible, confirmez **Sans traitement**. Après l’installation par terminal, utilisez le même conteneur d’origine et suivez le [guide de restauration](GUIDE.md#retour-guidé-et-restauration-durgence).
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang fr rollback
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13/rdu.sh" --lang fr rollback
 ```
 
 ## État de la bêta

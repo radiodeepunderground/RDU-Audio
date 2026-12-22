@@ -7,7 +7,7 @@
 
 <h1 align="center">RDU Audio for AzuraCast</h1>
 
-<p align="center"><strong>Lite · v0.1.0-beta.1-installer.12</strong><br>
+<p align="center"><strong>Lite · v0.1.0-beta.1-installer.13</strong><br>
 <a href="README.fr.md">Français</a> · <a href="GUIDE.en.md">Operator guide</a> · <a href="VALIDATION.en.md">Test results</a></p>
 
 RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://azuracast.com/) for web radio stations playing deep house and electronic music. Inspect either processor while the other keeps running. The AutoDJ output changes after confirmation.
@@ -16,7 +16,7 @@ RDU Audio brings **Deep Diastema** and **Sillon 89** into [AzuraCast](https://az
 
 ## Installation
 
-The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.12 pre-release.
+The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.13 pre-release.
 
 Open an interactive terminal on the Linux host of an [existing AzuraCast installation](https://azuracast.com/docs/getting-started/installation/docker/). Check the [requirements](GUIDE.en.md#requirements) and back up private station ID 1. You need local Docker access, `curl` and Python 3.10+.
 
@@ -28,7 +28,7 @@ Open an interactive terminal on the Linux host of an [existing AzuraCast install
 2. Choose the **original** web container and enter the private HTTPS host. Verify the station and account. **Press Enter to cancel** at confirmation. Type the exact container name to authorize the interruption.
 3. The assistant builds offline, stops the original, verifies a cold backup and starts a copy on the same volumes. **Keep the original stopped** and retain the private backup directory.
 
-**New in installer.12** — Deep shows output gain and limiter status before activation. Switching processors requires a successful startup file write. Peak protection covers live limiter activation. Recovery can work even when AutoDJ fails to start.
+**New in installer.13** — Faster peak detection in both processors. The console can notify you of newer releases, including betas. Open **Updates** to enable optional daily checks. On older versions, subscribe to [GitHub releases](https://github.com/radiodeepunderground/RDU-Audio/releases) via **Watch → Custom → Releases**.
 
 If AzuraCast’s built-in AutoDJ audio processing is enabled, RDU stays **OFF** and the console locks its controls. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume.
 
@@ -57,7 +57,7 @@ Use **Export .rdu** in Sillon or **My presets** in Deep. Each file contains sett
 Restore the initial AutoDJ settings. If RDU is available, confirm **No processing**. For a terminal installation, use the same original container and follow the [recovery guide](GUIDE.en.md#rollback-and-emergency-recovery).
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang en rollback
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13/rdu.sh" --lang en rollback
 ```
 
 ## Beta status

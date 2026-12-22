@@ -186,8 +186,14 @@ struct Rack {
         meters[i]={std::max(meters[i].l,std::abs(y.l)),std::max(meters[i].r,std::abs(y.r))};
         return y;
     }
+    // The server owns its final trim and peak protection. Keep the five
+    // preceding stages and their smoothing identical in both hosts.
+    template<bool standaloneOutput=true>
     Pair tick(Pair x,const Values& target) noexcept {
         for(int i=0;i<Count;++i){
+            if constexpr(!standaloneOutput) {
+                if(i==OutOn){p[i]=0;continue;}
+            }
             double d=target[i]-p[i];
             p[i]=(first || std::abs(d)<1e-7)?target[i]:p[i]+d*smooth;
         }
@@ -200,7 +206,8 @@ struct Rack {
         x=stage(2,x,four(x));
         x=stage(3,x,two(x));
         x=stage(4,x,six(x));
-        x=stage(5,x,output(x));
+        if constexpr(standaloneOutput) x=stage(5,x,output(x));
+        else x=stage(5,x,x);
         if(target[Bypass]==1){p[Bypass]=1;return dry;}
         return p[Bypass]==0?x:x+(dry-x)*p[Bypass];
     }
