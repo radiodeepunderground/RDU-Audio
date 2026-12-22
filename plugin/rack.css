@@ -77,3 +77,11 @@ dialog{margin:auto;max-width:min(94vw,490px);color:inherit}dialog::backdrop{back
 #rduError{color:#ffb6a3;margin-bottom:12px}
 #rduConfirm{background:var(--gold);color:#171818;font-weight:600}
 #rduImport,#rduExport{color:var(--gold)}
+
+.versions,.updateBody{display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap}
+.versions{color:var(--mute);font-size:12px;margin:0 0 8px}
+.versions summary{cursor:pointer;width:fit-content}
+.updateBody{padding:9px 0;overflow-wrap:anywhere}
+.updateBody button{padding:4px 10px}
+.updateBody small{font-size:12px}
+#releaseLink{color:var(--gold);font-weight:600;overflow-wrap:anywhere}

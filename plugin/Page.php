@@ -25,7 +25,8 @@ final class Page
             $script=$matches[1][0];
         } else throw new BadFrame();
         $hash=base64_encode(hash('sha256',$script,true));
-        $policy="default-src 'none'; script-src 'sha256-$hash'; style-src 'unsafe-inline'; connect-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors $ancestor; form-action 'none'";
+        $updates=$action==='rack'?' https://api.github.com/repos/radiodeepunderground/RDU-Audio/releases':'';
+        $policy="default-src 'none'; script-src 'sha256-$hash'; style-src 'unsafe-inline'; connect-src 'self'$updates; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors $ancestor; form-action 'none'";
         return [$html,$policy];
     }
 }
