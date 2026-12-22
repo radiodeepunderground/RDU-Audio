@@ -60,7 +60,7 @@ struct Console {
         return true;
     }
     void reset() noexcept {
-        sillonRack.prepare(sillonRack.rack.rate);
+        sillonRack.reset();
         deepEngine.activate();
         delayLine.fill({});
         cursor=0;
