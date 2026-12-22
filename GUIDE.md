@@ -1,8 +1,16 @@
-# RDU Audio · 0.1.0-beta.1-installer.12
+# RDU Audio · 0.1.0-beta.1-installer.13
 
 [English](GUIDE.en.md) · [Présentation](README.fr.md) · [Essais](VALIDATION.md)
 
 **Station privée hors antenne uniquement.** L’installation et le retour à l’origine interrompent la station. Cette bêta ne met pas à niveau une installation existante. Utilisez un banc indépendant. Les mesures d’installer.9 sont des résultats historiques.
+
+## Mises à jour
+
+Depuis installer.13, ouvrez **Mises à jour** pour consulter la version installée et choisir **Vérifier maintenant** ou activer une vérification quotidienne dans ce navigateur. La vérification automatique est désactivée par défaut. Quand la régie est visible, le navigateur consulte les 30 publications publiques récentes de GitHub, bêtas incluses, et compare les numéros localement. Un lien apparaît si une version plus récente est disponible. Un échec réseau laisse les commandes et le son disponibles.
+
+GitHub reçoit la requête du navigateur, y compris son adresse IP et l’origine du site. La requête ne contient ni cookie, ni nom de station, ni réglage, ni audio. La préférence et le résultat automatique sont conservés localement. Le serveur AzuraCast n’a pas besoin d’accès Internet. Rien ne s’installe automatiquement. Exportez vos préréglages et utilisez une nouvelle station privée. Conservez votre ancien lanceur pour la restauration.
+
+Pour les versions antérieures ou une régie isolée, choisissez **Watch → Custom → Releases** sur [GitHub](https://github.com/radiodeepunderground/RDU-Audio) ou utilisez [le flux Atom](https://github.com/radiodeepunderground/RDU-Audio/releases.atom).
 
 ## Prérequis
 
@@ -15,7 +23,7 @@
 
 Dans un terminal interactif sur l’hôte Docker, lancez `bash rdu.sh --lang fr --help` pour afficher l’aide. L’option `--lang fr` ou `--lang en` a priorité sur `RDU_LANG`, puis sur `LC_ALL`, `LC_MESSAGES` et `LANG`. Les variantes françaises sont reconnues. Les autres langues utilisent l’anglais. Cette préférence reste indépendante de la régie.
 
-La commande ci-dessous suit la branche `main`. Pour conserver cette version, utilisez le [lanceur autonome](GUIDE.md#lanceur-autonome) de la préversion installer.12.
+La commande ci-dessous suit la branche `main`. Pour conserver cette version, utilisez le [lanceur autonome](GUIDE.md#lanceur-autonome) de la préversion installer.13.
 
 ### Depuis GitHub
 
@@ -28,7 +36,7 @@ Après sauvegarde, sur l’hôte Linux avec `curl`, cette commande exécute le f
 Pour contrôler sans installer, ajoutez ` -- check` après `"$rdu"` avant la parenthèse finale. Le script conserve le lanceur de cette version pour les contrôles suivants et le retour. Il refuse un fichier modifié ou un lien symbolique. Relancer la même version vérifie l’installation existante sans la mettre à niveau.
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang fr check
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13/rdu.sh" --lang fr check
 ```
 
 **RDU Audio OFF** indique que le traitement intégré d’AzuraCast est actif. Le module RDU est alors omis de la chaîne générée et la régie refuse les commandes. Pour l’utiliser, choisissez **Aucun** dans le traitement audio AutoDJ, enregistrez, redémarrez AutoDJ et actualisez la régie. Un traitement RDU mémorisé peut reprendre. Les changements en attente verrouillent les commandes. La protection ne détecte pas tous les effets Liquidsoap personnalisés.
@@ -43,7 +51,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang fr check && bash rdu.sh --lang 
 
 ### Archive source et copie Git
 
-Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.12.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.12 dans le guide et dans les deux bandeaux.
+Vérifiez `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.13.zip.sha256` avant d’extraire l’archive. Ouvrez le dossier extrait. Le petit lanceur à la racine a besoin des fichiers voisins. Pour une copie Git, vérifiez que la révision contient bien installer.13 dans le guide et dans les deux bandeaux.
 
 ```bash
 bash rdu.sh --lang fr check && bash rdu.sh --lang fr install
@@ -61,7 +69,7 @@ L’assistant compile dans un conteneur sans réseau, prépare un service Compos
 
 Ouvrez **Diffusion → Traitement audio RDU** avec le compte détecté. La régie suit la langue du tableau de bord ou du navigateur à la première visite. **FR / EN** mémorise le choix si le stockage local est disponible. La fenêtre séparée utilise la langue du navigateur en l’absence de préférence. Changer de langue conserve les valeurs et la sortie. Les marques, les noms enregistrés, les clés techniques et les unités gardent leur orthographe.
 
-Le bandeau indique **Lite · v0.1.0-beta.1-installer.12** ou **RDU Lite · v0.1.0-beta.1-installer.12** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
+Le bandeau indique **Lite · v0.1.0-beta.1-installer.13** ou **RDU Lite · v0.1.0-beta.1-installer.13** en fenêtre séparée. Le numéro DSP d’un fichier `.rdu` désigne son processeur. **Plein écran** conserve la sélection. Échap rétablit la navigation.
 
 Avec le traitement natif désactivé, sur une installation vierge, vérifiez **Sans traitement**. Utilisez **VU seuls** ou **Lecture** à faible volume. Sélectionnez la façade, cliquez sur **Activer** puis confirmez. Vérifiez **Sortie AutoDJ**. Le processeur choisi reste mémorisé. Dans Sillon, les valeurs activées sont également conservées. Pour garder les modifications suivantes, utilisez **Mémoriser au démarrage**. Le brouillon et les préréglages personnels sont distincts. Le contournement reste temporaire.
 
@@ -140,7 +148,7 @@ python3 tools/install.py --lang fr rollback MON_CONTENEUR --yes
 
 ### Retour guidé et restauration d’urgence
 
-Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Après installation depuis GitHub, ouvrir d’abord `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12"`. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
+Le lanceur conserve dans le répertoire caché `.rdu-audio-…` du projet Compose le dossier privé de l’installation, la sauvegarde à froid et les fichiers de configuration. Après installation depuis GitHub, ouvrir d’abord `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13"`. Garder cet ensemble confidentiel, hors du dépôt. Exporter aussi les préréglages `.rdu` et sauvegarder les réglages récents. L’archive initiale précède les imports ultérieurs.
 
 | Situation | Conduite à tenir |
 | --- | --- |

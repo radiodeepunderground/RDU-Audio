@@ -1,6 +1,10 @@
-# RDU Audio Lite · installer.12
+# RDU Audio Lite · installer.13
 
 [English](VALIDATION.en.md) · [Guide](GUIDE.md) · [Présentation](README.fr.md)
+
+## Installer.13 · contrôles à reproduire
+
+Le test FIR compare les deux filtres au calcul scalaire, y compris au retour du silence. Le test du navigateur simule les publications GitHub, la perte de réseau et le changement de langue. Les relevés d’endurance ci-dessous concernent les versions précédentes. Consultez la publication GitHub pour les résultats de cette version.
 
 ## Installer.12 · essais locaux
 

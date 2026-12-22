@@ -1,6 +1,10 @@
-# RDU Audio Lite · installer.12
+# RDU Audio Lite · installer.13
 
 [Français](VALIDATION.md) · [Guide](GUIDE.en.md) · [Overview](README.md)
+
+## Installer.13 · reproducible checks
+
+The FIR test compares both filters to scalar calculations, including recovery from silence. Browser tests simulate GitHub releases, network failure and language changes. The endurance results below refer to earlier versions. See the GitHub release for this build’s results.
 
 ## Installer.12 · local checks
 

@@ -1,8 +1,16 @@
-# RDU Audio · 0.1.0-beta.1-installer.12
+# RDU Audio · 0.1.0-beta.1-installer.13
 
 [Français](GUIDE.md) · [Overview](README.md) · [Test results](VALIDATION.en.md)
 
 **Private off-air test station only.** Installation and rollback interrupt the station. This beta does not upgrade an existing installation. Use a separate fixture. Measurements for installer.9 are historical results.
+
+## Updates
+
+From installer.13 onwards, open **Updates** to see the installed version, select **Check now** or enable daily checks in this browser. Automatic checks are off by default. While the console is visible, the browser checks the 30 most recent public GitHub releases, including betas, and compares versions locally. A link appears for newer releases. The controls and audio remain available if the check fails.
+
+GitHub receives a browser request including the IP address and site origin. No cookies, station names, settings or audio are included. The preference and automatic result are stored locally. AzuraCast itself needs no internet access. Nothing installs automatically. Export your presets and use a fresh private station. Keep the previous launcher for rollback.
+
+For earlier releases or an offline console, choose **Watch → Custom → Releases** on [GitHub](https://github.com/radiodeepunderground/RDU-Audio) or use [the Atom feed](https://github.com/radiodeepunderground/RDU-Audio/releases.atom).
 
 ## Requirements
 
@@ -15,7 +23,7 @@
 
 In an interactive terminal on the Docker host, use `bash rdu.sh --lang en --help` to see the available commands. The option `--lang en` or `--lang fr` takes precedence over `RDU_LANG`, then `LC_ALL`, `LC_MESSAGES` and `LANG`. French locales select French. All other locales select English. This preference is independent of the console.
 
-The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.12 pre-release.
+The command below follows `main`. To keep this version, use the [standalone launcher](GUIDE.en.md#standalone-launcher) from the installer.13 pre-release.
 
 ### From GitHub
 
@@ -28,7 +36,7 @@ After backing up, run this command on the Linux host with `curl`. Review [instal
 To check without installing, add ` -- check` after `"$rdu"` before the closing parenthesis. The script retains this version’s launcher for subsequent checks and rollback. It refuses modified files and symbolic links. Running the same version again checks the installation without upgrading it.
 
 ```bash
-bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12/rdu.sh" --lang en check
+bash "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13/rdu.sh" --lang en check
 ```
 
 **RDU Audio OFF** means AzuraCast’s built-in processing is enabled. The generated signal chain omits RDU and the console refuses commands. To use RDU, set AutoDJ audio processing to **None**, save, restart AutoDJ and refresh the console. Saved RDU processing may resume. Pending changes lock the controls. The guard cannot identify every custom Liquidsoap effect.
@@ -43,7 +51,7 @@ sha256sum -c rdu.sh.sha256 && bash rdu.sh --lang en check && bash rdu.sh --lang 
 
 ### Source archive and Git checkout
 
-Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.12.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.12 in the guide and in both version banners.
+Run `sha256sum -c RDU-Audio-0.1.0-beta.1-installer.13.zip.sha256` before extracting the archive. Open the extracted directory. The short root launcher requires the surrounding files. For a Git checkout, verify that the revision contains installer.13 in the guide and in both version banners.
 
 ```bash
 bash rdu.sh --lang en check && bash rdu.sh --lang en install
@@ -61,7 +69,7 @@ The assistant builds in a networkless container, prepares a separate Compose ser
 
 Open **Broadcasting → RDU audio processing** with the detected account. The console follows the dashboard or browser language on first use. **FR / EN** saves your selection when local storage is available. The separate window uses the browser language in the absence of a saved preference. Changing language keeps settings and output intact. Brands, saved names, technical keys and units retain their spelling.
 
-The banner shows **Lite · v0.1.0-beta.1-installer.12** or **RDU Lite · v0.1.0-beta.1-installer.12** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
+The banner shows **Lite · v0.1.0-beta.1-installer.13** or **RDU Lite · v0.1.0-beta.1-installer.13** in the separate window. The DSP number in a `.rdu` file identifies its processor. **Full screen** keeps the selection. Escape restores navigation.
 
 With native processing disabled on a fresh installation, check **No processing**. Use **Meters only** or **Play** at low volume. Select a panel, click **Activate** and confirm. Check **AutoDJ output**. The selected processor is saved. Activating Sillon also saves the selected settings. Use **Save for startup** to keep subsequent changes. The draft and personal presets are separate. Bypass remains temporary.
 
@@ -140,7 +148,7 @@ python3 tools/install.py --lang en rollback CONTAINER --yes
 
 ### Rollback and emergency recovery
 
-For a GitHub installation, first run `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.12"`.
+For a GitHub installation, first run `cd "$HOME/RDU-Audio-Lite-v0.1.0-beta.1-installer.13"`.
 
 The Compose project’s hidden `.rdu-audio-…` directory holds the private installation directory, cold backup and configuration. Keep them confidential and outside the repository. Export current `.rdu` presets and back up recent settings separately because the initial archive predates later imports.
 
